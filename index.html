@@ -3,33 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EDF0F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1522" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF">
+<script>
+/* tema: chiaro se non scelto diversamente in Opzioni */
+window.applicaTema = function () {
+  var t = "chiaro"; try { t = localStorage.getItem("gradus_tema") || t; } catch (e) {}
+  var scuro = t === "scuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.tema = scuro ? "scuro" : "chiaro";
+  document.querySelector('meta[name="theme-color"]').content = scuro ? "#17182B" : "#FFFFFF";
+};
+applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
+</script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.0 (28 dic 2026): allenamento quotidiano, prove di livello, progressi, 11 lezioni nuove";</script>
+<script>window.APP_VER = "2.1 (28 dic 2026): nuova veste chiara e colorata, scelta del tema";</script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gradus">
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318223B'/%3E%3Cpath d='M6 25h7v-7h7v-7h6' fill='none' stroke='%23EDF0F4' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FFD23F'/%3E%3Cpath d='M6 25v-5.5h6.7v-5.7h6.6V8H26v17z' fill='%232B45E0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#EDF0F4; --surface:#FFFFFF; --surface-2:#F5F7FA; --ink:#18223B; --ink-2:#47526B; --muted:#76809A; --line:#D5DBE4;
-  --ok:#2C7A50; --ko:#B3362B; --warn:#94650A; --focus:#3A5BA0;
-  --serif:"Newsreader", Georgia, "Times New Roman", serif;
-  --sans:"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --paper:#FFFFFF; --surface:#FFFFFF; --surface-2:#F1F3FA; --ink:#1B1D3A; --ink-2:#4A4E70; --muted:#696E8E; --line:#DDE1EE;
+  --primary:#2B45E0; --primary-soft:#E6EBFF; --on-primary:#FFFFFF; --sole:#FFD23F;
+  --ok:#0B8457; --ko:#D22F3D; --warn:#7A5200; --focus:#2B45E0;
+  --display:"Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --sans:"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --paper:#0F1522; --surface:#172033; --surface-2:#1C263B; --ink:#E4E9F2; --ink-2:#B0BACE; --muted:#8490A8; --line:#2B3650;
-    --ok:#5DBB86; --ko:#E57368; --warn:#D9A441; --focus:#8FA8E0; color-scheme:dark; }
-}
+:root[data-tema="scuro"]{ --paper:#17182B; --surface:#21233C; --surface-2:#2A2D49; --ink:#F1F2FB; --ink-2:#C3C7DF; --muted:#9BA0C0; --line:#3B3F60;
+  --primary:#93A5FF; --primary-soft:#303965; --on-primary:#14162B; --ok:#4FD19A; --ko:#FF8089; --warn:#FFDC75; --focus:#93A5FF; color-scheme:dark; }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent}
@@ -39,15 +47,15 @@ a{color:inherit}
 
 header.top{position:sticky; top:0; z-index:10; background:color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding-top:env(safe-area-inset-top,0px); border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex; align-items:center; justify-content:space-between; height:56px}
-.brand{display:flex; align-items:center; gap:9px; font-family:var(--serif); font-size:25px; font-weight:600; letter-spacing:-.01em; text-decoration:none}
+.brand{display:flex; align-items:center; gap:9px; font-family:var(--display); font-size:25px; font-weight:600; letter-spacing:-.01em; text-decoration:none}
 .brand svg{width:22px; height:22px}
 .sync{font-size:12.5px; color:var(--muted); text-decoration:none; display:flex; align-items:center; gap:6px}
 .sync i{width:7px; height:7px; border-radius:50%; background:var(--muted); display:inline-block}
 .sync.on i{background:var(--ok)}
 
 main{padding:22px 0 calc(110px + env(safe-area-inset-bottom,0px))}
-h1.page{font-family:var(--serif); font-weight:500; font-size:clamp(32px,7.5vw,46px); line-height:1.06; letter-spacing:-.018em; margin:6px 0 10px}
-h2.sec{font-family:var(--serif); font-weight:500; font-size:23px; letter-spacing:-.01em; margin:34px 0 10px}
+h1.page{font-family:var(--display); font-weight:500; font-size:clamp(32px,7.5vw,46px); line-height:1.06; letter-spacing:-.018em; margin:6px 0 10px}
+h2.sec{font-family:var(--display); font-weight:500; font-size:23px; letter-spacing:-.01em; margin:34px 0 10px}
 .lede{color:var(--ink-2); margin:0 0 10px; max-width:62ch; font-size:16.5px}
 .muted{color:var(--muted)}
 .small{font-size:14px}
@@ -88,18 +96,18 @@ label.f > span{display:block; font-size:14px; font-weight:600; color:var(--ink-2
 .stairs-labels div{font-size:12.5px; line-height:1.3; color:var(--ink-2)}
 .stairs-labels b{display:block; font-weight:600; color:var(--ink)}
 .stairs.big .stairs-labels div{font-size:13.5px}
-.stairs.big .stairs-labels b{font-family:var(--serif); font-size:18px; font-weight:500}
+.stairs.big .stairs-labels b{font-family:var(--display); font-size:18px; font-weight:500}
 
 .area-row{display:block; text-decoration:none; padding:18px 0 20px; border-top:1px solid var(--line)}
 .area-row:last-child{border-bottom:1px solid var(--line)}
 .area-head{display:flex; align-items:baseline; gap:10px; margin-bottom:12px}
-.area-name{font-family:var(--serif); font-size:23px; font-weight:500; letter-spacing:-.01em}
+.area-name{font-family:var(--display); font-size:23px; font-weight:500; letter-spacing:-.01em}
 .area-meta{margin-left:auto; font-size:13px; color:var(--muted)}
 .swatch{width:11px; height:11px; border-radius:3px; background:var(--c); flex:none; transform:translateY(-1px)}
 .area-desc{color:var(--ink-2); font-size:15px; margin:-6px 0 12px}
 
 .sugg{display:flex; align-items:center; gap:14px; text-decoration:none; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--c); border-radius:4px 12px 12px 4px; margin:10px 0}
-.sugg-t{font-family:var(--serif); font-size:19px; line-height:1.25}
+.sugg-t{font-family:var(--display); font-size:19px; line-height:1.25}
 .sugg-m{font-size:13px; color:var(--muted); margin-top:2px}
 .sugg .go{margin-left:auto; font-weight:700; font-size:14px; white-space:nowrap}
 
@@ -110,7 +118,7 @@ label.f > span{display:block; font-size:14px; font-weight:600; color:var(--ink-2
 
 .lrow{display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); text-decoration:none}
 .lrow.locked{opacity:.5}
-.lrow-t{font-family:var(--serif); font-size:19px; line-height:1.25}
+.lrow-t{font-family:var(--display); font-size:19px; line-height:1.25}
 .lrow-m{display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:3px}
 .badge{margin-left:auto; flex:none; font-size:13px; font-weight:700; padding:4px 9px; border-radius:6px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink-2)}
 .badge.ok{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, var(--line))}
@@ -120,7 +128,7 @@ h3.mod{font-family:var(--sans); font-size:14px; font-weight:700; color:var(--ink
 
 /* Lezione */
 .lesson-meta{display:flex; gap:14px; flex-wrap:wrap; font-size:14px; color:var(--muted); margin-bottom:6px}
-.teoria{font-family:var(--serif); font-size:19px; line-height:1.62; max-width:66ch}
+.teoria{font-family:var(--display); font-size:19px; line-height:1.62; max-width:66ch}
 .teoria h3{font-size:24px; font-weight:600; line-height:1.2; letter-spacing:-.01em; margin:30px 0 8px}
 .teoria h4{font-size:20px; font-weight:600; margin:22px 0 6px}
 .teoria p{margin:0 0 12px}
@@ -137,12 +145,12 @@ h3.mod{font-family:var(--sans); font-size:14px; font-weight:700; color:var(--ink
 
 .vocab{width:100%; border-collapse:collapse; font-size:15px}
 .vocab td{padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top}
-.vocab td:first-child{font-family:var(--serif); font-size:17px; width:44%}
+.vocab td:first-child{font-family:var(--display); font-size:17px; width:44%}
 .vocab .es{display:block; font-size:13.5px; color:var(--muted); font-family:var(--sans)}
 
 .ex{padding:20px 0; border-top:1px solid var(--line)}
 .ex-head{display:flex; align-items:center; gap:10px; margin-bottom:6px}
-.ex-n{font-family:var(--serif); font-size:15px; color:var(--muted)}
+.ex-n{font-family:var(--display); font-size:15px; color:var(--muted)}
 .ex-q{font-size:17px; line-height:1.5; margin:0 0 10px; font-weight:500}
 .mark{font-size:13px; font-weight:700}
 .mark.ok{color:var(--ok)} .mark.ko{color:var(--ko)} .mark.wait{color:var(--warn)}
@@ -161,25 +169,25 @@ input.gap{display:inline-block; width:9.5em; padding:4px 8px; margin:0 4px; font
 .grade{margin-top:12px; display:grid; gap:8px}
 
 .result{margin:28px 0 8px; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
-.score{font-family:var(--serif); font-size:68px; line-height:1; font-weight:500; letter-spacing:-.02em}
+.score{font-family:var(--display); font-size:68px; line-height:1; font-weight:500; letter-spacing:-.02em}
 .score small{font-size:24px; color:var(--muted); margin-left:4px}
 
 /* Ripasso */
 .card{min-height:230px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:28px 20px; margin:14px 0}
-.card .front{font-family:var(--serif); font-size:clamp(28px,8vw,40px); line-height:1.15}
+.card .front{font-family:var(--display); font-size:clamp(28px,8vw,40px); line-height:1.15}
 .card .back{font-size:19px; color:var(--ink-2)}
-.card .esempio{font-family:var(--serif); font-style:italic; color:var(--muted); font-size:16.5px; max-width:40ch}
+.card .esempio{font-family:var(--display); font-style:italic; color:var(--muted); font-size:16.5px; max-width:40ch}
 .boxes{display:flex; height:10px; border-radius:5px; overflow:hidden; background:var(--surface-2); border:1px solid var(--line); margin:10px 0 6px}
 .boxes span{display:block; height:100%}
 .wlist{list-style:none; padding:0; margin:8px 0}
 .wlist li{display:flex; gap:10px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px}
-.wlist li b{font-family:var(--serif); font-weight:500; font-size:16.5px}
+.wlist li b{font-family:var(--display); font-weight:500; font-size:16.5px}
 .wlist li button{margin-left:auto}
 
 .steps{counter-reset:s}
 .step{position:relative; padding:4px 0 8px 44px; margin:18px 0}
-.step::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%; border:1px solid var(--ink); font-family:var(--serif); font-size:17px; display:flex; align-items:center; justify-content:center}
-.step h3{font-family:var(--serif); font-weight:500; font-size:21px; margin:0 0 6px}
+.step::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%; border:1px solid var(--ink); font-family:var(--display); font-size:17px; display:flex; align-items:center; justify-content:center}
+.step h3{font-family:var(--display); font-weight:500; font-size:21px; margin:0 0 6px}
 pre.code{font-family:var(--mono); font-size:13px; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; overflow-x:auto; white-space:pre}
 details summary{cursor:pointer; font-weight:600; font-size:14.5px; color:var(--ink-2); margin:8px 0}
 .err{color:var(--ko); font-size:14.5px}
@@ -204,10 +212,8 @@ figure.diagram{margin:14px 0 18px} figure.diagram figcaption{font-family:var(--s
 header.top .dx{display:flex; align-items:center; gap:14px}
 .ingranaggio{color:var(--ink-2); display:flex; padding:6px; margin-right:-6px} .ingranaggio svg{width:21px; height:21px}
 .sessione{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; margin:20px 0 6px}
-.sessione h2{font-family:var(--serif); font-weight:500; font-size:26px; line-height:1.15; letter-spacing:-.01em; margin:0 0 6px}
+.sessione h2{font-family:var(--display); font-weight:500; font-size:26px; line-height:1.15; letter-spacing:-.01em; margin:0 0 6px}
 .sessione p{margin:0 0 14px; color:var(--ink-2)}
-.meta-sett{margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-size:14px; color:var(--ink-2)}
-.meta-sett div:first-child{display:flex; justify-content:space-between; gap:10px}
 .avanza{height:6px; border-radius:3px; background:color-mix(in srgb, var(--c, var(--ink)) 16%, var(--surface-2)); overflow:hidden; margin:9px 0 0}
 .avanza i{display:block; height:100%; border-radius:3px; background:var(--c, var(--ink)); transition:width .3s}
 .origine{font-size:14px; color:var(--muted); margin:18px 0 0}
@@ -215,7 +221,7 @@ header.top .dx{display:flex; align-items:center; gap:14px}
 .origine + .ex, .avanza + .ex{border-top:0; padding-top:12px}
 .tempo{font-weight:700; font-variant-numeric:tabular-nums} .tempo.poco{color:var(--ko)}
 .cifre{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:22px 0 6px}
-.cifre b{display:block; font-family:var(--serif); font-weight:500; font-size:38px; line-height:1; letter-spacing:-.02em}
+.cifre b{display:block; font-family:var(--display); font-weight:500; font-size:38px; line-height:1; letter-spacing:-.02em}
 .cifre span{display:block; font-size:13px; line-height:1.35; color:var(--ink-2); margin-top:6px}
 @media (max-width:560px){.cifre{grid-template-columns:1fr 1fr}}
 .calore{display:grid; grid-template-rows:repeat(7,1fr); grid-auto-flow:column; grid-auto-columns:1fr; gap:3px; max-width:520px; margin:4px 0 10px}
@@ -237,6 +243,96 @@ header.top .dx{display:flex; align-items:center; gap:14px}
 .pin-tasti{display:grid; grid-template-columns:repeat(3,72px); gap:12px} .pin-tasti button{height:64px; font:inherit; font-size:24px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:14px; cursor:pointer} .pin-tasti button.testo{font-size:13.5px; background:none; border-color:transparent}
 .velo{position:fixed; inset:0; z-index:90; background:rgba(12,18,32,.55); display:flex; align-items:center; justify-content:center; padding:20px}
 .avviso{background:var(--surface); border-radius:16px; padding:24px; max-width:430px; width:100%; box-shadow:0 18px 60px rgba(10,20,40,.35)}
+
+/* ===== Veste 2.1: fondo chiaro, un colore pieno per materia, la scala come segno ===== */
+body{font-size:16.5px}
+.wrap{max-width:820px}
+h1.page{font-weight:700; line-height:1.04; letter-spacing:-.03em; font-size:clamp(33px,8vw,50px)}
+h2.sec{font-weight:700; font-size:24px; letter-spacing:-.02em; margin:38px 0 12px}
+header.top{border-bottom:0}
+header.top .wrap{height:62px}
+.brand{font-weight:800; font-size:24px; letter-spacing:-.035em}
+.brand svg{width:1.35em; height:1.35em; flex:none}
+.sync{color:var(--muted)}
+nav.bottom{border-top:0; box-shadow:0 -1px 0 var(--line)}
+nav.bottom a{gap:2px; padding:7px 0 7px; font-size:12px}
+nav.bottom a svg{box-sizing:content-box; padding:4px 15px; border-radius:99px; transition:background .15s}
+nav.bottom a[aria-current="page"]{color:var(--primary)}
+nav.bottom a[aria-current="page"] svg{background:var(--primary-soft)}
+.btn{border-radius:14px; padding:12px 19px; border:2px solid var(--primary); background:var(--primary); color:var(--on-primary); transition:filter .15s, transform .08s}
+.btn:hover:not(:disabled){filter:brightness(1.08)} .btn:active:not(:disabled){transform:translateY(1px)}
+.btn.ghost{background:var(--surface); color:var(--ink); border-color:var(--line)}
+.btn.danger{background:transparent; color:var(--ko)}
+.btn.small{border-radius:11px; padding:7px 13px}
+input,textarea,select{border:2px solid var(--line); border-radius:13px; background:var(--surface)}
+input:focus,textarea:focus,select:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 4px var(--primary-soft)}
+.check input{accent-color:var(--primary)}
+.panel,.note{border-radius:18px}
+.note{border:0; background:var(--surface-2)}
+.seg button{border-width:2px; padding:7px 15px}
+.seg button[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
+
+/* il ripasso di oggi: l'unico blocco giallo dell'app */
+.sessione{position:relative; border:0; border-radius:26px; padding:24px 24px 0; margin:22px 0 8px; background:var(--sole); color:#1B1D3A; overflow:hidden}
+.sessione h2{font-weight:700; font-size:29px; letter-spacing:-.025em}
+.sessione p{color:#3B3A33; font-size:17px; max-width:46ch}
+.sessione .btn{background:#2B45E0; border-color:#2B45E0; color:#fff} .sessione .btn.ghost{background:rgba(255,255,255,.65); border-color:transparent; color:#1B1D3A}
+.sessione .settimana{margin:22px 0 0; font-size:14.5px; font-weight:600}
+.sessione .settimana span{font-weight:500}
+.sessione svg.gradini{display:block; width:calc(100% + 48px); margin:-6px -24px 0; height:auto}
+
+/* materie */
+.griglia{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+@media (max-width:640px){.griglia{grid-template-columns:1fr}}
+.area-row,.area-row:last-child{border:0; border-radius:22px; padding:18px 18px 16px; background:color-mix(in srgb, var(--c) 13%, var(--surface)); display:flex; flex-direction:column}
+.area-row .stairs{margin-top:auto}
+.area-row:hover{background:color-mix(in srgb, var(--c) 19%, var(--surface))}
+.area-name{font-weight:700; font-size:21px; letter-spacing:-.02em} .area-meta{color:var(--ink-2); white-space:nowrap}
+.area-head .swatch{display:none}
+.stairs-labels b{font-weight:700} .stairs.big .stairs-labels b{font-weight:700; font-size:16px}
+.scala-area{background:color-mix(in srgb, var(--c) 13%, var(--surface)); border-radius:24px; padding:20px; margin:22px 0 8px}
+.sugg{border:0; border-radius:18px; background:var(--surface-2); padding:14px 16px 14px 14px; gap:14px}
+.sugg::before{content:""; flex:none; width:10px; align-self:stretch; border-radius:6px; background:var(--c)}
+.sugg:hover{background:color-mix(in srgb, var(--c) 13%, var(--surface))}
+.sugg-t,.lrow-t{font-family:var(--sans); font-weight:700; font-size:17.5px; letter-spacing:-.01em}
+.sugg-m{font-size:14px} .sugg .go{color:var(--primary)}
+h3.mod{border-left:0; padding-left:0; font-family:var(--display); font-size:17px; color:var(--ink)}
+.badge{border:0; border-radius:99px; padding:5px 11px; background:var(--surface-2)}
+.badge.ok{background:color-mix(in srgb, var(--ok) 14%, var(--surface))} .badge.low{background:color-mix(in srgb, var(--sole) 38%, var(--surface)); color:var(--warn)}
+
+/* lettura */
+.teoria{font-family:var(--sans); font-size:17.5px; line-height:1.65; max-width:68ch}
+.teoria h3{font-family:var(--display); font-weight:700; font-size:23px; letter-spacing:-.02em; margin-top:34px} .teoria h4{font-family:var(--display)}
+.teoria code{border:0; background:color-mix(in srgb, var(--c) 13%, var(--surface)); border-radius:6px}
+.teoria p.formula code{border-left:0; border-radius:14px; padding:13px 17px; font-size:.92em; font-weight:600}
+.teoria blockquote{border:0; border-radius:18px; background:color-mix(in srgb, var(--sole) 28%, var(--surface)); color:var(--ink); font-size:16.5px; padding:15px 18px}
+.teoria pre.code{border:0; border-radius:14px}
+.vocab td:first-child{font-family:var(--sans); font-weight:700; font-size:16px}
+
+/* esercizi */
+.ex{border-top:2px solid var(--surface-2); padding:26px 0}
+.ex-n{font-family:var(--sans); font-weight:700; font-size:14px}
+.ex-q{font-size:18.5px; font-weight:600; line-height:1.42}
+.opt{border-width:2px; border-radius:15px; padding:13px 16px; margin:9px 0; transition:border-color .12s, background .12s} .opt:hover:not(:disabled){border-color:var(--primary)}
+.opt.sel{border-color:var(--primary); background:var(--primary-soft); box-shadow:none}
+.opt.good{background:color-mix(in srgb, var(--ok) 15%, var(--surface))} .opt.bad{background:color-mix(in srgb, var(--ko) 12%, var(--surface))}
+.spieg{border:0; background:var(--surface-2); border-radius:14px; padding:12px 15px; color:var(--ink)}
+.contesto{border:0; border-radius:14px; background:color-mix(in srgb, var(--c) 12%, var(--surface)); color:var(--ink)}
+.mark{font-size:14px}
+.result{border:0; border-radius:24px; padding:24px; background:color-mix(in srgb, var(--c) 13%, var(--surface))}
+.score{font-weight:800; font-size:76px; letter-spacing:-.045em}
+.avanza{height:10px; border-radius:6px; background:var(--surface-2)} .avanza i{border-radius:6px; background:var(--c, var(--primary))}
+.card{border:0; border-radius:26px; background:var(--primary-soft)} .card .front{font-weight:700; letter-spacing:-.025em} .card .esempio{font-family:var(--sans); font-style:normal; color:var(--ink-2)}
+.wlist li b{font-family:var(--sans); font-weight:700}
+.step::before{border:0; background:var(--sole); color:#1B1D3A; font-family:var(--display); font-weight:700} .step h3{font-weight:700; letter-spacing:-.02em}
+.cifre b{font-weight:800; font-size:44px; letter-spacing:-.04em}
+.calore i{border-radius:5px; background:var(--surface-2)} .arrivi i{background:var(--primary); border-radius:7px 7px 0 0}
+.pin-tasti button{border:0; border-radius:20px; font-weight:600; background:var(--surface-2)} .pin-tasti button.testo{background:none}
+.avviso{border-radius:24px}
+.sessione svg.gradini{height:88px; margin-top:4px}
+.lesson-meta{row-gap:2px}
+.stairs.big .stairs-labels{gap:6px} .stairs.big .stairs-labels b{hyphens:auto}
+@media (max-width:560px){.scala-area{padding:16px} .stairs.quattro .stairs-labels{gap:4px} .stairs.quattro .stairs-labels b{font-size:11.5px; letter-spacing:-.02em}}
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
 </style>
 </head>
@@ -353,11 +449,11 @@ function renderMd(md) {
 
 /* ================= Contenuti iniziali ================= */
 const SEED_AREAS = {
-  finanza: { id: "finanza", nome: "Finanza", descrizione: "Valore del denaro, valutazione degli investimenti e delle aziende, rischio.", colore: "#1F7A6B", livelli: ["Base", "Intermedio", "Avanzato"], ordine: 1 },
-  marketing: { id: "marketing", nome: "Marketing", descrizione: "Clienti e mercati, metriche di acquisizione, prezzo.", colore: "#A23B72", livelli: ["Base", "Intermedio", "Avanzato"], ordine: 2 },
+  finanza: { id: "finanza", nome: "Finanza", descrizione: "Valore del denaro, valutazione degli investimenti e delle aziende, rischio.", colore: "#0FA57E", livelli: ["Base", "Intermedio", "Avanzato"], ordine: 1 },
+  marketing: { id: "marketing", nome: "Marketing", descrizione: "Clienti e mercati, metriche di acquisizione, prezzo.", colore: "#EC4C83", livelli: ["Base", "Intermedio", "Avanzato"], ordine: 2 },
   controllo: {
     id: "controllo", nome: "Controllo di gestione", descrizione: "Costi, budget e forecast, scostamenti, marginalità, KPI e cassa: il mestiere del controller.",
-    colore: "#B07A1F", livelli: ["Base", "Intermedio", "Avanzato", "Specialistico"], ordine: 3,
+    colore: "#F58A07", livelli: ["Base", "Intermedio", "Avanzato", "Specialistico"], ordine: 3,
     moduli: [
       { id: "costi", nome: "Costi e contabilità analitica" },
       { id: "decisioni", nome: "Decisioni di breve periodo" },
@@ -370,10 +466,10 @@ const SEED_AREAS = {
       { id: "excel", nome: "Excel per il controller" },
     ],
   },
-  tedesco: { id: "tedesco", nome: "Tedesco", descrizione: "Da B1 a B2: grammatica, lessico economico e scrittura formale.", colore: "#3A5BA0", livelli: ["B1", "B1+", "B2"], ordine: 4 },
+  tedesco: { id: "tedesco", nome: "Tedesco", descrizione: "Da B1 a B2: grammatica, lessico economico e scrittura formale.", colore: "#4668F2", livelli: ["B1", "B1+", "B2"], ordine: 4 },
   qlik: {
     id: "qlik", nome: "Qlik Sense", descrizione: "Espressioni, set analysis e modello dati per costruire report di controllo.",
-    colore: "#2F6F8F", livelli: ["Base", "Intermedio", "Avanzato"], ordine: 5,
+    colore: "#0AA5C9", livelli: ["Base", "Intermedio", "Avanzato"], ordine: 5,
     moduli: [
       { id: "interfaccia", nome: "Interfaccia e visualizzazioni" },
       { id: "modello", nome: "Modello dati e script" },
@@ -385,7 +481,7 @@ const SEED_AREAS = {
   },
   scacchi: {
     id: "scacchi", nome: "Scacchi", descrizione: "Tattica, finali, aperture e strategia. Livelli per fascia Elo: sotto 1200, 1200-1600, oltre 1600.",
-    colore: "#8A5A2B", livelli: ["Principiante", "Intermedio", "Avanzato"], ordine: 6,
+    colore: "#8B5CF0", livelli: ["Principiante", "Intermedio", "Avanzato"], ordine: 6,
     moduli: [
       { id: "tattica", nome: "Tattica" },
       { id: "finali", nome: "Finali" },
@@ -1718,7 +1814,12 @@ const SEED_LESSONS = [
 
 /* ================= Dati ================= */
 const KEYS = ["areas", "lessons", "progress", "vocab", "settings", "meta", "sblocchi", "attivita", "tattica", "quesiti", "diario", "note", "prove"];
-function normalize(v) { v = v || {}; const o = {}; KEYS.forEach((k) => { o[k] = v[k] && typeof v[k] === "object" ? v[k] : {}; }); return o; }
+// i colori salvati dalle prime versioni diventano quelli nuovi
+const COL_NUOVI = {"#1F7A6B": "#0FA57E", "#A23B72": "#EC4C83", "#B07A1F": "#F58A07", "#3A5BA0": "#4668F2", "#2F6F8F": "#0AA5C9", "#8A5A2B": "#8B5CF0", "#6B4FA0": "#8B5CF0"};
+function normalize(v) { v = v || {}; const o = {}; KEYS.forEach((k) => { o[k] = v[k] && typeof v[k] === "object" ? v[k] : {}; });
+  Object.values(o.areas).some((a) => a && COL_NUOVI[a.colore]) && (o.areas = Object.fromEntries(Object.entries(o.areas).map(([k, a]) => [k, a && COL_NUOVI[a.colore] ? { ...a, colore: COL_NUOVI[a.colore] } : a])));
+  return o;
+}
 function setIn(obj, path, value) {
   const keys = path.split("/");
   const root = { ...obj };
@@ -1945,7 +2046,7 @@ function promptArea(d, nome, obiettivo) {
     regole(lingua),
     "",
     "FORMATO",
-    `{"area":{"id":"${id}","nome":"${nome}","descrizione":"una frase","colore":"#RRGGBB scuro e leggibile","livelli":["...","...","..."],"moduli":[{"id":"...","nome":"..."}]},"lezioni":[{"titolo":"...","area":"${id}","livello":"...","modulo":"id del modulo","argomento":"...","minuti":20,"teoria":"...",${lingua ? '"vocaboli":[{"de":"...","it":"...","esempio":"..."}],' : ""}"esercizi":[...]}]}`,
+    `{"area":{"id":"${id}","nome":"${nome}","descrizione":"una frase","colore":"#RRGGBB vivace e saturo, diverso dalle altre aree","livelli":["...","...","..."],"moduli":[{"id":"...","nome":"..."}]},"lezioni":[{"titolo":"...","area":"${id}","livello":"...","modulo":"id del modulo","argomento":"...","minuti":20,"teoria":"...",${lingua ? '"vocaboli":[{"de":"...","it":"...","esempio":"..."}],' : ""}"esercizi":[...]}]}`,
     "",
     TIPI
   );
@@ -1980,7 +2081,7 @@ function promptErrori(area, l, idx, ans) {
 }
 
 /* ================= Importazione ================= */
-const COLORI = ["#1F7A6B", "#A23B72", "#B07A1F", "#3A5BA0", "#6B4FA0", "#2F6F8F", "#8A4B2A", "#4F7A2A"];
+const COLORI = ["#0FA57E", "#EC4C83", "#F58A07", "#4668F2", "#8B5CF0", "#0AA5C9", "#E0533D", "#5FA51C"];
 function parseImport(text, d) {
   let s = String(text || "").trim().replace(/^```(?:json)?/i, "").replace(/```\s*$/, "").trim();
   const start = s.search(/[\[{]/); if (start > 0) s = s.slice(start);
@@ -2094,7 +2195,16 @@ function Icon({ n }) {
   if (n === "lock") return <svg {...p} strokeWidth="2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
   return null;
 }
-const Logo = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 20h6v-6h6V8h6" /></svg>;
+const Logo = () => <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#FFD23F" /><path d="M6 25v-5.5h6.7v-5.7h6.6V8H26v17z" fill="#2B45E0" /></svg>;
+/* l'obiettivo della settimana è una scala: ogni gradino pieno è un ottavo del percorso */
+function Gradini({ quota }) {
+  const N = 8, W = 400, H = 84, w = W / N;
+  return (
+    <svg className="gradini" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({ length: N }, (_, i) => { const h = 14 + (H - 14) * (i + 1) / N; return <rect key={i} x={i * w} y={H - h} width={w + 0.6} height={h} fill={quota * N >= i + 1 ? "#2B45E0" : "#F0B90B"} fillOpacity={quota * N >= i + 1 ? 1 : 0.55} />; })}
+    </svg>
+  );
+}
 
 /* ================= Scala (il segno distintivo) ================= */
 function Stairs({ area, data, big }) {
@@ -2103,20 +2213,20 @@ function Stairs({ area, data, big }) {
   const w = (W - gap * (n - 1)) / n;
   const info = livs.map((lv, i) => ({ lv, st: levelStats(data, area, lv), un: isUnlocked(data, area, i) }));
   return (
-    <div className={"stairs" + (big ? " big" : "")}>
+    <div className={"stairs" + (big ? " big" : "") + (n > 3 ? " quattro" : "")}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${area.nome}: ` + info.map((x) => `${x.lv} ${Math.round(x.st.progress * 100)}%`).join(", ")}>
         {info.map((x, i) => {
           const h = H * (i + 1) / n, xx = i * (w + gap), y = H - h, fh = h * x.st.progress;
           return (
             <g key={x.lv}>
-              <rect x={xx} y={y} width={w} height={h} rx="3" fill={area.colore} fillOpacity={x.un ? 0.17 : 0.07} />
-              {fh > 0 && <rect className="fill" style={{ animationDelay: i * 120 + "ms" }} x={xx} y={H - fh} width={w} height={fh} rx="3" fill={area.colore} />}
+              <rect x={xx} y={y} width={w} height={h} rx="7" fill="var(--surface)" fillOpacity={x.un ? 1 : 0.5} />
+              {fh > 0 && <rect className="fill" style={{ animationDelay: i * 120 + "ms" }} x={xx} y={H - fh} width={w} height={fh} rx={Math.min(7, fh / 2)} fill={area.colore} />}
               {!x.un && <g transform={`translate(${xx + w / 2 - 6},${y + h / 2 - 8})`} stroke="currentColor" fill="none" strokeWidth="1.5" opacity=".6"><rect x="0.75" y="6" width="10.5" height="8.5" rx="1.5" /><path d="M3 6V4a3 3 0 0 1 6 0v2" /></g>}
             </g>
           );
         })}
       </svg>
-      <div className="stairs-labels" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>
+      <div className="stairs-labels" style={{ gridTemplateColumns: `repeat(${n},minmax(0,1fr))` }}>
         {info.map((x) => (
           <div key={x.lv}><b>{x.lv}</b>{!x.un ? "bloccato" : x.st.tot === 0 ? "nessuna lezione" : `${Math.round(x.st.progress * 100)}%`}</div>
         ))}
@@ -2843,7 +2953,8 @@ function Oggi({ data }) {
             {domande > 0 && <a className="btn" href="#/allena">{domande > SESSIONE ? `Allenati su ${SESSIONE}` : "Allenati"}</a>}
             {due > 0 && <a className={"btn" + (domande ? " ghost" : "")} href="#/ripasso">Ripassa le parole</a>}
           </div>
-          <div className="meta-sett"><div><span>Questa settimana</span><span>{sett} di {ob} risposte</span></div><div className="avanza"><i style={{ width: Math.min(100, sett / ob * 100) + "%" }} /></div></div>
+          <p className="settimana">{sett >= ob ? "Obiettivo della settimana raggiunto" : "Questa settimana"}: <span>{sett} di {ob} risposte</span></p>
+          <Gradini quota={sett / ob} />
         </section>
       )}
       {sugg.length > 0 && <h2 className="sec">Da dove riprendere</h2>}
@@ -2854,7 +2965,7 @@ function Oggi({ data }) {
         </a>
       ))}
       <h2 className="sec">Le tue aree</h2>
-      <div>
+      <div className="griglia">
         {aree.map((a) => {
           const ls = lessonsOf(data, a.id);
           return (
@@ -2896,7 +3007,7 @@ function Aree({ data }) {
       {parole.length > 0 && (trovate.length === 0 ? <p className="muted">Nessuna lezione contiene «{q.trim()}».</p> : trovate.map(({ l }) => (
         <a key={l.id} className="lrow" href={"#/lezione/" + encodeURIComponent(l.id)}><div><div className="lrow-t">{l.titolo}</div><div className="lrow-m"><span>{data.areas[l.area].nome}</span><span>{l.livello}</span></div></div>{data.progress[l.id] && <span className="badge">{data.progress[l.id].best}%</span>}</a>
       )))}
-      {!parole.length && <div style={{ marginTop: 18 }}>
+      {!parole.length && <div className="griglia" style={{ marginTop: 18 }}>
         {areaList(data).map((a) => {
           const ls = lessonsOf(data, a.id);
           return (
@@ -2928,7 +3039,7 @@ function Area({ data, id, apply }) {
       <a className="back" href="#/aree"><Icon n="back" />Aree</a>
       <h1 className="page">{a.nome}</h1>
       {a.descrizione && <p className="lede">{a.descrizione}</p>}
-      <div style={{ margin: "22px 0 8px" }}><Stairs area={a} data={data} big /></div>
+      <div className="scala-area"><Stairs area={a} data={data} big /></div>
       {a.id === "scacchi" && (
         <a className="sugg" href="#/tattica" style={{ "--c": a.colore }}>
           <div><div className="sugg-t">Allenamento tattico</div><div className="sugg-m">Problemi da Lichess per tema e difficoltà{Object.keys(data.tattica || {}).length ? `, ${Object.keys(data.tattica).length} svolti` : ""}</div></div>
@@ -3212,7 +3323,7 @@ function Tattica({ data, apply }) {
   const ultimi = tutti.filter((x) => x.d && x.d >= addDays(today(), -30));
   const temaNome = (k) => (TEMI.find((t) => t[0] === k) || [k, k])[1];
   return (
-    <div style={{ "--c": "#8A5A2B" }}>
+    <div style={{ "--c": "#8B5CF0" }}>
       <a className="back" href="#/area/scacchi"><Icon n="back" />Scacchi</a>
       <h1 className="page">Allenamento tattico</h1>
       <p className="lede">Problemi dal database pubblico di Lichess, verificati da un motore. Trova la mossa migliore: conta il primo tentativo.</p>
@@ -3252,7 +3363,7 @@ function Ripasso({ data, apply, notify }) {
   const domande = quesitiDovuti(data).length, valide = quesitiValidi(data).length;
   const [form, setForm] = useState({ de: "", it: "", esempio: "" });
   const boxes = [1, 2, 3, 4, 5].map((b) => all.filter((v) => (v.box || 1) === b).length);
-  const colors = ["#B3362B", "#C9772B", "#B89A2A", "#5B9A62", "#2C7A50"];
+  const colors = ["#EC4C83", "#F58A07", "#FFD23F", "#6CCB9F", "#0B8457"];
 
   const start = () => setSess({ q: shuffle(due.map((v) => v.id)).slice(0, 25), i: 0, show: false, ok: 0, ko: 0, rip: {} });
   const answer = (known) => {
@@ -3466,6 +3577,11 @@ function Contenuti({ data, param, apply, notify }) {
   );
 }
 
+function SceltaTema() {
+  const [t, setT] = useState(() => { try { return localStorage.getItem("gradus_tema") || "chiaro"; } catch (e) { return "chiaro"; } });
+  const scegli = (v) => { try { localStorage.setItem("gradus_tema", v); } catch (e) {} setT(v); applicaTema(); };
+  return <div className="seg" role="group" aria-label="Tema" style={{ marginTop: 0 }}>{[["chiaro", "Chiaro"], ["scuro", "Scuro"], ["auto", "Come il dispositivo"]].map(([k, n]) => <button key={k} aria-pressed={t === k} onClick={() => scegli(k)}>{n}</button>)}</div>;
+}
 function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
   const o = opts(data);
   const [cfgTxt, setCfgTxt] = useState("");
@@ -3511,6 +3627,9 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
   return (
     <>
       <h1 className="page">Opzioni</h1>
+
+      <h2 className="sec">Aspetto</h2>
+      <SceltaTema />
 
       <h2 className="sec">Sincronizzazione</h2>
       {mode === "cloud" ? (

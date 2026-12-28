@@ -1,7 +1,7 @@
 /* Gradus, service worker: l'app si apre anche senza rete.
    La pagina arriva prima dalla rete (così gli aggiornamenti sono immediati), librerie e caratteri dalla copia salvata.
    I dati non passano di qui: li gestisce l'app. */
-const CACHE = 'gradus-v1';
+const CACHE = 'gradus-v2';
 const LIBRERIE = [
   'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
   'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
