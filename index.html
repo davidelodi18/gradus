@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#EDF0F4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1522" media="(prefers-color-scheme: dark)">
 <title>Gradus</title>
+<script>window.APP_VER = "2.0 (28 dic 2026): allenamento quotidiano, prove di livello, progressi, 11 lezioni nuove";</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gradus">
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318223B'/%3E%3Cpath d='M6 25h7v-7h7v-7h6' fill='none' stroke='%23EDF0F4' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -192,6 +199,44 @@ svg.board{display:block; width:100%; max-width:420px; height:auto; border-radius
 figure.diagram{margin:14px 0 18px} figure.diagram figcaption{font-family:var(--sans); font-size:14px; color:var(--muted); margin-top:8px}
 .mossa{margin-top:6px}
 .teoria pre.code{font-size:13px; line-height:1.5; margin:10px 0 16px}
+
+/* Allenamento, prove, progressi */
+header.top .dx{display:flex; align-items:center; gap:14px}
+.ingranaggio{color:var(--ink-2); display:flex; padding:6px; margin-right:-6px} .ingranaggio svg{width:21px; height:21px}
+.sessione{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; margin:20px 0 6px}
+.sessione h2{font-family:var(--serif); font-weight:500; font-size:26px; line-height:1.15; letter-spacing:-.01em; margin:0 0 6px}
+.sessione p{margin:0 0 14px; color:var(--ink-2)}
+.meta-sett{margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-size:14px; color:var(--ink-2)}
+.meta-sett div:first-child{display:flex; justify-content:space-between; gap:10px}
+.avanza{height:6px; border-radius:3px; background:color-mix(in srgb, var(--c, var(--ink)) 16%, var(--surface-2)); overflow:hidden; margin:9px 0 0}
+.avanza i{display:block; height:100%; border-radius:3px; background:var(--c, var(--ink)); transition:width .3s}
+.origine{font-size:14px; color:var(--muted); margin:18px 0 0}
+.origine .swatch{display:inline-block; margin-right:4px; transform:none}
+.origine + .ex, .avanza + .ex{border-top:0; padding-top:12px}
+.tempo{font-weight:700; font-variant-numeric:tabular-nums} .tempo.poco{color:var(--ko)}
+.cifre{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:22px 0 6px}
+.cifre b{display:block; font-family:var(--serif); font-weight:500; font-size:38px; line-height:1; letter-spacing:-.02em}
+.cifre span{display:block; font-size:13px; line-height:1.35; color:var(--ink-2); margin-top:6px}
+@media (max-width:560px){.cifre{grid-template-columns:1fr 1fr}}
+.calore{display:grid; grid-template-rows:repeat(7,1fr); grid-auto-flow:column; grid-auto-columns:1fr; gap:3px; max-width:520px; margin:4px 0 10px}
+.calore i{aspect-ratio:1; border-radius:3px; background:color-mix(in srgb, var(--line) 65%, var(--paper))}
+.calore .t1{background:color-mix(in srgb, var(--ok) 32%, var(--paper))} .calore .t2{background:color-mix(in srgb, var(--ok) 55%, var(--paper))}
+.calore .t3{background:color-mix(in srgb, var(--ok) 78%, var(--paper))} .calore .t4{background:var(--ok)} .calore .vuoto{background:transparent}
+.arrivi{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; align-items:end; max-width:520px; margin:8px 0 10px}
+.arrivi div{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px; font-weight:600}
+.arrivi i{width:100%; background:var(--focus); border-radius:4px 4px 0 0} .arrivi small{font-weight:400; color:var(--muted); font-size:12.5px}
+.tenuta{display:block; text-decoration:none; padding:12px 0} .tenuta-t{display:flex; justify-content:space-between; gap:12px; font-size:15px} .tenuta-t span{color:var(--muted); font-size:13.5px; text-align:right}
+.ascolta{border:0; background:none; color:var(--ink-2); cursor:pointer; padding:8px; vertical-align:middle; display:inline-flex} .ascolta svg{width:18px; height:18px}
+.contesto{font-size:15px; color:var(--ink-2); background:var(--surface); border-left:3px solid var(--c); border-radius:3px 8px 8px 3px; padding:9px 12px; margin:4px 0 12px}
+.lrow-m{row-gap:2px}
+.appunti{margin:24px 0 0}
+.cerca{margin:16px 0 4px}
+.blocco{position:fixed; inset:0; z-index:100; background:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; overflow:auto}
+.blocco-msg{min-height:24px; color:var(--ink-2); margin:12px 0}
+.pin-punti{display:flex; gap:14px; justify-content:center; margin:6px 0 24px} .pin-punti span{width:14px; height:14px; border-radius:50%; border:1.5px solid var(--ink-2)} .pin-punti .on{background:var(--ink); border-color:var(--ink)}
+.pin-tasti{display:grid; grid-template-columns:repeat(3,72px); gap:12px} .pin-tasti button{height:64px; font:inherit; font-size:24px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:14px; cursor:pointer} .pin-tasti button.testo{font-size:13.5px; background:none; border-color:transparent}
+.velo{position:fixed; inset:0; z-index:90; background:rgba(12,18,32,.55); display:flex; align-items:center; justify-content:center; padding:20px}
+.avviso{background:var(--surface); border-radius:16px; padding:24px; max-width:430px; width:100%; box-shadow:0 18px 60px rgba(10,20,40,.35)}
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
 </style>
 </head>
@@ -223,7 +268,7 @@ const FIREBASE_CONFIG = {
   appId: "1:704489945008:web:1951eed95cc4fd3308c875",
 };
 const ROOT = "gradus";
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 const PROFILO_DEFAULT = "Controller junior con laurea magistrale in economia aziendale. Tedesco livello B1, obiettivo B2.";
 const INTERVALLI = [0, 1, 3, 7, 14, 30]; // giorni per scatola 1..5 del ripasso
 
@@ -1220,10 +1265,459 @@ const SEED_LESSONS = [
       { tipo: "aperta", domanda: "Descrivi il metodo che usi per calcolare una variante forzata e per evitare di dimenticare una difesa dell'avversario.", criteri: "Mosse candidate forzanti; albero delle risposte; controllo di scacchi intermedi e catture dell'avversario; valutazione della posizione finale; ricontrollo prima di muovere.", spiegazione: "Si parte dalle mosse forzanti, per ciascuna si elencano tutte le risposte (compresi scacchi e catture intermedie dell'avversario) e si valuta la posizione finale. Prima di muovere si ricontrolla la linea principale." },
     ],
   },
+  /* ---------- NOVITÀ v5 ---------- */
+  {
+    id: "ctr-budget-cassa", v: 5, area: "controllo", modulo: "budget", livello: "Base", titolo: "Dal budget delle vendite al budget di cassa", argomento: "La catena dei budget operativi", minuti: 20,
+    teoria: T(
+      "## Una catena, non tanti fogli separati",
+      "Il budget parte dalle **vendite** e scende a cascata: produzione, materiali, manodopera, costi di struttura, conto economico e infine cassa. Se cambi le vendite, cambia tutto il resto.",
+      "## Dalle vendite alla produzione",
+      "`Produzione = Vendite + RF − RI`",
+      "Dove:",
+      "- **Vendite** sono le quantità che prevedi di vendere nel periodo (mq, pezzi);",
+      "- **RF** sono le rimanenze finali che vuoi avere in magazzino alla fine;",
+      "- **RI** sono le rimanenze iniziali, cioè quello che hai già.",
+      "Esempio: vendi 10.000 mq, vuoi chiudere con 2.000 mq e parti da 1.500 mq.",
+      "| Voce | mq |",
+      "|---|---|",
+      "| Vendite | 10.000 |",
+      "| + Rimanenze finali | 2.000 |",
+      "| − Rimanenze iniziali | 1.500 |",
+      "| = Produzione | 10.500 |",
+      "## Dai ricavi agli incassi",
+      "Un ricavo non è un incasso: tra i due ci sono i giorni di dilazione. Se il 40% si incassa nel mese e il 60% nel mese dopo:",
+      "`Incassi(t) = 40% × Ricavi(t) + 60% × Ricavi(t−1)`",
+      "Dove **t** è il mese che stai calcolando e **t−1** il mese precedente. Con ricavi di 100.000 € a gennaio e 120.000 € a febbraio, a febbraio incassi `48.000 + 60.000 = 108.000 €`.",
+      "## Il saldo di cassa",
+      "`Saldo finale = Saldo iniziale + Incassi − Pagamenti`",
+      "Qui entrano anche voci che nel conto economico non ci sono (investimenti, rate di capitale dei prestiti, IVA) e restano fuori quelle che non muovono denaro, come gli ammortamenti.",
+      "> Un budget può chiudere in utile e andare in rosso di cassa a metà anno: è il motivo per cui il budget di cassa si fa per mese, non per anno."
+    ),
+    esercizi: [
+      { tipo: "numerico", domanda: "Prevedi di vendere 24.000 mq. Hai 4.500 mq in magazzino e vuoi chiudere con 3.000 mq. Quanti mq devi produrre?", risposta: 22500, tolleranza: 1, unita: "mq", spiegazione: "24.000 + 3.000 − 4.500 = 22.500 mq. Riduci lo stock, quindi produci meno di quanto vendi." },
+      { tipo: "numerico", domanda: "Ogni mq richiede 18 kg di impasto. Quante tonnellate servono per produrre 22.500 mq?", risposta: 405, tolleranza: 0.5, unita: "t", spiegazione: "22.500 × 18 = 405.000 kg, cioè 405 tonnellate." },
+      { tipo: "numerico", domanda: "Incassi il 30% dei ricavi nel mese e il 70% nel mese dopo. Ricavi: marzo 200.000 €, aprile 250.000 €. Quanto incassi ad aprile?", risposta: 215000, tolleranza: 1, unita: "€", spiegazione: "30% × 250.000 = 75.000; 70% × 200.000 = 140.000. Totale 215.000 €." },
+      { tipo: "numerico", domanda: "Il saldo di cassa a inizio aprile è 50.000 €, incassi 215.000 € e paghi 240.000 €. Qual è il saldo finale?", risposta: 25000, tolleranza: 1, unita: "€", spiegazione: "50.000 + 215.000 − 240.000 = 25.000 €." },
+      { tipo: "multipla", domanda: "Quale voce sta nel conto economico di budget ma non nel budget di cassa?", opzioni: ["Gli stipendi", "Gli ammortamenti", "Le bollette del gas", "Le provvigioni agli agenti"], risposta: 1, spiegazione: "L'ammortamento ripartisce un costo già pagato: non genera un'uscita nel periodo." },
+      { tipo: "vf", domanda: "Se le rimanenze finali desiderate superano quelle iniziali, la produzione deve essere maggiore delle vendite.", risposta: true, spiegazione: "Produzione − Vendite = RF − RI: se RF è maggiore di RI, stai costruendo stock." },
+      { tipo: "completa", domanda: "Il primo budget da costruire, da cui dipendono tutti gli altri, è di solito quello delle ___.", risposta: ["vendite"], spiegazione: "Le vendite sono di norma il vincolo principale. Se il limite è la capacità produttiva, si parte invece da quella." },
+    ],
+  },
+  {
+    id: "ctr-abc", v: 5, area: "controllo", modulo: "costi", livello: "Intermedio", titolo: "Activity-based costing", argomento: "Attribuire i costi indiretti con i cost driver", minuti: 20,
+    teoria: T(
+      "## Il problema",
+      "Il metodo tradizionale ripartisce i costi indiretti con una base unica, spesso le ore macchina. Funziona se i costi crescono davvero con le ore. Ma cambi formato, ordini e controlli qualità crescono con la **complessità**, non con i volumi: così i prodotti di nicchia sembrano più redditizi di quanto siano.",
+      "## L'idea dell'ABC",
+      "I prodotti consumano attività, le attività consumano risorse. I passaggi sono quattro:",
+      "1. individua le attività (cambio formato, gestione ordini, controllo qualità);",
+      "2. attribuisci a ciascuna il suo costo;",
+      "3. scegli il **cost driver**, cioè la grandezza che fa crescere quel costo;",
+      "4. addebita ai prodotti in base al driver che consumano.",
+      "`Costo unitario del driver = Costo dell'attività / Volume del driver`",
+      "Dove:",
+      "- **Costo dell'attività** è il totale annuo in euro;",
+      "- **Volume del driver** è quante volte l'attività si ripete (numero di cambi formato, di ordini).",
+      "## Esempio",
+      "I cambi formato costano 60.000 € l'anno: 120 cambi e 3.000 ore macchina totali. Il prodotto A, a piccoli lotti, usa 500 ore ma 80 cambi, per 5.000 mq.",
+      "| Metodo | Calcolo | Costo di A | € al mq |",
+      "|---|---|---|---|",
+      "| Tradizionale | 60.000 / 3.000 × 500 | 10.000 | 2,00 |",
+      "| ABC | 60.000 / 120 × 80 | 40.000 | 8,00 |",
+      "La differenza, 30.000 €, prima la pagavano gli altri prodotti.",
+      "## Quando conviene",
+      "- Costi indiretti elevati e gamma molto varia (tanti formati, colori, lotti).",
+      "- Dati sui driver già disponibili nel gestionale.",
+      "> Se l'ABC cambia i costi ma nessuna decisione, è solo un calcolo più caro. Serve per rivedere prezzi, lotti minimi e ampiezza della gamma."
+    ),
+    esercizi: [
+      { tipo: "numerico", domanda: "L'attività «cambio formato» costa 90.000 € l'anno per 150 cambi. Qual è il costo unitario del driver?", risposta: 600, tolleranza: 0.5, unita: "€", spiegazione: "90.000 / 150 = 600 € per cambio." },
+      { tipo: "numerico", domanda: "Il prodotto B richiede 35 di quei cambi e si producono 7.000 mq. Quanto costa il cambio formato per mq con l'ABC?", risposta: 3, tolleranza: 0.01, unita: "€/mq", spiegazione: "35 × 600 = 21.000 €; 21.000 / 7.000 = 3 €/mq." },
+      { tipo: "numerico", domanda: "Con il metodo tradizionale gli stessi 90.000 € si ripartiscono su 4.500 ore macchina e B ne usa 300. Quanti euro vengono attribuiti a B?", risposta: 6000, tolleranza: 1, unita: "€", spiegazione: "90.000 / 4.500 = 20 € l'ora; 20 × 300 = 6.000 €. Rispetto ai 21.000 € dell'ABC, B era sottocostato di 15.000 €." },
+      { tipo: "multipla", domanda: "Qual è il driver più adatto per il costo dell'ufficio che inserisce gli ordini?", opzioni: ["I metri quadri venduti", "Il fatturato", "Il numero di righe d'ordine", "Le ore macchina"], risposta: 2, spiegazione: "Il lavoro dell'ufficio cresce con le righe da inserire: un ordine grande con una sola riga pesa meno di dieci ordini piccoli." },
+      { tipo: "multipla", domanda: "Passando all'ABC, quali prodotti di solito vedono salire il costo unitario?", opzioni: ["Quelli ad alti volumi e lotti lunghi", "Quelli a bassi volumi e lotti corti", "Tutti nella stessa misura", "Quelli con più materia prima"], risposta: 1, spiegazione: "I prodotti di nicchia consumano molte attività per unità, che la ripartizione a volume nascondeva." },
+      { tipo: "vf", domanda: "L'ABC aumenta il totale dei costi indiretti dell'azienda.", risposta: false, spiegazione: "Il totale è lo stesso: cambia come si distribuisce tra i prodotti." },
+      { tipo: "completa", domanda: "La grandezza che misura il consumo di un'attività si chiama cost ___.", risposta: ["driver"], spiegazione: "Il cost driver è la causa (o la miglior misura) del costo dell'attività." },
+    ],
+  },
+  {
+    id: "ctr-ponte-pfn", v: 5, area: "controllo", modulo: "circolante", livello: "Avanzato", titolo: "Dall'EBITDA alla variazione della PFN", argomento: "Rendiconto finanziario indiretto e ponte della posizione finanziaria netta", minuti: 25,
+    teoria: T(
+      "## La posizione finanziaria netta",
+      "`PFN = Debiti finanziari − Disponibilità liquide − Crediti finanziari correnti`",
+      "Dove:",
+      "- **Debiti finanziari** sono mutui, scoperti, obbligazioni e debiti per leasing;",
+      "- **Disponibilità liquide** sono cassa e conti correnti;",
+      "- **Crediti finanziari correnti** sono impieghi a breve, per esempio titoli liquidabili.",
+      "Qui la PFN è scritta come **debito netto**: se sale, sei più indebitato. Alcuni report usano il segno opposto, quindi controlla sempre la convenzione.",
+      "## Il ponte",
+      "La domanda della direzione è sempre la stessa: «abbiamo fatto EBITDA, dove sono finiti i soldi?»",
+      "| Voce | Migliaia di € |",
+      "|---|---|",
+      "| EBITDA | 1.200 |",
+      "| − Imposte pagate | −150 |",
+      "| − Aumento del capitale circolante | −200 |",
+      "| = Flusso operativo | 850 |",
+      "| − Investimenti | −500 |",
+      "| − Interessi pagati | −60 |",
+      "| − Dividendi | −100 |",
+      "| = Riduzione della PFN | 190 |",
+      "Se la PFN iniziale era 3.000, quella finale è `3.000 − 190 = 2.810`.",
+      "## Il segno del circolante",
+      "`CCN = Crediti commerciali + Magazzino − Debiti commerciali`",
+      "Dove **CCN** è il capitale circolante netto commerciale. Se cresce **assorbe** cassa: hai più denaro fermo in fatture e stock. Se i debiti verso fornitori aumentano, il CCN scende e **libera** cassa.",
+      "## Attenzione a tre casi",
+      "- **Nuovo mutuo**: entrano debito e cassa per lo stesso importo, la PFN non cambia.",
+      "- **Leasing (IFRS 16)**: il debito nasce con il contratto, quindi la PFN peggiora senza alcuna uscita iniziale.",
+      "- **Factoring pro soluto**: se il credito esce davvero dal bilancio la PFN migliora, ma è un effetto di smobilizzo, non di gestione.",
+      "> Chiudi sempre il ponte con la quadratura: PFN finale calcolata uguale a PFN finale da bilancio. La differenza non spiegata va cercata, non messa in «altro»."
+    ),
+    esercizi: [
+      { tipo: "numerico", domanda: "Debiti finanziari 8.500, disponibilità liquide 1.900, crediti finanziari correnti 100 (migliaia di €). Quanto vale la PFN come debito netto?", risposta: 6500, tolleranza: 1, unita: "k€", spiegazione: "8.500 − 1.900 − 100 = 6.500." },
+      { tipo: "numerico", domanda: "Nell'anno i crediti commerciali salgono di 300, il magazzino di 150 e i debiti verso fornitori di 200. Quanta cassa assorbe il circolante?", risposta: 250, tolleranza: 0.5, unita: "k€", spiegazione: "300 + 150 − 200 = 250 di aumento del CCN, quindi 250 di cassa assorbita." },
+      { tipo: "numerico", domanda: "EBITDA 2.000, imposte pagate 300, aumento del circolante 250, investimenti 900, interessi 120, dividendi 200. Di quanto si riduce la PFN?", risposta: 230, tolleranza: 0.5, unita: "k€", spiegazione: "2.000 − 300 − 250 − 900 − 120 − 200 = 230." },
+      { tipo: "numerico", domanda: "Con PFN iniziale 6.500, riduzione di 230 ed EBITDA 2.000, quanto vale il rapporto PFN/EBITDA a fine anno? (due decimali)", risposta: 3.14, tolleranza: 0.01, unita: "x", spiegazione: "PFN finale 6.500 − 230 = 6.270; 6.270 / 2.000 = 3,135, arrotondato a 3,14." },
+      { tipo: "vf", domanda: "Incassare un nuovo mutuo da 1 milione peggiora la PFN di 1 milione.", risposta: false, spiegazione: "Aumentano insieme il debito e la cassa: la PFN resta uguale finché non spendi il denaro." },
+      { tipo: "multipla", domanda: "Quale operazione aumenta il debito netto senza alcuna uscita di cassa al momento della firma?", opzioni: ["Il pagamento di un dividendo", "L'aumento delle scorte", "Un nuovo contratto di leasing contabilizzato con IFRS 16", "Il rimborso di una rata di mutuo"], risposta: 2, spiegazione: "Il debito per leasing si iscrive all'inizio del contratto, insieme al diritto d'uso." },
+      { tipo: "aperta", domanda: "L'EBITDA è cresciuto di 400 k€ rispetto all'anno prima, ma la PFN è peggiorata di 600 k€. Scrivi il commento per la direzione: quali cause verifichi, in quale ordine e con quali dati?", criteri: "Deve verificare circolante (DSO, scorte, fornitori), investimenti, voci non ricorrenti, dividendi, imposte, leasing o variazioni di perimetro; deve distinguere effetti temporanei e strutturali e proporre un'azione.", spiegazione: "Parti dal circolante (giorni di incasso, scorte, pagamenti anticipati), poi investimenti rispetto al budget, imposte e dividendi, infine leasing e perimetro. Separa ciò che rientra nei mesi successivi da ciò che resta." },
+    ],
+  },
+  {
+    id: "ctr-elisioni-gruppo", v: 5, area: "controllo", modulo: "reporting", livello: "Specialistico", titolo: "Il conto economico di gruppo e le elisioni intercompany", argomento: "Dall'aggregato al consolidato", minuti: 25,
+    teoria: T(
+      "## Aggregato e consolidato",
+      "Sommare i conti delle società dà l'**aggregato**. Il **consolidato** rappresenta il gruppo come se fosse un'unica azienda: gli scambi interni vanno tolti, perché un'azienda non può vendere a se stessa.",
+      "## Le elisioni di base",
+      "- **Ricavi e costi** infragruppo: si tolgono per lo stesso importo. Il risultato non cambia, il fatturato sì.",
+      "- **Crediti e debiti** infragruppo: si tolgono dallo stato patrimoniale.",
+      "- **Dividendi** infragruppo: si tolgono, perché l'utile da cui nascono è già contato.",
+      "## L'utile interno nelle rimanenze",
+      "Se la merce comprata da una consociata è ancora in magazzino, il gruppo non ha venduto nulla a terzi: il margine è solo sulla carta.",
+      "`Utile da eliminare = Margine infragruppo × Quota ancora in magazzino`",
+      "Dove:",
+      "- **Margine infragruppo** è il prezzo interno meno il costo di chi ha prodotto;",
+      "- **Quota ancora in magazzino** è la percentuale di quella merce non rivenduta a terzi.",
+      "## Esempio",
+      "A produce a 70 e vende a B a 100. B rivende a terzi il 60% della merce per 78 e tiene il resto.",
+      "| Voce | A | B | Aggregato | Elisioni | Consolidato |",
+      "|---|---|---|---|---|---|",
+      "| Ricavi | 100 | 78 | 178 | −100 | 78 |",
+      "| Costo del venduto | −70 | −60 | −130 | +88 | −42 |",
+      "| Margine | 30 | 18 | 48 | −12 | 36 |",
+      "L'utile da eliminare è `30 × 40% = 12`. Verifica: il gruppo ha venduto merce costata `70 × 60% = 42` per 78, margine 36.",
+      "## Le riconciliazioni",
+      "Prima di elidere, i saldi delle due società devono coincidere. Le differenze tipiche: merce in viaggio, pagamenti in transito, cambi diversi, fatture registrate in mesi diversi.",
+      "> Nel controllo di gestione il margine per società può essere fuorviante: dipende dai prezzi di trasferimento. Per decidere su prodotti e clienti guarda il margine consolidato, dalla produzione al cliente finale."
+    ),
+    esercizi: [
+      { tipo: "numerico", domanda: "A vende a B per 500 merce che le è costata 400. A fine anno B ne ha ancora metà in magazzino. Quanto utile interno va eliminato?", risposta: 50, tolleranza: 0.5, unita: "k€", spiegazione: "Margine infragruppo 100 × 50% = 50." },
+      { tipo: "numerico", domanda: "Nello stesso caso B ha rivenduto a terzi l'altra metà per 320. Quali sono i ricavi consolidati?", risposta: 320, tolleranza: 0.5, unita: "k€", spiegazione: "Contano solo le vendite a terzi: 320. I 500 infragruppo si elidono." },
+      { tipo: "numerico", domanda: "E il margine consolidato?", risposta: 120, tolleranza: 0.5, unita: "k€", spiegazione: "La merce venduta a terzi è costata al gruppo 400 × 50% = 200: 320 − 200 = 120. Verifica: margine aggregato 100 + (320 − 250) = 170, meno 50 di utile interno." },
+      { tipo: "vf", domanda: "Se B rivende a terzi tutta la merce comprata da A, l'elisione di ricavi e costi infragruppo non cambia il risultato consolidato.", risposta: true, spiegazione: "Si tolgono ricavi e costi per lo stesso importo e non resta utile interno in magazzino." },
+      { tipo: "multipla", domanda: "A dichiara un credito verso B di 120, B un debito verso A di 112. Qual è la prima cosa da fare?", opzioni: ["Elidere 112 e lasciare 8 nei crediti", "Elidere 120 e imputare 8 a costo", "Capire la differenza: transiti, cambi o registrazioni in mesi diversi", "Chiedere ad A di svalutare 8"], risposta: 2, spiegazione: "Prima si riconcilia, poi si rettifica chi ha il saldo sbagliato e infine si elide." },
+      { tipo: "completa", domanda: "L'utile compreso nelle rimanenze acquistate da un'altra società del gruppo si chiama utile interno non ___.", risposta: ["realizzato"], spiegazione: "Si realizza solo quando la merce viene venduta a terzi." },
+      { tipo: "multipla", domanda: "Il prezzo di trasferimento tra A e B aumenta e tutta la merce viene rivenduta a terzi nell'anno. Che cosa cambia, prima delle imposte?", opzioni: ["Il margine consolidato aumenta", "Il margine si sposta da B ad A, il consolidato resta uguale", "I ricavi consolidati aumentano", "Aumentano i margini di entrambe"], risposta: 1, spiegazione: "Il prezzo interno divide il margine tra le società, non lo crea. Può invece cambiare le imposte, se le aliquote sono diverse." },
+    ],
+  },
+  {
+    id: "fin-base-dupont", v: 5, area: "finanza", livello: "Base", titolo: "Leggere la redditività: ROE e scomposizione DuPont", argomento: "Margine, rotazione e leva", minuti: 15,
+    teoria: T(
+      "## Un solo numero non basta",
+      "`ROE = Utile netto / Patrimonio netto`",
+      "Dove:",
+      "- **ROE** (return on equity) è il rendimento per i soci, in percentuale;",
+      "- **Utile netto** è l'ultima riga del conto economico;",
+      "- **Patrimonio netto** è il capitale dei soci, utili accantonati compresi.",
+      "Due aziende con lo stesso ROE possono essere molto diverse: una guadagna bene, l'altra è solo molto indebitata.",
+      "## La scomposizione",
+      "`ROE = (Utile / Ricavi) × (Ricavi / Attivo) × (Attivo / Patrimonio netto)`",
+      "I tre fattori sono:",
+      "- **Margine netto** (Utile / Ricavi): quanto resta di ogni euro venduto;",
+      "- **Rotazione** (Ricavi / Attivo): quanti euro di vendite genera ogni euro investito;",
+      "- **Leva** (Attivo / Patrimonio netto): quanto attivo è finanziato oltre il capitale dei soci. Vale 1 senza debiti.",
+      "## Esempio",
+      "Utile 60, ricavi 1.000, attivo 800, patrimonio netto 300 (migliaia di €).",
+      "| Fattore | Calcolo | Valore |",
+      "|---|---|---|",
+      "| Margine netto | 60 / 1.000 | 6% |",
+      "| Rotazione | 1.000 / 800 | 1,25 |",
+      "| Leva | 800 / 300 | 2,67 |",
+      "| ROE | 6% × 1,25 × 2,67 | 20% |",
+      "Verifica diretta: `60 / 300 = 20%`.",
+      "## Come si usa",
+      "- Se il ROE sale grazie al **margine** o alla **rotazione**, la gestione è migliorata.",
+      "- Se sale solo per la **leva**, è cresciuto anche il rischio.",
+      "> La manifattura ha rotazione bassa (impianti e magazzino), la grande distribuzione margini bassi e rotazione alta: confronta sempre aziende dello stesso settore."
+    ),
+    esercizi: [
+      { tipo: "numerico", domanda: "Utile 45, ricavi 900, attivo 750, patrimonio netto 250. Qual è il margine netto?", risposta: 5, tolleranza: 0.05, unita: "%", spiegazione: "45 / 900 = 5%." },
+      { tipo: "numerico", domanda: "Con gli stessi dati, quanto vale la rotazione dell'attivo?", risposta: 1.2, tolleranza: 0.01, unita: "volte", spiegazione: "900 / 750 = 1,2." },
+      { tipo: "numerico", domanda: "E il ROE?", risposta: 18, tolleranza: 0.1, unita: "%", spiegazione: "45 / 250 = 18%. Con la scomposizione: 5% × 1,2 × 3 = 18%." },
+      { tipo: "multipla", domanda: "Il ROE passa dal 12% al 15%. Margine e rotazione sono invariati. Che cosa è successo?", opzioni: ["L'azienda è diventata più efficiente", "Sono aumentati i prezzi", "È aumentata la leva finanziaria", "È diminuito l'indebitamento"], risposta: 2, spiegazione: "Se i primi due fattori non cambiano, resta solo la leva: più debito rispetto al capitale dei soci." },
+      { tipo: "vf", domanda: "Un'azienda senza debiti ha una leva pari a zero.", risposta: false, spiegazione: "Senza debiti attivo e patrimonio netto coincidono, quindi Attivo / Patrimonio netto vale 1." },
+      { tipo: "completa", domanda: "Il rapporto Ricavi / Attivo si chiama ___ dell'attivo.", risposta: ["rotazione"], spiegazione: "Misura quante volte l'attivo «gira» in vendite nell'anno." },
+    ],
+  },
+  {
+    id: "fin-int-obbligazioni", v: 5, area: "finanza", livello: "Intermedio", titolo: "Obbligazioni: prezzo, rendimento e duration", argomento: "Come i tassi muovono i prezzi", minuti: 20,
+    teoria: T(
+      "## Il prezzo è un valore attuale",
+      "`P = C/(1+r) + C/(1+r)^2 + … + (C + VN)/(1+r)^n`",
+      "Dove:",
+      "- **P** è il prezzo dell'obbligazione oggi;",
+      "- **C** è la cedola annua in euro;",
+      "- **VN** è il valore nominale rimborsato alla scadenza;",
+      "- **r** è il rendimento richiesto dal mercato, in decimali;",
+      "- **n** sono gli anni alla scadenza.",
+      "Esempio: nominale 1.000 €, cedola 4%, 3 anni, rendimento di mercato 5%.",
+      "| Anno | Flusso | Valore attuale |",
+      "|---|---|---|",
+      "| 1 | 40 | 38,10 |",
+      "| 2 | 40 | 36,28 |",
+      "| 3 | 1.040 | 898,39 |",
+      "| Prezzo | | 972,77 |",
+      "La cedola è più bassa del rendimento di mercato, quindi il titolo vale meno di 1.000: quota **sotto la pari**.",
+      "## Tassi su, prezzi giù",
+      "Le cedole sono fisse. Se i nuovi titoli rendono di più, quello vecchio si vende solo a sconto. Vale anche il contrario.",
+      "## Quanto si muove: la duration",
+      "`Variazione % del prezzo ≈ −D × Δr`",
+      "Dove:",
+      "- **D** è la duration modificata, che misura la sensibilità ai tassi (in anni);",
+      "- **Δr** è la variazione del rendimento in punti percentuali.",
+      "Con D = 4 e tassi in salita di 1 punto, il prezzo scende di circa il 4%. È un'approssimazione, buona per variazioni piccole.",
+      "La duration cresce con la scadenza e si riduce con cedole più alte, perché incassi prima.",
+      "> Se tieni il titolo fino a scadenza e l'emittente non fallisce, incassi quanto previsto. La discesa del prezzo pesa se devi vendere prima, oppure se nel frattempo rinunci a rendimenti migliori."
+    ),
+    esercizi: [
+      { tipo: "multipla", domanda: "I tassi di mercato salgono. Che cosa succede al prezzo di un'obbligazione a tasso fisso già emessa?", opzioni: ["Sale", "Scende", "Resta uguale", "Sale solo se la scadenza è lunga"], risposta: 1, spiegazione: "Le sue cedole fisse valgono meno rispetto a quelle dei nuovi titoli." },
+      { tipo: "numerico", domanda: "Nominale 1.000 €, cedola annua 3%, 2 anni alla scadenza, rendimento di mercato 4%. Qual è il prezzo?", risposta: 981.14, tolleranza: 0.3, unita: "€", spiegazione: "30 / 1,04 + 1.030 / 1,04^2 = 28,85 + 952,29 = 981,14 €." },
+      { tipo: "numerico", domanda: "Un titolo ha duration modificata 6,5 e i rendimenti salgono di 0,5 punti. Di quanto scende circa il prezzo, in percentuale? (numero positivo)", risposta: 3.25, tolleranza: 0.02, unita: "%", spiegazione: "6,5 × 0,5 = 3,25%." },
+      { tipo: "vf", domanda: "Un'obbligazione che quota sopra la pari ha un rendimento a scadenza inferiore alla sua cedola.", risposta: true, spiegazione: "Paghi più di 1.000 ma ti rimborsano 1.000: la differenza riduce il rendimento." },
+      { tipo: "multipla", domanda: "A parità di scadenza, quale titolo è più sensibile ai tassi?", opzioni: ["Uno con cedola del 6%", "Uno con cedola del 3%", "Uno senza cedola (zero coupon)", "Tutti allo stesso modo"], risposta: 2, spiegazione: "Senza cedole tutto il valore è alla scadenza: la duration è la più lunga." },
+      { tipo: "completa", domanda: "Un titolo che costa 95 a fronte di un nominale di 100 quota sotto la ___.", risposta: ["pari"], spiegazione: "«Alla pari» significa prezzo uguale al valore nominale." },
+    ],
+  },
+  {
+    id: "mkt-int-funnel-roas", v: 5, area: "marketing", livello: "Intermedio", titolo: "Funnel e ROAS: quando una campagna guadagna", argomento: "Dal clic al margine", minuti: 20,
+    teoria: T(
+      "## Il funnel",
+      "Una campagna è un imbuto: impressioni, clic, visite, ordini. A ogni passaggio perdi persone, e ogni passaggio ha il suo indicatore.",
+      "- `CTR = Clic / Impressioni`: quanti cliccano tra chi vede l'annuncio.",
+      "- `CPC = Spesa / Clic`: quanto costa un clic.",
+      "- `CR = Ordini / Clic`: tasso di conversione, quanti comprano tra chi clicca.",
+      "- `CPA = Spesa / Ordini`: quanto costa ottenere un ordine.",
+      "Dove **Spesa** è il costo della campagna in euro.",
+      "## Il ROAS",
+      "`ROAS = Ricavi generati / Spesa pubblicitaria`",
+      "Un ROAS di 4 vuol dire 4 € di ricavi per ogni euro speso. Attenzione: sono ricavi, non margine.",
+      "## Il ROAS di pareggio",
+      "`ROAS di pareggio = 1 / Margine di contribuzione %`",
+      "Dove il **margine di contribuzione %** è la parte di ricavo che resta dopo i costi variabili, in decimali (40% = 0,40).",
+      "## Esempio",
+      "Spesa 2.000 €, 4.000 clic, 80 ordini da 90 € l'uno, margine 40%.",
+      "| Indicatore | Calcolo | Valore |",
+      "|---|---|---|",
+      "| CPC | 2.000 / 4.000 | 0,50 € |",
+      "| CR | 80 / 4.000 | 2% |",
+      "| CPA | 2.000 / 80 | 25 € |",
+      "| Ricavi | 80 × 90 | 7.200 € |",
+      "| ROAS | 7.200 / 2.000 | 3,6 |",
+      "| Pareggio | 1 / 0,40 | 2,5 |",
+      "| Margine netto della campagna | 7.200 × 40% − 2.000 | 880 € |",
+      "Il ROAS supera il pareggio, quindi la campagna guadagna.",
+      "> I ricavi attribuiti dalla piattaforma non sono tutti merito dell'annuncio: una parte dei clienti avrebbe comprato comunque. Per misurare l'effetto vero serve un gruppo di controllo che non vede la campagna."
+    ),
+    esercizi: [
+      { tipo: "numerico", domanda: "Spendi 3.000 € e ottieni 5.000 clic e 100 ordini. Qual è il tasso di conversione?", risposta: 2, tolleranza: 0.01, unita: "%", spiegazione: "100 / 5.000 = 2%." },
+      { tipo: "numerico", domanda: "Con gli stessi dati, quanto costa ogni ordine (CPA)?", risposta: 30, tolleranza: 0.1, unita: "€", spiegazione: "3.000 / 100 = 30 €." },
+      { tipo: "numerico", domanda: "Ogni ordine vale in media 120 €. Qual è il ROAS?", risposta: 4, tolleranza: 0.02, unita: "", spiegazione: "Ricavi 100 × 120 = 12.000 €; 12.000 / 3.000 = 4." },
+      { tipo: "numerico", domanda: "Il margine di contribuzione è il 30%. Quanti euro restano dopo aver pagato la campagna?", risposta: 600, tolleranza: 1, unita: "€", spiegazione: "12.000 × 30% = 3.600 €; meno 3.000 di spesa = 600 €. Il ROAS di pareggio era 1 / 0,30 = 3,33." },
+      { tipo: "multipla", domanda: "Due campagne: X ha ROAS 5 su prodotti con margine 15%, Y ha ROAS 3 su prodotti con margine 50%. Quale guadagna?", opzioni: ["Solo X", "Solo Y", "Entrambe", "Nessuna delle due"], risposta: 1, spiegazione: "Pareggio di X: 1 / 0,15 = 6,67, sopra 5: perde. Pareggio di Y: 1 / 0,50 = 2, sotto 3: guadagna." },
+      { tipo: "vf", domanda: "Un ROAS di 2 significa sempre che la campagna raddoppia il denaro investito.", risposta: false, spiegazione: "Raddoppia i ricavi rispetto alla spesa, ma vanno ancora tolti i costi variabili." },
+      { tipo: "completa", domanda: "Il rapporto tra clic e impressioni si indica con la sigla ___.", risposta: ["CTR"], spiegazione: "Click-through rate." },
+    ],
+  },
+  {
+    id: "de-b1-relativsaetze", v: 5, area: "tedesco", livello: "B1", titolo: "Relativsätze: der, die, das, den, dem, denen", argomento: "Frasi relative e casi", minuti: 20,
+    teoria: T(
+      "## La regola in due passi",
+      "1. **Genere e numero** si prendono dal nome a cui ti riferisci.",
+      "2. **Il caso** dipende dalla funzione del pronome dentro la frase relativa.",
+      "Il verbo coniugato va **in fondo** alla relativa, che è sempre chiusa tra virgole.",
+      "## I pronomi",
+      "| Caso | Maschile | Femminile | Neutro | Plurale |",
+      "|---|---|---|---|---|",
+      "| Nominativo | der | die | das | die |",
+      "| Accusativo | den | die | das | die |",
+      "| Dativo | dem | der | dem | denen |",
+      "Sono quasi uguali agli articoli: l'eccezione da ricordare è **denen**.",
+      "## Esempi",
+      "- Nominativo: Der Kollege, **der** im Controlling arbeitet, kommt aus Köln. (è lui che lavora)",
+      "- Accusativo: Der Bericht, **den** ich geschrieben habe, ist fertig. (io ho scritto il report)",
+      "- Dativo: Die Kundin, **der** ich geantwortet habe, ist zufrieden. (antworten regge il dativo)",
+      "- Plurale dativo: Die Kollegen, **denen** ich helfe, sind neu.",
+      "## Con le preposizioni",
+      "La preposizione va **davanti** al pronome e ne decide il caso:",
+      "Das Projekt, **an dem** ich arbeite, dauert ein Jahr.",
+      "Die Firma, **für die** ich arbeite, produziert Fliesen.",
+      "> In italiano «che» non cambia mai. In tedesco chiediti sempre: nella relativa, chi fa l'azione? Se è un altro soggetto (ich, wir), il pronome non è al nominativo."
+    ),
+    vocaboli: [
+      { de: "die Fliese", it: "la piastrella", esempio: "Die Fliesen werden in Italien hergestellt." },
+      { de: "herstellen", it: "produrre", esempio: "Wir stellen Fliesen her." },
+      { de: "der Bericht", it: "il report, la relazione", esempio: "Der Bericht, den du suchst, liegt hier." },
+      { de: "zufrieden", it: "soddisfatto", esempio: "Der Kunde ist sehr zufrieden." },
+      { de: "dauern", it: "durare", esempio: "Die Besprechung dauert eine Stunde." },
+      { de: "die Besprechung", it: "la riunione", esempio: "Die Besprechung, an der ich teilnehme, beginnt um neun." },
+      { de: "teilnehmen an", it: "partecipare a", esempio: "Ich nehme an der Schulung teil." },
+      { de: "der Kunde", it: "il cliente", esempio: "Der Kunde, dem wir geschrieben haben, antwortet nicht." },
+    ],
+    esercizi: [
+      { tipo: "completa", domanda: "Der Kollege, ___ neben mir sitzt, spricht Italienisch.", risposta: ["der"], spiegazione: "È il collega che siede: nominativo maschile, der." },
+      { tipo: "completa", domanda: "Der Plan, ___ wir gestern besprochen haben, ist gut.", risposta: ["den"], spiegazione: "Il soggetto è wir, il piano è l'oggetto: accusativo maschile, den." },
+      { tipo: "completa", domanda: "Die Kunden, ___ wir geschrieben haben, antworten nicht.", risposta: ["denen"], spiegazione: "schreiben + dativo della persona, plurale: denen." },
+      { tipo: "completa", domanda: "Die Firma, für ___ ich arbeite, ist international.", risposta: ["die"], spiegazione: "für regge l'accusativo; Firma è femminile: die." },
+      { tipo: "multipla", domanda: "Quale frase è corretta?", opzioni: ["Das Projekt, an dem ich arbeite, ist neu.", "Das Projekt, dem ich arbeite an, ist neu.", "Das Projekt, an das ich arbeite, ist neu.", "Das Projekt, an dem arbeite ich, ist neu."], risposta: 0, spiegazione: "arbeiten an + dativo: an dem, con il verbo in fondo alla relativa." },
+      { tipo: "vf", domanda: "Il caso del pronome relativo è sempre lo stesso del nome a cui si riferisce.", risposta: false, spiegazione: "Dal nome prende genere e numero. Il caso dipende dalla funzione nella relativa." },
+      { tipo: "aperta", domanda: "Unisci con una relativa: 1) Der Bericht ist lang. Ich lese den Bericht. 2) Die Kollegin ist nett. Ich helfe der Kollegin. 3) Das Büro ist klein. Ich arbeite in dem Büro.", criteri: "Tre frasi relative con pronome e caso giusti, verbo in fondo, virgole. Correggi e riporta la versione corretta.", spiegazione: "Der Bericht, den ich lese, ist lang. Die Kollegin, der ich helfe, ist nett. Das Büro, in dem ich arbeite, ist klein." },
+    ],
+  },
+  {
+    id: "de-b1p-konjunktiv2", v: 5, area: "tedesco", livello: "B1+", titolo: "Konjunktiv II: cortesia, ipotesi e consigli", argomento: "würde, hätte, wäre, könnte", minuti: 20,
+    teoria: T(
+      "## A cosa serve",
+      "- **Cortesia**: **Könnten** Sie mir die Zahlen schicken?",
+      "- **Ipotesi irreale**: Wenn ich mehr Zeit **hätte**, **würde** ich mehr lesen.",
+      "- **Consiglio**: Du **solltest** den Kunden anrufen.",
+      "- **Desiderio**: Ich **hätte** gern einen Termin.",
+      "## Come si forma",
+      "Per quasi tutti i verbi: `würde + infinito in fondo`",
+      "Ich **würde** das Angebot **annehmen**.",
+      "I verbi più comuni hanno invece una forma propria:",
+      "| Infinito | ich / er | Sie / wir |",
+      "|---|---|---|",
+      "| sein | wäre | wären |",
+      "| haben | hätte | hätten |",
+      "| können | könnte | könnten |",
+      "| müssen | müsste | müssten |",
+      "| dürfen | dürfte | dürften |",
+      "| sollen | sollte | sollten |",
+      "Nota: **sollte** e **wollte** non prendono la dieresi.",
+      "## Il periodo ipotetico",
+      "Se la frase con **wenn** viene prima, la principale comincia con il verbo:",
+      "Wenn die Kosten niedriger **wären**, **könnten** wir mehr investieren.",
+      "## Al passato",
+      "`hätte / wäre + participio II`",
+      "Wenn wir früher bestellt **hätten**, **wäre** die Ware pünktlich **angekommen**.",
+      "> Nelle e-mail di lavoro il Konjunktiv II evita di sembrare bruschi: «Können Sie…» è neutro, «Könnten Sie bitte…» è cortese, «Es wäre schön, wenn Sie…» è ancora più morbido."
+    ),
+    vocaboli: [
+      { de: "der Termin", it: "l'appuntamento, la scadenza", esempio: "Könnten wir den Termin verschieben?" },
+      { de: "verschieben", it: "rimandare, spostare", esempio: "Die Sitzung wurde verschoben." },
+      { de: "das Angebot", it: "l'offerta", esempio: "Ich würde das Angebot annehmen." },
+      { de: "annehmen", it: "accettare", esempio: "Er hat die Stelle angenommen." },
+      { de: "pünktlich", it: "puntuale", esempio: "Die Ware ist pünktlich angekommen." },
+      { de: "die Ware", it: "la merce", esempio: "Die Ware liegt im Lager." },
+      { de: "bestellen", it: "ordinare", esempio: "Wir hätten früher bestellen sollen." },
+      { de: "der Vorschlag", it: "la proposta", esempio: "Ich hätte einen Vorschlag." },
+    ],
+    esercizi: [
+      { tipo: "completa", domanda: "___ Sie mir bitte die Datei schicken? (können, forma cortese)", risposta: ["Könnten"], spiegazione: "Konjunktiv II di können con Sie: könnten." },
+      { tipo: "completa", domanda: "Wenn ich mehr Zeit ___, würde ich Deutsch lernen. (haben)", risposta: ["hätte"], spiegazione: "Ipotesi irreale al presente: hätte." },
+      { tipo: "completa", domanda: "An deiner Stelle ___ ich mit dem Chef sprechen.", risposta: ["würde"], spiegazione: "An deiner Stelle (al tuo posto) introduce un'ipotesi: würde + infinito." },
+      { tipo: "multipla", domanda: "Quale frase è corretta?", opzioni: ["Wenn das Produkt billiger wäre, wir würden mehr verkaufen.", "Wenn das Produkt wäre billiger, würden wir mehr verkaufen.", "Wenn das Produkt billiger würde sein, wir verkaufen mehr.", "Wenn das Produkt billiger wäre, würden wir mehr verkaufen."], risposta: 3, spiegazione: "Verbo in fondo dopo wenn, poi la principale inizia con il verbo: …wäre, würden wir…" },
+      { tipo: "multipla", domanda: "Qual è la richiesta più cortese in un'e-mail a un cliente?", opzioni: ["Schicken Sie mir die Bestellung.", "Es wäre schön, wenn Sie mir die Bestellung schicken könnten.", "Sie müssen mir die Bestellung schicken.", "Ich will die Bestellung."], risposta: 1, spiegazione: "Es wäre schön, wenn… könnten è la formula più morbida." },
+      { tipo: "vf", domanda: "Il Konjunktiv II di sollen è «söllte».", risposta: false, spiegazione: "È sollte, senza dieresi, come wollte." },
+      { tipo: "completa", domanda: "Wenn wir früher angefangen ___, wären wir jetzt fertig.", risposta: ["hätten"], spiegazione: "anfangen forma il passato con haben: angefangen hätten." },
+      { tipo: "aperta", domanda: "Scrivi un'e-mail di 4-5 frasi a una collega tedesca: chiedi con cortesia i dati di vendita, proponi di spostare una riunione e di' che cosa faresti se i dati arrivassero in ritardo.", criteri: "Almeno tre forme di Konjunktiv II corrette, formule di apertura e chiusura, ordine delle parole. Correggi e riporta la versione corretta.", spiegazione: "Liebe Anna, könntest du mir bitte die Verkaufszahlen schicken? Es wäre schön, wenn ich sie bis Mittwoch hätte. Könnten wir die Besprechung auf Freitag verschieben? Wenn die Daten später kämen, würde ich mit den alten Zahlen anfangen. Viele Grüße" },
+    ],
+  },
+  {
+    id: "de-b2-genitiv-praep", v: 5, area: "tedesco", livello: "B2", titolo: "Präpositionen mit Genitiv: aufgrund, trotz, während, anhand", argomento: "Causa, concessione e fonte nello scritto formale", minuti: 20,
+    teoria: T(
+      "## Perché servono",
+      "Nel tedesco scritto formale le subordinate diventano spesso preposizione più nome. Il testo è più denso e tipico dei report.",
+      "| Subordinata | Forma nominale |",
+      "|---|---|",
+      "| weil die Kosten steigen | aufgrund der steigenden Kosten |",
+      "| obwohl es regnet | trotz des Regens |",
+      "| während wir verhandeln | während der Verhandlungen |",
+      "## Le più utili",
+      "- **aufgrund**: a causa di. Aufgrund **der** hohen Nachfrage…",
+      "- **wegen**: a causa di, meno formale. Nel parlato si sente spesso con il dativo.",
+      "- **trotz**: nonostante. Trotz **des** Rückgangs…",
+      "- **während**: durante. Während **des** Jahres…",
+      "- **innerhalb**: entro. Innerhalb **eines** Monats…",
+      "- **anhand**: sulla base di. Anhand **der** Daten…",
+      "- **infolge**: in seguito a. Infolge **der** Krise…",
+      "- **anstelle**: al posto di.",
+      "## Il genitivo in breve",
+      "- Maschile e neutro: **des** + nome con **-s** o **-es** (des Umsatzes, des Jahres).",
+      "- Femminile e plurale: **der**, nome invariato (der Nachfrage, der Kosten).",
+      "- Aggettivo dopo l'articolo determinativo: sempre **-en** (des letzten Jahres).",
+      "- Senza articolo, al femminile e al plurale: aggettivo in **-er** (aufgrund hoher Kosten).",
+      "## Esempio da report",
+      "Trotz **des schwachen Marktes** ist der Umsatz um 2 % gestiegen. Aufgrund **höherer Energiekosten** liegt das Ergebnis jedoch unter dem Budget.",
+      "> Non confondere **während** preposizione (während der Sitzung) con **während** congiunzione (während wir sprechen): la seconda vuole il verbo in fondo."
+    ),
+    vocaboli: [
+      { de: "die Nachfrage", it: "la domanda (di mercato)", esempio: "Die Nachfrage ist stark gesunken." },
+      { de: "der Rückgang", it: "il calo", esempio: "Trotz des Rückgangs bleiben wir optimistisch." },
+      { de: "das Ergebnis", it: "il risultato", esempio: "Das Ergebnis liegt unter dem Budget." },
+      { de: "anhand", it: "sulla base di", esempio: "Anhand der Zahlen erkennt man den Trend." },
+      { de: "innerhalb", it: "entro, all'interno di", esempio: "Bitte zahlen Sie innerhalb von 30 Tagen." },
+      { de: "die Verhandlung", it: "la trattativa", esempio: "Die Verhandlungen dauern noch an." },
+      { de: "der Anstieg", it: "l'aumento", esempio: "Der Anstieg der Preise war unerwartet." },
+      { de: "die Lieferkette", it: "la catena di fornitura", esempio: "Infolge der Krise war die Lieferkette unterbrochen." },
+    ],
+    esercizi: [
+      { tipo: "completa", domanda: "Trotz ___ Rückgangs bleibt der Markt attraktiv.", risposta: ["des"], spiegazione: "der Rückgang è maschile: genitivo des Rückgangs." },
+      { tipo: "completa", domanda: "Aufgrund ___ hohen Nachfrage haben wir mehr produziert.", risposta: ["der"], spiegazione: "die Nachfrage è femminile: genitivo der, aggettivo in -en." },
+      { tipo: "multipla", domanda: "«Obwohl die Kosten gestiegen sind» in forma nominale:", opzioni: ["Wegen des Kostenanstiegs", "Während des Kostenanstiegs", "Trotz des Kostenanstiegs", "Anhand des Kostenanstiegs"], risposta: 2, spiegazione: "obwohl è concessivo, quindi trotz." },
+      { tipo: "completa", domanda: "Während des letzten ___ ist der Umsatz gestiegen. (das Jahr)", risposta: ["Jahres"], spiegazione: "Neutro al genitivo: des Jahres." },
+      { tipo: "multipla", domanda: "Quale frase è corretta?", opzioni: ["Anhand den Daten sehen wir einen Trend.", "Anhand die Daten sehen wir einen Trend.", "Anhand der Daten wir sehen einen Trend.", "Anhand der Daten sehen wir einen Trend."], risposta: 3, spiegazione: "Genitivo plurale der Daten e verbo in seconda posizione." },
+      { tipo: "vf", domanda: "In «aufgrund hoher Kosten» l'aggettivo termina in -er perché manca l'articolo.", risposta: true, spiegazione: "Senza articolo è l'aggettivo a portare il segnale del genitivo plurale: -er." },
+      { tipo: "aperta", domanda: "Riscrivi in stile formale con preposizioni + genitivo: «Weil die Energiepreise hoch sind, ist das Ergebnis schlechter. Obwohl der Markt schwach ist, haben wir unseren Marktanteil erhöht. Während das Projekt lief, haben wir Kosten gespart.»", criteri: "aufgrund o wegen, trotz e während con genitivo corretto e inversione del verbo. Correggi e riporta la versione corretta.", spiegazione: "Aufgrund der hohen Energiepreise ist das Ergebnis schlechter. Trotz des schwachen Marktes haben wir unseren Marktanteil erhöht. Während des Projekts haben wir Kosten gespart." },
+    ],
+  },
+  {
+    id: "qlik-int-variabili", v: 5, area: "qlik", modulo: "variabili", livello: "Intermedio", titolo: "Variabili e voci principali: una definizione sola", argomento: "SET, LET, espansione con il dollaro, master item", minuti: 20,
+    teoria: T(
+      "## Il problema",
+      "Se la formula del margine è scritta in venti grafici, il giorno in cui cambia la correggi venti volte e ne dimentichi una. Le **voci principali** (master item) e le **variabili** servono a scriverla una volta.",
+      "## Voci principali",
+      "Una misura principale è una misura salvata nella libreria, con nome, descrizione e formato. La usi nei grafici trascinandola. Se modifichi la definizione, si aggiornano tutti i grafici collegati.",
+      "## Variabili nello script",
+      "- `SET vSoglia = 0.3;` conserva il testo così com'è.",
+      "- `LET vAnno = Year(Today());` prima **calcola** il risultato, poi lo conserva.",
+      "Con SET al posto di LET, vAnno conterrebbe il testo «Year(Today())» e non l'anno.",
+      "## Usare una variabile: il dollaro",
+      "`$(vAnno)`",
+      "Qlik sostituisce `$(…)` con il contenuto della variabile **prima** di calcolare l'espressione. Così:",
+      "`Sum({<Anno = {$(vAnno)}>} Fatturato)`",
+      "diventa, se vAnno contiene 2026, `Sum({<Anno = {2026}>} Fatturato)`.",
+      "Dove **Anno** e **Fatturato** sono campi del modello e **vAnno** è la variabile.",
+      "## Variabili calcolate al volo",
+      "Una variabile definita nell'app che comincia con il segno uguale, per esempio `=Max(Anno)`, si ricalcola a ogni selezione. Senza uguale resta un testo da espandere nel punto in cui la usi.",
+      "## Quando usare cosa",
+      "- **Misura principale**: KPI ufficiali, riutilizzati in molti grafici.",
+      "- **Variabile**: soglie, anno di riferimento, pezzi di formula, valori scelti dall'utente.",
+      "> Dai un prefisso alle variabili (v oppure una tua convenzione) e scrivi una descrizione nelle misure principali: chi apre l'app dopo di te capisce subito che cosa sta guardando."
+    ),
+    esercizi: [
+      { tipo: "multipla", domanda: "Vuoi che vAnno contenga l'anno corrente come numero. Che cosa scrivi nello script?", opzioni: ["SET vAnno = Year(Today());", "LET vAnno = Year(Today());", "SET vAnno = '$(Year)';", "LOAD vAnno = Year(Today());"], risposta: 1, spiegazione: "LET valuta l'espressione prima di salvarla. SET salverebbe il testo della formula." },
+      { tipo: "completa", domanda: "Per inserire il contenuto della variabile vSoglia in un'espressione scrivi ___.", risposta: ["$(vSoglia)"], spiegazione: "È l'espansione con il dollaro: $(nome della variabile)." },
+      { tipo: "vf", domanda: "L'espansione $(…) avviene prima che l'espressione venga calcolata.", risposta: true, spiegazione: "Qlik sostituisce il testo e solo dopo valuta la formula risultante." },
+      { tipo: "multipla", domanda: "vAnno contiene 2025. Che cosa calcola Sum({<Anno = {$(vAnno)}>} Fatturato)?", opzioni: ["Il fatturato di tutti gli anni", "Il fatturato dell'anno selezionato dall'utente", "Il fatturato del 2025, qualunque anno sia selezionato", "Un errore di sintassi"], risposta: 2, spiegazione: "Il set modifier sul campo Anno sostituisce la selezione fatta su quel campo." },
+      { tipo: "multipla", domanda: "Qual è il vantaggio principale di una misura principale?", opzioni: ["Velocizza il caricamento dei dati", "Cambi la formula in un punto e si aggiornano tutti i grafici collegati", "Ignora sempre le selezioni", "Occupa meno memoria nel modello"], risposta: 1, spiegazione: "La definizione è una sola, quindi tutti i grafici restano coerenti." },
+      { tipo: "completa", domanda: "Perché una variabile dell'app si ricalcoli a ogni selezione, la definizione deve iniziare con il segno ___.", risposta: ["=", "uguale"], spiegazione: "Con l'uguale iniziale, per esempio =Max(Anno), Qlik valuta la variabile a ogni cambio di selezione." },
+      { tipo: "aperta", domanda: "Il direttore vuole scegliere da un cursore la soglia di margine sotto cui un cliente diventa rosso. Descrivi come lo costruisci in Qlik Sense.", criteri: "Variabile per la soglia, oggetto di input variabile, espressione di colore con If e $(vSoglia), margine calcolato come rapporto tra somme; meglio se il margine è una misura principale.", spiegazione: "Crei la variabile vSoglia, aggiungi un input variabile a cursore, poi nel colore per espressione scrivi If(Sum(Margine)/Sum(Fatturato) < $(vSoglia), Red(), Green()). Il margine sta in una misura principale." },
+    ],
+  },
 ];
 
 /* ================= Dati ================= */
-const KEYS = ["areas", "lessons", "progress", "vocab", "settings", "meta", "sblocchi", "attivita", "tattica"];
+const KEYS = ["areas", "lessons", "progress", "vocab", "settings", "meta", "sblocchi", "attivita", "tattica", "quesiti", "diario", "note", "prove"];
 function normalize(v) { v = v || {}; const o = {}; KEYS.forEach((k) => { o[k] = v[k] && typeof v[k] === "object" ? v[k] : {}; }); return o; }
 function setIn(obj, path, value) {
   const keys = path.split("/");
@@ -1258,6 +1752,19 @@ function seedUpdates(d) {
       if ((l.rev || 1) > (cur.rev || 1)) { upd["lessons/" + l.id + "/teoria"] = l.teoria; upd["lessons/" + l.id + "/rev"] = l.rev; }
     }
   });
+  if (ver && ver < 5) {
+    // le lezioni già svolte entrano nel ripasso: gli errori subito, il resto distribuito sulle prossime due settimane
+    let k = 0;
+    Object.keys(d.progress).forEach((id) => {
+      const l = d.lessons[id], p = d.progress[id]; if (!l || !Array.isArray(l.esercizi)) return;
+      const err = p.errori ? Object.values(p.errori) : [];
+      l.esercizi.forEach((ex, i) => {
+        if (ex.tipo === "aperta" || d.quesiti[id + "~" + i]) return;
+        const ko = err.includes(i);
+        upd["quesiti/" + id + "~" + i] = { l: id, i, box: ko ? 1 : 2, due: ko ? today() : addDays(today(), k++ % 14), ok: ko ? 0 : 1, ko: ko ? 1 : 0, visto: p.ultimo || today() };
+      });
+    });
+  }
   upd["meta/seedVersion"] = SEED_VERSION;
   return upd;
 }
@@ -1354,6 +1861,8 @@ function regole(lingua, scacchi) {
     "- Da 6 a 8 esercizi per lezione, di difficoltà crescente, con almeno tre tipi diversi e al massimo un esercizio \"aperta\".",
     "- Ogni esercizio ha una \"spiegazione\" chiara della soluzione, con i passaggi di calcolo se numerico.",
     "- Negli esercizi numerici indica l'unità e una tolleranza ragionevole per gli arrotondamenti.",
+    "- Negli esercizi \"multipla\" varia la posizione della risposta giusta e scrivi opzioni sbagliate plausibili, di lunghezza simile a quella corretta.",
+    "- Ogni esercizio deve capirsi da solo, senza rimandi ad altri esercizi: tornerà nel ripasso mescolato ad altre materie.",
     "- Negli esercizi \"completa\" metti un solo spazio ___ ed elenca tutte le varianti accettabili.",
     lingua ? "- Aggiungi 6-10 \"vocaboli\" utili (sostantivi con articolo), ognuno con una frase d'esempio." : "- Non inserire il campo \"vocaboli\".",
     ...(scacchi ? [REGOLE_SCACCHI] : []),
@@ -1393,6 +1902,8 @@ function promptLezioni(d, area, livello, argomento, n, deboli, modulo) {
       righe.push(`- ${l.titolo}: miglior risultato ${p.best}%`);
       (p.errori || []).slice(0, 3).forEach((i) => { const ex = (l.esercizi || [])[i]; if (ex) righe.push(`  errore su: ${String(ex.domanda).slice(0, 140)}`); });
     });
+    quesitiValidi(d).filter((x) => x.a.id === area.id && (x.q.ko || 0) >= 2).sort((x, y) => y.q.ko - x.q.ko).slice(0, 6)
+      .forEach((x) => righe.push(`- sbagliato ${x.q.ko} volte: ${String(x.ex.domanda).slice(0, 140)}`));
     if (righe.length) weak = "\nPunti deboli recenti (se pertinenti al livello, riprendili da un'altra angolazione):\n" + righe.join("\n") + "\n";
   }
   return T(
@@ -1578,6 +2089,8 @@ function Icon({ n }) {
   if (n === "contenuti") return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>;
   if (n === "opzioni") return <svg {...p}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>;
   if (n === "back") return <svg {...p}><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>;
+  if (n === "progressi") return <svg {...p}><path d="M4 20V13M10 20V8M16 20v-9M21 20V4" /></svg>;
+  if (n === "audio") return <svg {...p}><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /></svg>;
   if (n === "lock") return <svg {...p} strokeWidth="2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
   return null;
 }
@@ -1774,6 +2287,519 @@ async function fetchPuzzle(tema, diff) {
   return puzzleFromApi(await r.json());
 }
 
+/* ================= Ripasso degli esercizi (ripetizione a intervalli) =================
+   quesiti/<lezione>~<n> = { l, i, box, due, ok, ko, visto }
+   Ogni esercizio svolto diventa una domanda che torna: presto se l'hai sbagliata, sempre più tardi se la sai. */
+const Q_INT = [0, 1, 3, 7, 16, 35, 90]; // giorni per scatola 1..6
+const SESSIONE = 10;
+const qid = (l, i) => l + "~" + i;
+function prossimoQuesito(prev, lessonId, i, giusto, incerto) {
+  const oggi = today();
+  const base = { l: lessonId, i, ok: ((prev && prev.ok) || 0) + (giusto ? 1 : 0), ko: ((prev && prev.ko) || 0) + (giusto ? 0 : 1), visto: oggi };
+  if (!giusto || incerto) return { ...base, box: 1, due: addDays(oggi, 1) };
+  if (!prev) return { ...base, box: 3, due: addDays(oggi, Q_INT[3]) };          // giusto al primo colpo: torna fra una settimana
+  if (prev.visto === oggi) return { ...base, box: prev.box || 1, due: prev.due || addDays(oggi, 1) }; // più tentativi nello stesso giorno non allungano l'intervallo
+  const box = Math.min((prev.box || 1) + 1, 6);
+  return { ...base, box, due: addDays(oggi, Q_INT[box]) };
+}
+function quesitiValidi(d) {
+  return Object.entries(d.quesiti).map(([k, q]) => {
+    const l = q && d.lessons[q.l]; const ex = l && Array.isArray(l.esercizi) ? l.esercizi[q.i] : null;
+    return ex && ex.tipo !== "aperta" && d.areas[l.area] ? { k, q, l, ex, a: d.areas[l.area] } : null;
+  }).filter(Boolean);
+}
+const quesitiDovuti = (d, areaId) => quesitiValidi(d).filter((x) => (!areaId || x.a.id === areaId) && (!x.q.due || x.q.due <= today()));
+// alterna le aree: mescolare gli argomenti costa più fatica ma fissa meglio
+function alterna(lista) {
+  const per = {}; lista.forEach((x) => { (per[x.a.id] = per[x.a.id] || []).push(x); });
+  const code = shuffle(Object.values(per)), out = [];
+  while (code.some((c) => c.length)) code.forEach((c) => { if (c.length) out.push(c.shift()); });
+  return out;
+}
+function componiSessione(d, areaId) {
+  const ord = (x, y) => (x.q.box || 1) - (y.q.box || 1) || String(x.q.due || "").localeCompare(String(y.q.due || ""));
+  const dovuti = shuffle(quesitiDovuti(d, areaId)).sort(ord);
+  if (dovuti.length) return alterna(dovuti.slice(0, SESSIONE));
+  return alterna(shuffle(quesitiValidi(d).filter((x) => (!areaId || x.a.id === areaId) && x.q.visto !== today())).sort(ord).slice(0, SESSIONE));
+}
+function esercizioDi(d, liv, areaId) {
+  const out = [];
+  lessonsOf(d, areaId, liv).forEach((l) => (l.esercizi || []).forEach((ex, i) => { if (ex.tipo !== "aperta") out.push({ k: qid(l.id, i), l, i, ex, a: d.areas[areaId], q: { l: l.id, i } }); }));
+  return out;
+}
+const PROVA_N = 12, PROVA_MIN = 8, PROVA_SEC = 90;
+const sogliaProva = (d) => Math.min(95, opts(d).soglia + 10);
+/* Fuori dalla lezione una domanda può perdere i dati dell'esercizio precedente: qui li rimetto davanti */
+const DATI_MIX = "Prodotto A: budget 600 unità, effettive 900, margine unitario 10 €. Prodotto B: budget 400, effettive 300, margine unitario 20 €.";
+const CONTESTI = {
+  "fin-int-van-tir~1": "Progetto: 1.000 € oggi, poi 400 € all'anno per 3 anni.",
+  "mkt-int-cac-ltv~2": "ARPU 30 € al mese, margine lordo 70%.",
+  "mkt-avz-pricing~2": "Il prezzo sale del 5% e la quantità scende dell'8%.",
+  "ctr-base-break-even~1": "Costi fissi 120.000 €, prezzo 50 €, costo variabile 30 €.",
+  "ctr-base-break-even~2": "Costi fissi 120.000 €, prezzo 50 €, costo variabile 30 €.",
+  "ctr-base-break-even~3": "Costi fissi 120.000 €, prezzo 50 €, costo variabile 30 €.",
+  "ctr-int-scostamenti~1": "Budget: 1.000 unità a 20 €. Effettivo: 1.100 unità a 19 €.",
+  "ctr-int-scostamenti~3": "Standard: 2 kg per unità a 3 €/kg. Produzione effettiva 1.100 unità, consumati 2.300 kg pagati 3,20 €/kg.",
+  "ctr-avz-mix~0": DATI_MIX, "ctr-avz-mix~1": DATI_MIX, "ctr-avz-mix~2": DATI_MIX,
+  "ctr-circolante-ccc~3": "DSO 60 giorni, DIO 80 giorni, DPO 60 giorni.",
+  "ctr-investimenti-flussi~2": "Ammortamento 100.000 €, aliquota 24%.",
+  "ctr-marginalita-cliente~2": "Cliente B: fatturato netto fattura 1.000, premi di fine anno 80, costo del venduto 600, cost-to-serve 210.",
+  "ctr-forecast-driver~1": "Volumi 2 milioni di m², consumo 1,8 Smc di gas per m², prezzo 0,45 €/Smc.",
+  "ctr-abc~1": "Ogni cambio formato costa 600 € (90.000 € per 150 cambi).",
+  "ctr-abc~2": "L'attività «cambio formato» costa 90.000 € l'anno.",
+  "ctr-elisioni-gruppo~1": "A vende a B per 500 merce che le è costata 400. A fine anno B ne ha ancora metà in magazzino.",
+  "ctr-elisioni-gruppo~2": "A vende a B per 500 merce che le è costata 400. B ne rivende metà a terzi per 320 e tiene il resto in magazzino.",
+  "fin-base-dupont~1": "Utile 45, ricavi 900, attivo 750, patrimonio netto 250.",
+  "fin-base-dupont~2": "Utile 45, ricavi 900, attivo 750, patrimonio netto 250.",
+  "mkt-int-funnel-roas~1": "Spesa 3.000 €, 5.000 clic, 100 ordini.",
+  "mkt-int-funnel-roas~2": "Spesa 3.000 €, 5.000 clic, 100 ordini.",
+  "mkt-int-funnel-roas~3": "Spesa 3.000 €, 100 ordini da 120 € l'uno.",
+};
+const DIPENDE = /\b(stess[oaie] (caso|dati|progetto|esempio|azienda|situazione)|precedent[ei]|di prima|esercizio \d)\b|^E (il|la|lo|i|le|l')/i;
+function contestoDi(l, i) {
+  const fisso = CONTESTI[qid(l.id, i)]; if (fisso) return fisso;
+  const es = l.esercizi || []; if (l.origine === "iniziale" || !es[i] || !DIPENDE.test(es[i].domanda)) return "";
+  let k = i - 1; while (k > 0 && DIPENDE.test(es[k].domanda)) k--;
+  return k >= 0 ? `Dall'esercizio precedente: ${es[k].domanda}${es[k].tipo === "aperta" ? "" : ` (risposta: ${fmtCorrect(es[k])})`}` : "";
+}
+/* diario/<giorno> = { e: esercizi svolti, g: giusti, p: parole ripassate } */
+function diarioUpd(d, { e = 0, g = 0, p = 0 }) {
+  const oggi = today(), c = d.diario[oggi] || {};
+  return { ["diario/" + oggi]: { e: (c.e || 0) + e, g: (c.g || 0) + g, p: (c.p || 0) + p }, ["attivita/" + oggi]: true };
+}
+const totGiorno = (x) => (x ? (x.e || 0) + (x.p || 0) : 0);
+const lunedi = (s) => { const [y, m, g] = s.split("-").map(Number); const w = (new Date(y, m - 1, g).getDay() + 6) % 7; return addDays(s, -w); };
+const totSettimana = (d, da) => { let n = 0; for (let i = 0; i < 7; i++) n += totGiorno(d.diario[addDays(da, i)]); return n; };
+const obiettivo = (d) => Number(d.settings.obiettivo) || 40;
+
+function promptErroriMisti(lista) {
+  return T(
+    "Sto ripassando con Gradus e ho sbagliato questi esercizi, presi da lezioni diverse.",
+    "Per ognuno spiegami il ragionamento corretto passo per passo e l'errore concettuale più probabile, poi proponimi un esercizio simile, con la soluzione in fondo.",
+    "",
+    ...lista.map((x, k) => T(`${k + 1}. [${x.a.nome}, ${x.l.livello}, «${x.l.titolo}»] ${contestoDi(x.l, x.q.i) ? contestoDi(x.l, x.q.i) + " " : ""}${x.ex.domanda}`, ...(x.ex.fen ? [`   Posizione (FEN): ${x.ex.fen}`] : []), `   Mia risposta: ${fmtAnswer(x.ex, x.ans)}`, `   Risposta corretta: ${fmtCorrect(x.ex)}`))
+  );
+}
+
+function ElencoErrori({ lista, notify }) {
+  if (!lista.length) return null;
+  return (
+    <>
+      <h2 className="sec">Da rivedere</h2>
+      {lista.map((x) => (
+        <a key={x.k} className="lrow" href={"#/lezione/" + encodeURIComponent(x.l.id)}>
+          <div><div>{String(x.ex.domanda).replace(/_{3,}/, "…")}</div><div className="lrow-m">{contestoDi(x.l, x.q.i) && <span>{contestoDi(x.l, x.q.i)}</span>}<span>Risposta: {fmtCorrect(x.ex)}</span><span>{x.l.titolo}</span></div></div>
+        </a>
+      ))}
+      <div className="row" style={{ marginTop: 14 }}><button className="btn ghost" onClick={async () => { const ok = await copyText(promptErroriMisti(lista)); notify(ok ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita."); }}>Chiedi spiegazioni a Claude</button></div>
+    </>
+  );
+}
+
+function Allena({ data, areaId, apply, notify }) {
+  const area = areaId ? data.areas[areaId] : null;
+  const [giro, setGiro] = useState(0);
+  const lista = useMemo(() => componiSessione(data, areaId), [giro]);
+  const [i, setI] = useState(0);
+  const [val, setVal] = useState(undefined);
+  const [esito, setEsito] = useState(null);
+  const [prev, setPrev] = useState(null);
+  const [incerto, setIncerto] = useState(false);
+  const [fatti, setFatti] = useState([]);
+  const x = lista[i];
+  const torna = area ? "#/area/" + area.id : "#/ripasso";
+
+  const verifica = (v) => {
+    const r = v !== undefined ? v : val;
+    if (!x || esito || r === undefined || String(r).trim() === "") return;
+    const g = grade(x.ex, r); const giusto = g.punti === 1;
+    const vecchio = data.quesiti[x.k] || null;
+    setPrev(vecchio); setEsito(g); setIncerto(false);
+    setFatti((f) => [...f, { ...x, ans: r, giusto }]);
+    apply({ ["quesiti/" + x.k]: prossimoQuesito(vecchio, x.l.id, x.q.i, giusto), ...diarioUpd(data, { e: 1, g: giusto ? 1 : 0 }) });
+  };
+  const avanti = () => { setI(i + 1); setVal(undefined); setEsito(null); window.scrollTo(0, 0); };
+  const tiratoAIndovinare = () => { setIncerto(true); apply({ ["quesiti/" + x.k]: prossimoQuesito(prev, x.l.id, x.q.i, true, true) }); };
+  useEffect(() => {
+    const f = (e) => {
+      if (e.key !== "Enter" || e.target.tagName === "BUTTON" || e.target.tagName === "A") return;
+      e.preventDefault(); if (esito) avanti(); else verifica();
+    };
+    window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
+  });
+
+  if (!lista.length) return (
+    <>
+      <a className="back" href={torna}><Icon n="back" />{area ? area.nome : "Ripasso"}</a>
+      <h1 className="page">Niente da allenare</h1>
+      <p className="lede">L'allenamento si riempie con gli esercizi delle lezioni che svolgi. Completa una lezione, oppure torna domani.</p>
+      <a className="btn" href={area ? torna : "#/aree"}>Scegli una lezione</a>
+    </>
+  );
+  if (!x) {
+    const giusti = fatti.filter((f) => f.giusto).length;
+    const restano = quesitiDovuti(data, areaId).length;
+    return (
+      <>
+        <h1 className="page">Allenamento finito</h1>
+        <p className="lede">{giusti} {giusti === 1 ? "risposta giusta" : "risposte giuste"} su {fatti.length}. Quelle sbagliate tornano domani, le altre più avanti.</p>
+        <div className="row">
+          {restano > 0 && <button className="btn" onClick={() => { setFatti([]); setI(0); setVal(undefined); setEsito(null); setGiro(giro + 1); }}>Continua, ne {restano === 1 ? "resta 1" : "restano " + restano}</button>}
+          <a className={"btn" + (restano ? " ghost" : "")} href="#/oggi">Torna a Oggi</a>
+        </div>
+        <ElencoErrori lista={fatti.filter((f) => !f.giusto)} notify={notify} />
+      </>
+    );
+  }
+  return (
+    <div style={{ "--c": x.a.colore }}>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <span className="muted small">Domanda {i + 1} di {lista.length}</span>
+        <a className="linkbtn" href={torna}>Interrompi</a>
+      </div>
+      <div className="avanza" aria-hidden="true"><i style={{ width: (i + (esito ? 1 : 0)) / lista.length * 100 + "%" }} /></div>
+      <p className="origine"><span className="swatch" /> {x.a.nome}, {x.l.livello}. {x.l.titolo}</p>
+      <Esercizio key={giro + "-" + x.k} ex={x.ex} i={i} value={val} esito={esito} senzaNumero contesto={contestoDi(x.l, x.q.i)}
+        onChange={(v) => { setVal(v); if (x.ex.tipo === "mossa") verifica(v); }} />
+      <div className="row" style={{ marginTop: 6 }}>
+        {!esito
+          ? x.ex.tipo !== "mossa" && <button className="btn" disabled={val === undefined || String(val).trim() === ""} onClick={() => verifica()}>Verifica</button>
+          : <>
+            <button className="btn" onClick={avanti}>{i + 1 < lista.length ? "Avanti" : "Vedi il risultato"}</button>
+            {esito.punti === 1 && (incerto ? <span className="muted small">Te la ripropongo domani.</span> : <button className="btn ghost" onClick={tiratoAIndovinare}>Ho tirato a indovinare</button>)}
+            {esito.punti !== 1 && <a className="btn ghost" href={"#/lezione/" + encodeURIComponent(x.l.id)}>Rileggi la lezione</a>}
+          </>}
+      </div>
+    </div>
+  );
+}
+
+/* Prova di livello: domande miste da tutte le lezioni del livello, a tempo, correzione solo alla fine */
+function Prova({ data, param, apply, notify }) {
+  const [aid, li] = String(param || "").split("/").map((s) => decodeURIComponent(s || ""));
+  const a = data.areas[aid]; const idx = Number(li) || 0;
+  const liv = a ? livelliOf(a)[idx] : "";
+  const [lista, setLista] = useState(null);
+  const [i, setI] = useState(0);
+  const [ans, setAns] = useState({});
+  const [fine, setFine] = useState(null);
+  const [scade, setScade] = useState(0);
+  const [, tick] = useState(0);
+  const ref = useRef({});
+  const pool = a ? esercizioDi(data, liv, a.id) : [];
+  const soglia = sogliaProva(data);
+  const n = Math.min(PROVA_N, pool.length);
+  const consegna = () => {
+    const { lista: ls, ans: an, fine: gia } = ref.current; if (!ls || gia) return;
+    const ris = ls.map((x, k) => ({ ...x, ans: an[k], giusto: grade(x.ex, an[k]).punti === 1 }));
+    const giusti = ris.filter((r) => r.giusto).length, p = Math.round(giusti / ls.length * 100), ok = p >= soglia;
+    ref.current.fine = true; setFine({ ris, giusti, p, ok });
+    const upd = { ["prove/" + rid()]: { a: a.id, liv, p, d: today(), ok }, ...diarioUpd(data, { e: ls.length, g: giusti }) };
+    ris.forEach((r) => { upd["quesiti/" + r.k] = prossimoQuesito(data.quesiti[r.k], r.l.id, r.i, r.giusto); });
+    if (ok && idx + 1 < livelliOf(a).length && (data.sblocchi[a.id] || 0) < idx + 1) upd["sblocchi/" + a.id] = idx + 1;
+    apply(upd); window.scrollTo(0, 0);
+  };
+  ref.current = { ...ref.current, lista, ans, consegna };
+  useEffect(() => {
+    if (!scade || fine) return;
+    const t = setInterval(() => { if (Date.now() >= scade) ref.current.consegna(); else tick((z) => z + 1); }, 1000);
+    return () => clearInterval(t);
+  }, [scade, fine]);
+  if (!a || !liv) return <><p className="lede">Questa prova non esiste.</p><a className="btn ghost" href="#/aree">Vai alle aree</a></>;
+  const inizia = () => { ref.current.fine = false; setLista(shuffle(pool).slice(0, n)); setAns({}); setI(0); setFine(null); setScade(Date.now() + n * PROVA_SEC * 1000); window.scrollTo(0, 0); };
+  const next = livelliOf(a)[idx + 1];
+  if (!lista) {
+    const bloccata = !isUnlocked(data, a, idx);
+    return (
+      <div style={{ "--c": a.colore }}>
+        <a className="back" href={"#/area/" + a.id}><Icon n="back" />{a.nome}</a>
+        <h1 className="page">Prova di livello: {liv}</h1>
+        {pool.length < PROVA_MIN || bloccata
+          ? <p className="lede">{bloccata ? "Questo livello è ancora bloccato." : `Servono almeno ${PROVA_MIN} esercizi nel livello: aggiungi altre lezioni.`}</p>
+          : <>
+            <p className="lede">{n} domande prese da tutte le lezioni del livello, {Math.round(n * PROVA_SEC / 60)} minuti, correzione solo alla fine. Per superarla serve almeno il {soglia}%.{next && !isUnlocked(data, a, idx + 1) ? ` Se la superi si sblocca ${next}, anche senza aver svolto tutte le lezioni.` : ""}</p>
+            <button className="btn" onClick={inizia}>Inizia la prova</button>
+          </>}
+      </div>
+    );
+  }
+  if (fine) return (
+    <div style={{ "--c": a.colore }}>
+      <a className="back" href={"#/area/" + a.id}><Icon n="back" />{a.nome}</a>
+      <h1 className="page">{fine.ok ? "Prova superata" : "Prova non superata"}</h1>
+      <div className="score">{fine.p}<small>%</small></div>
+      <p className="lede" style={{ marginTop: 10 }}>{fine.giusti} giuste su {lista.length}. {fine.ok ? (next ? `Il livello ${next} è sbloccato.` : "È il livello più alto di quest'area.") : `Serviva almeno il ${soglia}%. Gli errori tornano nell'allenamento da domani.`}</p>
+      <div className="row"><button className="btn ghost" onClick={inizia}>Nuova prova</button><a className="btn ghost" href={"#/area/" + a.id}>Torna all'area</a></div>
+      <ElencoErrori lista={fine.ris.filter((r) => !r.giusto)} notify={notify} />
+    </div>
+  );
+  const s = Math.max(0, Math.round((scade - Date.now()) / 1000));
+  const x = lista[i], date = lista.filter((_, k) => ans[k] !== undefined && String(ans[k]).trim() !== "").length;
+  return (
+    <div style={{ "--c": a.colore }}>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <span className="muted small">Domanda {i + 1} di {lista.length}</span>
+        <span className={"tempo" + (s < 60 ? " poco" : "")}>{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>
+      </div>
+      <div className="avanza" aria-hidden="true"><i style={{ width: date / lista.length * 100 + "%" }} /></div>
+      <Esercizio key={x.k} ex={x.ex} i={i} value={ans[i]} esito={null} senzaNumero contesto={contestoDi(x.l, x.i)} onChange={(v) => setAns((p) => ({ ...p, [i]: v }))} />
+      <div className="row" style={{ marginTop: 6 }}>
+        {i > 0 && <button className="btn ghost" onClick={() => setI(i - 1)}>Indietro</button>}
+        {i + 1 < lista.length && <button className="btn" onClick={() => setI(i + 1)}>Avanti</button>}
+        <button className={"btn" + (i + 1 < lista.length ? " ghost" : "")} onClick={() => { const v = lista.length - date; if (!v || confirm(`${v === 1 ? "Una domanda è" : v + " domande sono"} senza risposta. Consegnare comunque?`)) consegna(); }}>Consegna</button>
+      </div>
+    </div>
+  );
+}
+
+/* ================= Progressi ================= */
+function Progressi({ data }) {
+  const oggi = today(), SETT = 16;
+  const inizio = addDays(lunedi(oggi), -7 * (SETT - 1));
+  const ob = obiettivo(data), sett = totSettimana(data, lunedi(oggi));
+  const val = quesitiValidi(data);
+  const forti = val.filter((x) => (x.q.box || 1) >= 4).length;
+  const mese = Object.entries(data.diario).filter(([k]) => k >= addDays(oggi, -29)).map(([, v]) => v);
+  const e = mese.reduce((s, x) => s + (x.e || 0), 0), g = mese.reduce((s, x) => s + (x.g || 0), 0);
+  const giorni = Object.keys(data.attivita).filter((k) => k >= addDays(oggi, -29)).length;
+  const tono = (k) => { const n = totGiorno(data.diario[k]); if (!n) return data.attivita[k] ? 1 : 0; return n < 10 ? 1 : n < 20 ? 2 : n < 35 ? 3 : 4; };
+  const arrivi = Array.from({ length: 7 }, (_, i) => {
+    const k = addDays(oggi, i);
+    const c = (due) => (i === 0 ? !due || due <= k : due === k);
+    return { k, n: val.filter((x) => c(x.q.due)).length + Object.values(data.vocab).filter((v) => c(v.due)).length };
+  });
+  const max = Math.max(1, ...arrivi.map((x) => x.n));
+  const perArea = areaList(data).map((a) => {
+    const q = val.filter((x) => x.a.id === a.id), ok = q.reduce((s, x) => s + (x.q.ok || 0), 0), ko = q.reduce((s, x) => s + (x.q.ko || 0), 0);
+    return { a, tot: q.length, forti: q.filter((x) => (x.q.box || 1) >= 4).length, acc: ok + ko ? Math.round(ok / (ok + ko) * 100) : null };
+  });
+  const ostici = val.filter((x) => (x.q.ko || 0) >= 2 && (x.q.box || 1) <= 3).sort((x, y) => y.q.ko - x.q.ko).slice(0, 5);
+  const prove = Object.values(data.prove).filter((p) => p && data.areas[p.a]).sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 6);
+  const gg = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  return (
+    <>
+      <h1 className="page">Progressi</h1>
+      <p className="lede">{sett >= ob ? `Obiettivo della settimana raggiunto: ${sett} risposte su ${ob}.` : `Questa settimana hai dato ${sett} ${sett === 1 ? "risposta" : "risposte"} su ${ob}.`} L'obiettivo si cambia in Opzioni.</p>
+      <div className="cifre">
+        <div><b>{streak(data.attivita)}</b><span>giorni di fila</span></div>
+        <div><b>{giorni}</b><span>giorni di studio su 30</span></div>
+        <div><b>{e ? Math.round(g / e * 100) + "%" : "–"}</b><span>risposte giuste in 30 giorni</span></div>
+        <div><b>{forti}</b><span>domande consolidate su {val.length}</span></div>
+      </div>
+
+      <h2 className="sec">Costanza</h2>
+      <div className="calore" role="img" aria-label={`Attività delle ultime ${SETT} settimane: ${giorni} giorni di studio negli ultimi 30`}>
+        {Array.from({ length: SETT * 7 }, (_, i) => { const k = addDays(inizio, i); return <i key={k} className={k > oggi ? "vuoto" : "t" + tono(k)} title={`${gg(k).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}: ${totGiorno(data.diario[k])} risposte`} />; })}
+      </div>
+      <p className="muted small">Ultime {SETT} settimane, dal lunedì in alto alla domenica in basso. Più scuro vuol dire più risposte.</p>
+
+      <h2 className="sec">In arrivo</h2>
+      <div className="arrivi">
+        {arrivi.map((x, i) => <div key={x.k}><span>{x.n || ""}</span><i style={{ height: x.n ? Math.max(4, x.n / max * 72) : 2 }} /><small>{i === 0 ? "oggi" : gg(x.k).toLocaleDateString("it-IT", { weekday: "short" })}</small></div>)}
+      </div>
+      <p className="muted small">Domande e parole da ripassare nei prossimi sette giorni.</p>
+
+      <h2 className="sec">Quanto resta in testa</h2>
+      <p className="muted small" style={{ marginTop: 0 }}>Una domanda è consolidata quando rispondi bene a distanza di almeno una settimana.</p>
+      {perArea.map(({ a, tot, forti: f, acc }) => (
+        <a key={a.id} className="tenuta" href={tot ? "#/allena/" + a.id : "#/area/" + a.id} style={{ "--c": a.colore }}>
+          <div className="tenuta-t"><b>{a.nome}</b><span>{tot ? `${f} di ${tot} consolidate, ${acc}% giuste` : "nessuna domanda ancora"}</span></div>
+          <div className="avanza"><i style={{ width: tot ? f / tot * 100 + "%" : 0 }} /></div>
+        </a>
+      ))}
+
+      {ostici.length > 0 && <><h2 className="sec">Le più ostiche</h2>
+        {ostici.map((x) => <a key={x.k} className="lrow" href={"#/lezione/" + encodeURIComponent(x.l.id)}><div><div>{String(x.ex.domanda).replace(/_{3,}/, "…")}</div><div className="lrow-m">{contestoDi(x.l, x.q.i) && <span>{contestoDi(x.l, x.q.i)}</span>}<span>{x.a.nome}</span><span>{x.l.titolo}</span></div></div><span className="badge low">{x.q.ko} errori</span></a>)}</>}
+      {prove.length > 0 && <><h2 className="sec">Prove di livello</h2>
+        {prove.map((p, i) => <div key={i} className="lrow"><div><div className="lrow-t">{data.areas[p.a].nome}, {p.liv}</div><div className="lrow-m"><span>{gg(p.d).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span></div></div><span className={"badge " + (p.ok ? "ok" : "low")}>{p.p}%</span></div>)}</>}
+    </>
+  );
+}
+
+/* ================= Voce tedesca (sintesi del dispositivo, gratuita) ================= */
+const haVoce = () => typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+function pronuncia(t) {
+  try {
+    const u = new SpeechSynthesisUtterance(String(t)); u.lang = "de-DE"; u.rate = 0.9;
+    const v = speechSynthesis.getVoices().find((x) => /^de/i.test(x.lang)); if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const Ascolta = ({ t }) => haVoce() ? <button type="button" className="ascolta" aria-label={"Ascolta: " + t} onClick={() => pronuncia(t)}><Icon n="audio" /></button> : null;
+const ARTICOLI = /^(der|die|das)\s+/i;
+function confrontaParola(scritto, giusto) {
+  if (norm(scritto) === norm(giusto)) return { ok: true };
+  if (ARTICOLI.test(giusto) && norm(String(scritto).replace(ARTICOLI, "")) === norm(giusto.replace(ARTICOLI, ""))) return { ok: false, msg: ARTICOLI.test(scritto) ? "La parola è giusta, l'articolo no." : "La parola è giusta, manca l'articolo." };
+  return { ok: false, msg: "" };
+}
+
+/* ================= Appunti personali della lezione ================= */
+function Appunti({ data, id, apply }) {
+  const salvato = data.note[id] || "";
+  const [t, setT] = useState(salvato);
+  const ref = useRef({ mod: false }); Object.assign(ref.current, { t, apply });
+  const salva = () => { const r = ref.current; if (!r.mod) return; r.mod = false; r.apply({ ["note/" + id]: r.t.trim() || null }); };
+  useEffect(() => { const z = setTimeout(salva, 1200); return () => clearTimeout(z); }, [t]);
+  useEffect(() => () => salva(), []);
+  return (
+    <details className="appunti" open={!!salvato}>
+      <summary>I tuoi appunti</summary>
+      <textarea rows={4} value={t} placeholder="Un esempio tuo, un dubbio, un collegamento con il lavoro" aria-label="I tuoi appunti sulla lezione" onChange={(e) => { ref.current.mod = true; setT(e.target.value); }} onBlur={salva} />
+    </details>
+  );
+}
+
+/* ================= Blocco con PIN / Face ID (vale per questo dispositivo) ================= */
+const BLOCCO_KEY = "gradus_blocco";
+const bloccoCfg = () => { const c = lsGet(BLOCCO_KEY); return c && (c.pin || c.bio) ? c : null; };
+const esadecimale = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+const impronta = async (t) => esadecimale(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
+const inB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const daB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function bioDisponibile() {
+  try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; }
+}
+async function bioRegistra(nome) {
+  const c = await navigator.credentials.create({ publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "Gradus" },
+    user: { id: crypto.getRandomValues(new Uint8Array(16)), name: nome || "Gradus", displayName: "Gradus" },
+    pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" }, timeout: 60000,
+  } });
+  return inB64(c.rawId);
+}
+async function bioVerifica(id) {
+  return !!(await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: "public-key", id: daB64(id), transports: ["internal", "hybrid"] }], userVerification: "required", timeout: 60000 } }));
+}
+const pinGiusto = async (cfg, pin) => !!(cfg && cfg.pin && await impronta(cfg.pin.sale + ":" + pin) === cfg.pin.hash);
+const pinNuovo = async (pin) => { const sale = esadecimale(crypto.getRandomValues(new Uint8Array(16))); return { sale, hash: await impronta(sale + ":" + pin), len: pin.length }; };
+
+function Tastierino({ lunghezza, onFatto, errore, fermo }) {
+  const [c, setC] = useState("");
+  useEffect(() => { setC(""); }, [errore]);
+  useEffect(() => { if (c.length === lunghezza) { const t = setTimeout(() => { setC(""); onFatto(c); }, 120); return () => clearTimeout(t); } }, [c]);
+  const premi = (n) => { if (!fermo) setC((p) => (p + n).slice(0, lunghezza)); };
+  const togli = () => setC((p) => p.slice(0, -1));
+  useEffect(() => {
+    const k = (e) => { if (/^[0-9]$/.test(e.key)) premi(e.key); else if (e.key === "Backspace") togli(); };
+    document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k);
+  });
+  return (
+    <>
+      <div className="pin-punti" role="status" aria-label={`${c.length} cifre inserite su ${lunghezza}`}>{Array.from({ length: lunghezza }, (_, i) => <span key={i} className={i < c.length ? "on" : ""} />)}</div>
+      <div className="pin-tasti">
+        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((n) => <button key={n} onClick={() => premi(n)}>{n}</button>)}
+        <span /><button onClick={() => premi("0")}>0</button><button className="testo" onClick={togli}>Cancella</button>
+      </div>
+    </>
+  );
+}
+function SchermoBlocco({ cfg, onSblocca, onEsci, cloud }) {
+  const [msg, setMsg] = useState(""); const [errore, setErrore] = useState(0);
+  // il conto dei tentativi resta anche se si ricarica la pagina
+  const [fino, setFino] = useState(() => (lsGet("gradus_tentativi") || {}).fino || 0);
+  const [, tick] = useState(0);
+  const attesa = Math.max(0, Math.ceil((fino - Date.now()) / 1000));
+  useEffect(() => { if (!attesa) return; const t = setTimeout(() => tick((x) => x + 1), 1000); return () => clearTimeout(t); });
+  const apri = () => { lsSet("gradus_tentativi", null); onSblocca(); };
+  const conBio = async () => { try { if (await bioVerifica(cfg.bio.id)) apri(); } catch (e) { setMsg(cfg.pin ? "Riconoscimento non riuscito: usa il PIN." : "Riconoscimento non riuscito: riprova."); } };
+  useEffect(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (cfg.bio) conBio(); }, []);
+  const prova = async (p) => {
+    if (await pinGiusto(cfg, p)) { apri(); return; }
+    const n = ((lsGet("gradus_tentativi") || {}).n || 0) + 1; setErrore((x) => x + 1);
+    if (n >= 5) { const f = Date.now() + 30000; lsSet("gradus_tentativi", { n: 0, fino: f }); setFino(f); setMsg(""); }
+    else { lsSet("gradus_tentativi", { n }); setMsg("PIN sbagliato."); }
+  };
+  return (
+    <div className="blocco" role="dialog" aria-modal="true" aria-label="Gradus è bloccato">
+      <div className="brand" style={{ fontSize: 34 }}><Logo />Gradus</div>
+      <p className="blocco-msg">{attesa ? `Troppi tentativi: riprova fra ${attesa} secondi.` : msg || (cfg.pin ? "Inserisci il PIN" : "Sblocca con Face ID o Touch ID")}</p>
+      {cfg.pin && <Tastierino lunghezza={cfg.pin.len || 4} onFatto={prova} errore={errore} fermo={!!attesa} />}
+      {cfg.bio && <button className="btn" style={{ marginTop: 18 }} onClick={conBio}>Usa Face ID o Touch ID</button>}
+      {cloud && <button className="linkbtn" style={{ marginTop: 22 }} onClick={onEsci}>PIN dimenticato? Esci e accedi con la password</button>}
+    </div>
+  );
+}
+function OpzioniBlocco({ email, notify }) {
+  const [cfg, setCfg] = useState(() => lsGet(BLOCCO_KEY) || {});
+  const [bio, setBio] = useState(false);
+  const [fase, setFase] = useState(null); const [primo, setPrimo] = useState(""); const [len, setLen] = useState(4);
+  const [errore, setErrore] = useState(0); const [msg, setMsg] = useState("");
+  useEffect(() => { bioDisponibile().then(setBio); }, []);
+  const salva = (n) => { setCfg(n); lsSet(BLOCCO_KEY, n); };
+  const scelto = async (p) => {
+    if (fase === "nuovo") { setPrimo(p); setFase("conferma"); setMsg(""); return; }
+    if (p !== primo) { setErrore((x) => x + 1); setFase("nuovo"); setMsg("I due PIN non coincidono: ricomincia."); return; }
+    salva({ ...cfg, pin: await pinNuovo(p) }); setFase(null); notify("PIN salvato su questo dispositivo.");
+  };
+  if (fase) return (
+    <div className="blocco" role="dialog" aria-modal="true" aria-label="Imposta il PIN">
+      <h1 className="page">{fase === "nuovo" ? "Nuovo PIN" : "Ripeti il PIN"}</h1>
+      {fase === "nuovo" && <div className="seg" style={{ margin: 0 }}>{[4, 6].map((n) => <button key={n} aria-pressed={len === n} onClick={() => setLen(n)}>{n} cifre</button>)}</div>}
+      <p className="blocco-msg">{msg}</p>
+      <Tastierino key={fase + len} lunghezza={len} onFatto={scelto} errore={errore} />
+      <button className="linkbtn" style={{ marginTop: 22 }} onClick={() => { setFase(null); setMsg(""); }}>Annulla</button>
+    </div>
+  );
+  return (
+    <>
+      <div className="lrow"><div style={{ flex: 1 }}><div>PIN</div><div className="lrow-m"><span>{cfg.pin ? `Attivo, ${cfg.pin.len} cifre` : "Non attivo"}</span></div></div>
+        {cfg.pin && <button className="btn small ghost" onClick={() => { const n = { ...cfg }; delete n.pin; salva(n); }}>Togli</button>}
+        <button className="btn small ghost" onClick={() => { setFase("nuovo"); setMsg(""); }}>{cfg.pin ? "Cambia" : "Imposta"}</button></div>
+      <div className="lrow"><div style={{ flex: 1 }}><div>Face ID o Touch ID</div><div className="lrow-m"><span>{cfg.bio ? "Attivo su questo dispositivo" : bio ? "Non attivo" : "Non disponibile su questo dispositivo"}</span></div></div>
+        {cfg.bio ? <button className="btn small ghost" onClick={() => { const n = { ...cfg }; delete n.bio; salva(n); }}>Togli</button>
+          : bio && <button className="btn small ghost" onClick={async () => { try { const id = await bioRegistra(email); salva({ ...cfg, bio: { id } }); notify("Riconoscimento attivo su questo dispositivo."); } catch (e) { notify("Attivazione non riuscita."); } }}>Attiva</button>}</div>
+      {(cfg.pin || cfg.bio) && <label className="f" style={{ maxWidth: 300 }}><span>Blocca di nuovo quando l'app resta in secondo piano</span>
+        <select value={cfg.minuti === undefined ? 5 : cfg.minuti} onChange={(e) => salva({ ...cfg, minuti: Number(e.target.value) })}><option value={0}>subito</option><option value={1}>dopo 1 minuto</option><option value={5}>dopo 5 minuti</option><option value={15}>dopo 15 minuti</option><option value={60}>dopo 1 ora</option></select></label>}
+    </>
+  );
+}
+function useBlocco() {
+  const [bloccato, setBloccato] = useState(() => !!bloccoCfg());
+  useEffect(() => {
+    let via = 0;
+    const f = () => {
+      if (document.visibilityState === "hidden") { via = Date.now(); return; }
+      const c = bloccoCfg(); if (c && via && Date.now() - via >= (c.minuti === undefined ? 5 : c.minuti) * 60000) setBloccato(true);
+    };
+    document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f);
+  }, []);
+  return [bloccato, setBloccato];
+}
+
+/* ================= Aggiornamento dell'app ================= */
+async function versioneOnline() {
+  const t = await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : ""));
+  const m = t.match(/window\.APP_VER\s*=\s*"([^"]*)"/); return m ? m[1] : null;
+}
+const ricaricaApp = () => { location.replace(location.pathname + "?v=" + Date.now() + location.hash); };
+function useVersione() {
+  const [nuova, setNuova] = useState(null);
+  const controlla = useCallback(async () => { try { const v = await versioneOnline(); if (v && v !== window.APP_VER) { setNuova(v); return v; } return v ? "ok" : null; } catch (e) { return null; } }, []);
+  useEffect(() => {
+    const a = setTimeout(controlla, 4000), b = setInterval(controlla, 15 * 60000);
+    const f = () => { if (document.visibilityState === "visible") controlla(); };
+    document.addEventListener("visibilitychange", f);
+    return () => { clearTimeout(a); clearInterval(b); document.removeEventListener("visibilitychange", f); };
+  }, []);
+  return [nuova, controlla];
+}
+function AvvisoVersione({ nuova, onDopo }) {
+  return (
+    <div className="velo"><div className="avviso" role="dialog" aria-modal="true" aria-labelledby="av-t">
+      <h2 id="av-t" className="sec" style={{ marginTop: 0 }}>Nuova versione disponibile</h2>
+      <p>{nuova}</p>
+      <p className="muted small">Ora usi: {window.APP_VER}. Le risposte già date in una lezione restano salvate.</p>
+      <div className="row"><button className="btn" autoFocus onClick={ricaricaApp}>Aggiorna ora</button><button className="btn ghost" onClick={onDopo}>Più tardi</button></div>
+    </div></div>
+  );
+}
+
+/* ================= Copia locale e coda: Gradus funziona anche senza rete ================= */
+const cacheKey = (uid) => "gradus_cache_" + uid, codaKey = (uid) => "gradus_coda_" + uid;
+const leggiCoda = (uid) => { const c = lsGet(codaKey(uid)); return Array.isArray(c) ? c : []; };
+const conCoda = (d, uid) => leggiCoda(uid).reduce((x, c) => applyUpdates(x, c.upd), d);
+
 /* ================= Pagine ================= */
 function Oggi({ data }) {
   const o = opts(data);
@@ -1781,6 +2807,7 @@ function Oggi({ data }) {
   const avg = done.length ? Math.round(done.reduce((s, id) => s + (data.progress[id].best || 0), 0) / done.length) : 0;
   const st = streak(data.attivita);
   const due = Object.values(data.vocab).filter((v) => !v.due || v.due <= today()).length;
+  const domande = quesitiDovuti(data).length, ob = obiettivo(data), sett = totSettimana(data, lunedi(today()));
   const aree = areaList(data);
   const sugg = [];
   aree.forEach((a) => {
@@ -1806,11 +2833,18 @@ function Oggi({ data }) {
       <p className="date">{oggiStr.charAt(0).toUpperCase() + oggiStr.slice(1)}</p>
       <h1 className="page">Un gradino alla volta.</h1>
       <p className="lede">{frase}</p>
-      {due > 0 && (
-        <div className="panel row" style={{ marginTop: 16 }}>
-          <div style={{ flex: 1, minWidth: 180 }}><b>{due} {due === 1 ? "parola da ripassare" : "parole da ripassare"}</b><div className="muted small">Il ripasso richiede pochi minuti.</div></div>
-          <a className="btn small" href="#/ripasso">Inizia il ripasso</a>
-        </div>
+      {(domande > 0 || due > 0 || done.length > 0) && (
+        <section className="sessione">
+          <h2>{domande + due > 0 ? "Il ripasso di oggi" : "Ripasso di oggi completato"}</h2>
+          <p>{domande + due > 0
+            ? [domande ? `${domande} ${domande === 1 ? "domanda" : "domande"} dalle lezioni svolte` : "", due ? `${due} ${due === 1 ? "parola" : "parole"} di tedesco` : ""].filter(Boolean).join(" e ") + ". Sono quelle che stai per dimenticare."
+            : "Non c'è altro in scadenza. È il momento giusto per una lezione nuova."}</p>
+          <div className="row">
+            {domande > 0 && <a className="btn" href="#/allena">{domande > SESSIONE ? `Allenati su ${SESSIONE}` : "Allenati"}</a>}
+            {due > 0 && <a className={"btn" + (domande ? " ghost" : "")} href="#/ripasso">Ripassa le parole</a>}
+          </div>
+          <div className="meta-sett"><div><span>Questa settimana</span><span>{sett} di {ob} risposte</span></div><div className="avanza"><i style={{ width: Math.min(100, sett / ob * 100) + "%" }} /></div></div>
+        </section>
       )}
       {sugg.length > 0 && <h2 className="sec">Da dove riprendere</h2>}
       {sugg.map(({ l, a, motivo }) => (
@@ -1847,11 +2881,22 @@ function Oggi({ data }) {
 }
 
 function Aree({ data }) {
+  const [q, setQ] = useState("");
+  const piana = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const parole = piana(q).split(/\s+/).filter(Boolean);
+  const trovate = parole.length ? Object.values(data.lessons).filter((l) => l && data.areas[l.area]).map((l) => {
+    const tit = piana(l.titolo + " " + l.argomento), tutto = tit + " " + piana(l.teoria + " " + (data.note[l.id] || "") + " " + (l.vocaboli || []).map((v) => v.de + " " + v.it).join(" "));
+    return { l, ok: parole.every((p) => tutto.includes(p)), peso: parole.filter((p) => tit.includes(p)).length };
+  }).filter((x) => x.ok).sort((x, y) => y.peso - x.peso).slice(0, 20) : [];
   return (
     <>
       <h1 className="page">Aree di studio</h1>
-      <p className="lede">Ogni area sale per livelli. Un livello si sblocca quando completi tutte le lezioni del precedente con almeno il {opts(data).soglia}% di media.</p>
-      <div style={{ marginTop: 18 }}>
+      <p className="lede">Ogni area sale per livelli. Un livello si sblocca quando completi tutte le lezioni del precedente con almeno il {opts(data).soglia}% di media, oppure quando superi la prova di livello.</p>
+      <input className="cerca" type="search" value={q} placeholder="Cerca nelle lezioni e nei tuoi appunti" aria-label="Cerca nelle lezioni" onChange={(e) => setQ(e.target.value)} />
+      {parole.length > 0 && (trovate.length === 0 ? <p className="muted">Nessuna lezione contiene «{q.trim()}».</p> : trovate.map(({ l }) => (
+        <a key={l.id} className="lrow" href={"#/lezione/" + encodeURIComponent(l.id)}><div><div className="lrow-t">{l.titolo}</div><div className="lrow-m"><span>{data.areas[l.area].nome}</span><span>{l.livello}</span></div></div>{data.progress[l.id] && <span className="badge">{data.progress[l.id].best}%</span>}</a>
+      )))}
+      {!parole.length && <div style={{ marginTop: 18 }}>
         {areaList(data).map((a) => {
           const ls = lessonsOf(data, a.id);
           return (
@@ -1862,7 +2907,7 @@ function Aree({ data }) {
             </a>
           );
         })}
-      </div>
+      </div>}
       <div className="row" style={{ marginTop: 22 }}><a className="btn ghost" href="#/contenuti/nuova">Aggiungi un'area</a></div>
     </>
   );
@@ -1897,7 +2942,7 @@ function Area({ data, id, apply }) {
       </div>
       {locked && (
         <div className="note">
-          Completa tutte le lezioni del livello {livs[idx - 1]} con almeno il {soglia}% di media per sbloccare {liv}.{" "}
+          Completa tutte le lezioni del livello {livs[idx - 1]} con almeno il {soglia}% di media, o supera la prova di livello, per sbloccare {liv}.{" "}
           <button className="linkbtn" onClick={() => apply({ ["sblocchi/" + a.id]: idx })}>Sblocca comunque</button>
         </div>
       )}
@@ -1922,6 +2967,8 @@ function Area({ data, id, apply }) {
         return gruppi.map((g) => <div key={g.m.id}><h3 className="mod">{g.m.nome}</h3>{g.items.map(row)}</div>);
       })()}
       <div className="row" style={{ marginTop: 20 }}>
+        {!locked && esercizioDi(data, liv, a.id).length >= PROVA_MIN && <a className="btn" href={`#/prova/${a.id}/${idx}`}>Prova di livello</a>}
+        {quesitiValidi(data).some((x) => x.a.id === a.id) && <a className="btn ghost" href={"#/allena/" + a.id}>Allenati su quest'area</a>}
         <a className="btn ghost" href={`#/contenuti/${a.id}/${encodeURIComponent(liv)}`}>Nuove lezioni per {liv}</a>
       </div>
       {moduliOf(a).length > 0 && (
@@ -1945,7 +2992,12 @@ function Area({ data, id, apply }) {
   );
 }
 
-function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto, onCopia }) {
+function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto, onCopia, senzaNumero, contesto }) {
+  // le opzioni cambiano ordine a ogni tentativo; quelle riassuntive ("Tutte", "Nessuna"…) restano in fondo
+  const ordine = useMemo(() => {
+    const op = ex.opzioni || [], ult = op.map((o, k) => k).filter((k) => /^(tutt[aei]\b|nessun|entramb|sono equivalenti|solo la prima)/i.test(op[k]));
+    return [...shuffle(op.map((o, k) => k).filter((k) => !ult.includes(k))), ...ult];
+  }, [ex]);
   const done = !!esito;
   const aperta = ex.tipo === "aperta";
   const ok = done && !aperta && esito.punti === 1;
@@ -1957,8 +3009,8 @@ function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto
   };
   let body = null;
   if (ex.tipo === "multipla") {
-    body = (ex.opzioni || []).map((o, k) => (
-      <button type="button" key={k} className={optCls(k, Number(ex.risposta))} disabled={done} aria-pressed={String(value) === String(k)} onClick={() => onChange(String(k))}>{o}</button>
+    body = ordine.map((k) => (
+      <button type="button" key={k} className={optCls(k, Number(ex.risposta))} disabled={done} aria-pressed={String(value) === String(k)} onClick={() => onChange(String(k))}>{ex.opzioni[k]}</button>
     ));
   } else if (ex.tipo === "vf") {
     body = (
@@ -1988,8 +3040,9 @@ function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto
   }
   return (
     <section className="ex">
+      {contesto && <p className="contesto">{contesto}</p>}
       <div className="ex-head">
-        <span className="ex-n">Esercizio {i + 1}</span>
+        {!senzaNumero && <span className="ex-n">Esercizio {i + 1}</span>}
         {done && !aperta && <span className={"mark " + (ok ? "ok" : "ko")}>{ok ? "Corretto" : "Da rivedere"}</span>}
         {done && aperta && (voto ? <span className="mark ok">Voto {voto.voto}/100</span> : <span className="mark wait">Da valutare</span>)}
       </div>
@@ -2012,8 +3065,10 @@ function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto
 
 function Lezione({ data, id, apply, notify }) {
   const l = data.lessons[id];
-  const [ans, setAns] = useState({});
+  const bozza = "gradus_bozza_" + id;
+  const [ans, setAns] = useState(() => lsGet(bozza) || {});
   const [res, setRes] = useState(null);
+  useEffect(() => { if (!res) lsSet(bozza, Object.keys(ans).length ? ans : null); }, [ans, res]);
   const [voti, setVoti] = useState({});
   const [draft, setDraft] = useState({});
   const [tentativo, setTentativo] = useState(0);
@@ -2026,7 +3081,7 @@ function Lezione({ data, id, apply, notify }) {
   const nuove = vocaboli.filter((v) => !data.vocab[slug(v.de)]);
 
   const scoreOf = (esiti, v) => es.length ? es.reduce((s, ex, i) => s + (ex.tipo === "aperta" ? (v[i] ? v[i].voto / 100 : 0) : esiti[i].punti), 0) / es.length * 100 : 0;
-  const save = (esiti, v, ts) => {
+  const save = (esiti, v, ts, extra) => {
     const score = Math.round(scoreOf(esiti, v));
     const errori = es.map((ex, i) => (ex.tipo !== "aperta" && !esiti[i].punti ? i : -1)).filter((i) => i >= 0);
     const prev = data.progress[id] || {};
@@ -2035,7 +3090,7 @@ function Lezione({ data, id, apply, notify }) {
     storico = storico.slice(-30);
     apply({
       ["progress/" + id]: { best: Math.max(...storico.map((x) => x.p)), last: score, storico, errori, ultimo: today() },
-      ["attivita/" + today()]: true,
+      ["attivita/" + today()]: true, ...(extra || {}),
     });
   };
   const correggi = () => {
@@ -2044,7 +3099,10 @@ function Lezione({ data, id, apply, notify }) {
     const esiti = es.map((ex, i) => grade(ex, ans[i]));
     const ts = Date.now();
     setRes({ esiti, ts });
-    save(esiti, voti, ts);
+    const chiusi = es.map((ex, i) => i).filter((i) => es[i].tipo !== "aperta"), extra = diarioUpd(data, { e: chiusi.length, g: chiusi.filter((i) => esiti[i].punti).length });
+    chiusi.forEach((i) => { extra["quesiti/" + qid(id, i)] = prossimoQuesito(data.quesiti[qid(id, i)], id, i, !!esiti[i].punti); });
+    lsSet(bozza, null);
+    save(esiti, voti, ts, extra);
     setTimeout(() => { const el = document.getElementById("risultato"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   };
   const riprova = () => { setAns({}); setRes(null); setVoti({}); setDraft({}); setTentativo((t) => t + 1); const el = document.getElementById("esercizi"); if (el) el.scrollIntoView({ block: "start" }); };
@@ -2060,7 +3118,9 @@ function Lezione({ data, id, apply, notify }) {
   };
   const elimina = () => {
     if (!confirm(`Eliminare la lezione «${l.titolo}» e i suoi risultati?`)) return;
-    apply({ ["lessons/" + id]: null, ["progress/" + id]: null });
+    const upd = { ["lessons/" + id]: null, ["progress/" + id]: null, ["note/" + id]: null };
+    Object.keys(data.quesiti).filter((k) => data.quesiti[k].l === id).forEach((k) => { upd["quesiti/" + k] = null; });
+    lsSet(bozza, null); apply(upd);
     go("area/" + area.id);
   };
   const score = res ? Math.round(scoreOf(res.esiti, voti)) : 0;
@@ -2079,12 +3139,13 @@ function Lezione({ data, id, apply, notify }) {
         {p && <span>Miglior risultato {p.best}%</span>}
       </div>
       <Teoria md={l.teoria} />
+      <Appunti data={data} id={id} apply={apply} />
 
       {vocaboli.length > 0 && (
         <>
           <h2 className="sec">Lessico</h2>
           <table className="vocab"><tbody>
-            {vocaboli.map((v) => <tr key={v.de}><td>{v.de}</td><td>{v.it}{v.esempio && <span className="es">{v.esempio}</span>}</td></tr>)}
+            {vocaboli.map((v) => <tr key={v.de}><td>{v.de}{area.id === "tedesco" && <Ascolta t={v.de} />}</td><td>{v.it}{v.esempio && <span className="es">{v.esempio}</span>}</td></tr>)}
           </tbody></table>
           <div className="row" style={{ marginTop: 12 }}>
             {nuove.length ? <button className="btn small ghost" onClick={aggiungiVocaboli}>Aggiungi {nuove.length} {nuove.length === 1 ? "parola" : "parole"} al ripasso</button>
@@ -2110,7 +3171,7 @@ function Lezione({ data, id, apply, notify }) {
           <p style={{ margin: "10px 0 14px" }}>
             {pending > 0
               ? `${pending === 1 ? "Manca il voto di una risposta aperta" : `Mancano i voti di ${pending} risposte aperte`}: per ora conta zero.`
-              : score >= o.soglia ? "Lezione superata. Il risultato conta per lo sblocco del livello successivo." : `Sotto la soglia del ${o.soglia}%. Rileggi i passaggi segnati e riprova.`}
+              : score >= o.soglia ? "Lezione superata. Le domande torneranno nell'allenamento, sempre più distanziate." : `Sotto la soglia del ${o.soglia}%. Rileggi i passaggi segnati e riprova: gli errori tornano nell'allenamento da domani.`}
           </p>
           <div className="row">
             <button className="btn" onClick={riprova}>Riprova</button>
@@ -2144,7 +3205,7 @@ function Tattica({ data, apply }) {
   const esito = (v) => {
     if (stato || !pz) return;
     setStato(v);
-    apply({ ["tattica/" + pz.id]: { ok: v === "ok", rating: pz.rating, tema, d: today() }, ["attivita/" + today()]: true });
+    apply({ ["tattica/" + pz.id]: { ok: v === "ok", rating: pz.rating, tema, d: today() }, ...diarioUpd(data, { e: 1, g: v === "ok" ? 1 : 0 }) });
   };
   const tutti = Object.values(data.tattica || {});
   const risolti = tutti.filter((x) => x.ok).length;
@@ -2186,6 +3247,9 @@ function Ripasso({ data, apply, notify }) {
   const due = all.filter((v) => !v.due || v.due <= oggi);
   const [sess, setSess] = useState(null);
   const [dir, setDir] = useState("de");
+  const [scrivi, setScrivi] = useState(false);
+  const [testo, setTesto] = useState("");
+  const domande = quesitiDovuti(data).length, valide = quesitiValidi(data).length;
   const [form, setForm] = useState({ de: "", it: "", esempio: "" });
   const boxes = [1, 2, 3, 4, 5].map((b) => all.filter((v) => (v.box || 1) === b).length);
   const colors = ["#B3362B", "#C9772B", "#B89A2A", "#5B9A62", "#2C7A50"];
@@ -2195,10 +3259,11 @@ function Ripasso({ data, apply, notify }) {
     const vid = sess.q[sess.i]; const v = data.vocab[vid];
     if (v) {
       const box = known ? Math.min((v.box || 1) + 1, 5) : 1;
-      apply({ ["vocab/" + vid]: { ...v, box, due: known ? addDays(oggi, INTERVALLI[box]) : addDays(oggi, 1), visto: oggi }, ["attivita/" + oggi]: true });
+      apply({ ["vocab/" + vid]: { ...v, box, due: known ? addDays(oggi, INTERVALLI[box]) : addDays(oggi, 1), visto: oggi }, ...diarioUpd(data, { p: 1 }) });
     }
     let q = sess.q, rip = sess.rip;
     if (!known && !rip[vid]) { q = [...q, vid]; rip = { ...rip, [vid]: true }; }
+    setTesto("");
     setSess({ ...sess, q, rip, i: sess.i + 1, show: false, ok: sess.ok + (known ? 1 : 0), ko: sess.ko + (known ? 0 : 1) });
   };
   const aggiungi = () => {
@@ -2219,6 +3284,7 @@ function Ripasso({ data, apply, notify }) {
       );
     }
     const v = data.vocab[sess.q[sess.i]] || { de: "?", it: "?" };
+    const scritta = scrivi && dir === "it", cfr = scritta && sess.show ? confrontaParola(testo, v.de) : null;
     const front = dir === "de" ? v.de : v.it, back = dir === "de" ? v.it : v.de;
     return (
       <>
@@ -2227,10 +3293,16 @@ function Ripasso({ data, apply, notify }) {
           <button className="linkbtn" onClick={() => setSess(null)}>Interrompi</button>
         </div>
         <div className="card">
-          <div className="front">{front}</div>
-          {sess.show ? <><div className="back">{back}</div>{v.esempio && <div className="esempio">{v.esempio}</div>}</> : <div className="muted small">Pensa alla traduzione, poi girala.</div>}
+          <div className="front">{front}{dir === "de" && <Ascolta t={v.de} />}</div>
+          {sess.show ? <><div className="back">{back}{dir === "it" && <Ascolta t={v.de} />}</div>{cfr && <div className={cfr.ok ? "okmsg" : "err"}>{cfr.ok ? "Esatto." : `${cfr.msg || "Non è questa."} Hai scritto: ${testo.trim() || "niente"}`}</div>}{v.esempio && <div className="esempio">{v.esempio}</div>}</> : <div className="muted small">{scritta ? "Scrivila in tedesco, con l'articolo se è un nome." : "Pensa alla traduzione, poi girala."}</div>}
         </div>
-        {!sess.show
+        {scritta ? (
+          <form onSubmit={(e) => { e.preventDefault(); if (!sess.show) setSess({ ...sess, show: true }); else answer(cfr.ok); }}>
+            <input value={testo} disabled={sess.show} autoFocus key={sess.i} autoCapitalize="off" autoCorrect="off" spellCheck="false" lang="de" aria-label="La parola in tedesco" onChange={(e) => setTesto(e.target.value)} />
+            <div className="row" style={{ marginTop: 12 }}><button className="btn" autoFocus={sess.show} key={sess.i + "-" + sess.show}>{sess.show ? "Avanti" : "Verifica"}</button>
+              {sess.show && !cfr.ok && <button type="button" className="btn ghost" onClick={() => answer(true)}>Era giusta lo stesso</button>}</div>
+          </form>
+        ) : !sess.show
           ? <button className="btn" style={{ width: "100%" }} onClick={() => setSess({ ...sess, show: true })}>Mostra la traduzione</button>
           : <div className="grid2"><button className="btn ghost" onClick={() => answer(false)}>Non la sapevo</button><button className="btn" onClick={() => answer(true)}>La sapevo</button></div>}
       </>
@@ -2240,6 +3312,12 @@ function Ripasso({ data, apply, notify }) {
   return (
     <>
       <h1 className="page">Ripasso</h1>
+      <h2 className="sec" style={{ marginTop: 14 }}>Domande dalle lezioni</h2>
+      <p className="lede">{!valide ? "Quando completi una lezione, i suoi esercizi entrano qui e tornano a distanza di giorni."
+        : domande ? `${domande} ${domande === 1 ? "domanda da ripassare" : "domande da ripassare"} oggi, su ${valide} in memoria. Le materie sono mescolate apposta.`
+          : `Nessuna in scadenza oggi, su ${valide} in memoria. Puoi comunque allenarti su quelle meno solide.`}</p>
+      {valide > 0 && <a className={"btn" + (domande ? "" : " ghost")} href="#/allena">{domande ? "Allenati" : "Allenati comunque"}</a>}
+      <h2 className="sec">Parole di tedesco</h2>
       <p className="lede">
         {all.length ? `${all.length} ${all.length === 1 ? "parola" : "parole"} nel ripasso, ${due.length} da ripassare oggi. Ogni risposta giusta sposta la parola più avanti nel tempo; ogni errore la riporta a domani.`
           : "Il ripasso si riempie con il lessico delle lezioni di tedesco: apri una lezione e premi «Aggiungi al ripasso», oppure inserisci una parola qui sotto."}
@@ -2257,6 +3335,7 @@ function Ripasso({ data, apply, notify }) {
               <button aria-pressed={dir === "it"} onClick={() => setDir("it")}>Italiano verso tedesco</button>
             </div>
           </div>
+          {dir === "it" && <label className="check"><input type="checkbox" checked={scrivi} onChange={(e) => setScrivi(e.target.checked)} />Scrivo la parola invece di pensarla</label>}
         </>
       )}
       <h2 className="sec">Aggiungi una parola</h2>
@@ -2387,7 +3466,7 @@ function Contenuti({ data, param, apply, notify }) {
   );
 }
 
-function Opzioni({ data, apply, notify, mode, user, auth }) {
+function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
   const o = opts(data);
   const [cfgTxt, setCfgTxt] = useState("");
   const [cfgErr, setCfgErr] = useState("");
@@ -2415,16 +3494,18 @@ function Opzioni({ data, apply, notify, mode, user, auth }) {
   };
   const unisciLocali = () => {
     const d = normalize(localData); const upd = {};
-    ["areas", "lessons", "progress", "vocab", "attivita", "sblocchi"].forEach((k) => Object.keys(d[k]).forEach((id) => { if (!data[k][id]) upd[k + "/" + id] = d[k][id]; }));
+    ["areas", "lessons", "progress", "vocab", "attivita", "sblocchi", "quesiti", "diario", "note", "prove", "tattica"].forEach((k) => Object.keys(d[k]).forEach((id) => { if (!data[k][id]) upd[k + "/" + id] = d[k][id]; }));
     if (!Object.keys(upd).length) { notify("Non c'è niente di nuovo da trasferire."); return; }
     apply(upd); notify("Dati del dispositivo trasferiti nel cloud.");
   };
   const eliminaArea = (a) => {
     if (!confirm(`Eliminare l'area «${a.nome}», tutte le sue lezioni e i risultati?`)) return;
     const upd = { ["areas/" + a.id]: null, ["sblocchi/" + a.id]: null };
-    lessonsOf(data, a.id).forEach((l) => { upd["lessons/" + l.id] = null; upd["progress/" + l.id] = null; });
+    lessonsOf(data, a.id).forEach((l) => { upd["lessons/" + l.id] = null; upd["progress/" + l.id] = null; upd["note/" + l.id] = null; });
+    Object.keys(data.quesiti).filter((k) => ("lessons/" + data.quesiti[k].l) in upd).forEach((k) => { upd["quesiti/" + k] = null; });
     apply(upd);
   };
+  const mieRegole = user ? JSON.stringify({ rules: { ".read": false, ".write": false, gradus: { ".read": `auth != null && auth.uid === '${user.uid}'`, ".write": `auth != null && auth.uid === '${user.uid}'` } } }, null, 2) : "";
   const regole = '{\n  "rules": {\n    "gradus": {\n      ".read": "auth != null",\n      ".write": "auth != null"\n    }\n  }\n}';
 
   return (
@@ -2436,10 +3517,16 @@ function Opzioni({ data, apply, notify, mode, user, auth }) {
         <div className="panel">
           <p style={{ marginTop: 0 }}>I dati sono salvati su Firebase e sincronizzati tra i dispositivi{user && user.email ? `, con l'account ${user.email}` : ""}.</p>
           <div className="row">
-            <button className="btn ghost small" onClick={() => auth && auth.signOut()}>Esci</button>
+            <button className="btn ghost small" onClick={() => { if (!auth) return; const uid = user && user.uid; if (uid && leggiCoda(uid).length && !confirm("Ci sono modifiche non ancora sincronizzate. Restano su questo dispositivo e partiranno al prossimo accesso. Uscire?")) return; auth.signOut().then(() => { if (uid) lsSet(cacheKey(uid), null); location.reload(); }); }}>Esci</button>
             {!FIREBASE_CONFIG && <button className="btn ghost small" onClick={() => { if (confirm("Rimuovere la configurazione Firebase da questo dispositivo?")) { lsSet("gradus_fbconfig", null); location.reload(); } }}>Rimuovi la configurazione</button>}
             {localData && <button className="btn ghost small" onClick={unisciLocali}>Trasferisci i dati di questo dispositivo</button>}
           </div>
+          <details style={{ marginTop: 14 }}>
+            <summary>Fai entrare solo questo account</summary>
+            <p className="small">Con le regole iniziali del database può leggere e scrivere chiunque si registri. Queste fanno entrare solo te. Copiale in Firebase, progetto gradus, Realtime Database, scheda Regole, e pubblicale.</p>
+            <pre className="code">{mieRegole}</pre>
+            <div className="row"><button className="btn small" onClick={async () => notify((await copyText(mieRegole)) ? "Regole copiate." : "Copia non riuscita.")}>Copia le regole</button><a className="btn small ghost" href="https://console.firebase.google.com/project/gradus-2bbbe/database/gradus-2bbbe-default-rtdb/rules" target="_blank" rel="noopener">Apri Firebase</a></div>
+          </details>
         </div>
       ) : (
         <div className="panel">
@@ -2460,6 +3547,15 @@ function Opzioni({ data, apply, notify, mode, user, auth }) {
           <p className="muted small">Prima di collegare scarica un backup: dopo l'accesso potrai trasferire nel cloud i progressi fatti su questo dispositivo.</p>
         </div>
       )}
+
+      <h2 className="sec">Blocco dell'app</h2>
+      <p className="muted small" style={{ marginTop: 0 }}>Vale solo su questo dispositivo: attivalo su ognuno.</p>
+      <OpzioniBlocco email={user && user.email} notify={notify} />
+
+      <h2 className="sec">Obiettivo settimanale</h2>
+      <label className="f" style={{ maxWidth: 240 }}><span>Risposte alla settimana, parole comprese</span>
+        <select value={obiettivo(data)} onChange={(e) => apply({ "settings/obiettivo": Number(e.target.value) })}>{[20, 40, 60, 80, 120, 160].map((n) => <option key={n} value={n}>{n}</option>)}</select>
+      </label>
 
       <h2 className="sec">Livelli</h2>
       <label className="check"><input type="checkbox" checked={o.blocco} onChange={(e) => apply({ "settings/bloccoLivelli": e.target.checked })} />Sblocca i livelli solo dopo aver superato il precedente</label>
@@ -2490,8 +3586,10 @@ function Opzioni({ data, apply, notify, mode, user, auth }) {
       </details>
 
       <h2 className="sec">Azzera</h2>
-      <button className="btn danger" onClick={() => { if (confirm("Azzerare tutti i risultati, gli sblocchi e la serie di studio? Le lezioni restano.")) apply({ progress: null, sblocchi: null, attivita: null, tattica: null }); }}>Azzera i progressi</button>
-      <p className="muted small" style={{ marginTop: 30 }}>Gradus, versione contenuti {SEED_VERSION}.</p>
+      <button className="btn danger" onClick={() => { if (confirm("Azzerare tutti i risultati, il ripasso degli esercizi, gli sblocchi e la serie di studio? Lezioni, parole e appunti restano.")) apply({ progress: null, sblocchi: null, attivita: null, tattica: null, quesiti: null, diario: null, prove: null }); }}>Azzera i progressi</button>
+      <h2 className="sec">Versione</h2>
+      <p className="muted small" style={{ marginTop: 0 }}>Gradus {window.APP_VER}. Contenuti {SEED_VERSION}.</p>
+      <button className="btn ghost" onClick={async () => { const v = await controlla(); if (v === "ok") notify("Hai già l'ultima versione."); else if (!v) notify("Non riesco a controllare: verifica la connessione."); }}>Aggiorna app</button>
     </>
   );
 }
@@ -2541,6 +3639,11 @@ function App() {
   const [toast, setToast] = useState(null);
   const route = useRoute();
   const tRef = useRef(null);
+  const [online, setOnline] = useState(false);
+  const [bloccato, setBloccato] = useBlocco();
+  const [nuova, controlla] = useVersione();
+  const [dopo, setDopo] = useState(null);
+  const controllaOra = useCallback(async () => { setDopo(null); return controlla(); }, [controlla]);
 
   const notify = useCallback((m) => { setToast(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), 2800); }, []);
 
@@ -2557,20 +3660,41 @@ function App() {
 
   useEffect(() => {
     if (mode !== "cloud" || !user) return;
-    const ref = fb.current.db.ref(ROOT);
+    const db = fb.current.db, ref = db.ref(ROOT), uid = user.uid;
+    let arrivati = false;
+    // prima la copia salvata sul dispositivo, poi i dati veri appena c'è rete
+    const copia = lsGet(cacheKey(uid)); if (copia) setData(conCoda(normalize(copia), uid));
     const h = ref.on("value", (snap) => {
-      const d = normalize(snap.val()); const u = seedUpdates(d);
-      if (u) ref.update(clean(u)).catch((e) => notify("Salvataggio non riuscito: " + e.message));
-      setData(d);
-    }, (e) => setFail("Lettura dei dati non riuscita: " + e.message + ". Controlla le regole del Realtime Database."));
-    return () => ref.off("value", h);
+      const d = conCoda(normalize(snap.val()), uid); const u = seedUpdates(d);
+      setData(u ? applyUpdates(d, u) : d);
+      if (!arrivati) {
+        arrivati = true;
+        leggiCoda(uid).forEach((c) => inviaRef.current(uid, c));   // modifiche fatte senza rete
+        if (u) ref.update(clean(u)).catch((e) => notify("Salvataggio non riuscito: " + e.message));
+      }
+    }, (e) => { lsSet(cacheKey(uid), null); setFail(/permission/i.test(e.message) ? "Questo account non può leggere i dati di Gradus. Esci e accedi con il tuo account." : "Lettura dei dati non riuscita: " + e.message); });
+    const info = db.ref(".info/connected"); const hi = info.on("value", (x) => setOnline(!!x.val()));
+    return () => { ref.off("value", h); info.off("value", hi); };
   }, [user]);
 
-  useEffect(() => { if (mode === "local" && data) lsSet("gradus_data", data); }, [data]);
+  useEffect(() => {
+    if (!data) return;
+    if (mode === "local") { lsSet("gradus_data", data); return; }
+    if (!user) return;
+    const t = setTimeout(() => lsSet(cacheKey(user.uid), data), 400); return () => clearTimeout(t);
+  }, [data, user]);
+
+  // ogni modifica resta in coda sul dispositivo finché Firebase non la conferma
+  const inviaRef = useRef(null);
+  inviaRef.current = (uid, c) => {
+    const togli = () => { const r = leggiCoda(uid).filter((x) => x.id !== c.id); lsSet(codaKey(uid), r.length ? r : null); };
+    fb.current.db.ref(ROOT).update(c.upd).then(togli).catch((e) => { togli(); notify("Salvataggio non riuscito: " + e.message); });
+  };
 
   const apply = useCallback((upd) => {
     setData((prev) => applyUpdates(prev || normalize(null), upd));
-    if (mode === "cloud" && fb.current) fb.current.db.ref(ROOT).update(clean(upd)).catch((e) => notify("Salvataggio non riuscito: " + e.message));
+    const u = mode === "cloud" && fb.current && fb.current.auth.currentUser;
+    if (u) { const c = { id: rid(), upd: clean(upd) }; lsSet(codaKey(u.uid), [...leggiCoda(u.uid), c]); inviaRef.current(u.uid, c); }
   }, [mode]);
 
   // Sblocco automatico dei livelli superati (resta sbloccato anche se aggiungi lezioni dopo)
@@ -2585,12 +3709,12 @@ function App() {
     if (Object.keys(upd).length) apply(upd);
   }, [data]);
 
-  if (fail) return <div className="center"><div className="brand" style={{ fontSize: 36 }}><Logo />Gradus</div><p className="lede" style={{ marginTop: 12 }}>{fail}</p><button className="btn ghost" onClick={() => location.reload()}>Riprova</button></div>;
+  if (fail) return <div className="center"><div className="brand" style={{ fontSize: 36 }}><Logo />Gradus</div><p className="lede" style={{ marginTop: 12 }}>{fail}</p><button className="btn ghost" onClick={() => location.reload()}>Riprova</button>{user && <button className="linkbtn" style={{ marginTop: 16 }} onClick={() => fb.current.auth.signOut().then(() => location.reload())}>Esci</button>}</div>;
   if (mode === "cloud" && user === undefined) return <div className="center"><div className="brand" style={{ fontSize: 36 }}><Logo />Gradus</div><p className="muted">Caricamento…</p></div>;
   if (mode === "cloud" && !user) return <Login auth={fb.current.auth} />;
   if (!data) return <div className="center"><div className="brand" style={{ fontSize: 36 }}><Logo />Gradus</div><p className="muted">Caricamento…</p></div>;
 
-  const tab = ["area", "lezione", "tattica"].includes(route.name) ? "aree" : route.name;
+  const tab = ["area", "lezione", "tattica", "prova"].includes(route.name) ? "aree" : route.name === "allena" ? "ripasso" : route.name;
   let page;
   switch (route.name) {
     case "aree": page = <Aree data={data} />; break;
@@ -2598,17 +3722,23 @@ function App() {
     case "lezione": page = <Lezione key={route.param} data={data} id={decodeURIComponent(route.param)} apply={apply} notify={notify} />; break;
     case "ripasso": page = <Ripasso data={data} apply={apply} notify={notify} />; break;
     case "tattica": page = <Tattica data={data} apply={apply} />; break;
+    case "allena": page = <Allena key={route.param} data={data} areaId={decodeURIComponent(route.param)} apply={apply} notify={notify} />; break;
+    case "prova": page = <Prova key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
+    case "progressi": page = <Progressi data={data} />; break;
     case "contenuti": page = <Contenuti key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
-    case "opzioni": page = <Opzioni data={data} apply={apply} notify={notify} mode={mode} user={user} auth={fb.current && fb.current.auth} />; break;
+    case "opzioni": page = <Opzioni data={data} apply={apply} notify={notify} mode={mode} user={user} auth={fb.current && fb.current.auth} controlla={controllaOra} />; break;
     default: page = <Oggi data={data} />;
   }
-  const nav = [["oggi", "Oggi"], ["aree", "Aree"], ["ripasso", "Ripasso"], ["contenuti", "Contenuti"], ["opzioni", "Opzioni"]];
+  const nav = [["oggi", "Oggi"], ["aree", "Aree"], ["ripasso", "Ripasso"], ["progressi", "Progressi"], ["contenuti", "Contenuti"]];
+  const chiuso = bloccato && !!bloccoCfg();
   return (
     <>
+      <div inert={chiuso ? "" : undefined}>
       <header className="top">
         <div className="wrap">
           <a className="brand" href="#/oggi"><Logo />Gradus</a>
-          <a className={"sync" + (mode === "cloud" ? " on" : "")} href="#/opzioni"><i />{mode === "cloud" ? "Sincronizzato" : "Solo su questo dispositivo"}</a>
+          <div className="dx"><span className={"sync" + (mode === "cloud" && online ? " on" : "")}><i />{mode !== "cloud" ? "Solo su questo dispositivo" : online ? "Sincronizzato" : "Senza rete"}</span>
+            <a className="ingranaggio" href="#/opzioni" aria-label="Opzioni" aria-current={tab === "opzioni" ? "page" : undefined}><Icon n="opzioni" /></a></div>
         </div>
       </header>
       <main><div className="wrap">{page}</div></main>
@@ -2617,6 +3747,10 @@ function App() {
           {nav.map(([k, t]) => <a key={k} href={"#/" + k} aria-current={tab === k ? "page" : undefined}><Icon n={k} />{t}</a>)}
         </div>
       </nav>
+      </div>
+      {nuova && dopo !== nuova && !chiuso && <AvvisoVersione nuova={nuova} onDopo={() => setDopo(nuova)} />}
+      {chiuso && <SchermoBlocco cfg={bloccoCfg()} cloud={mode === "cloud"} onSblocca={() => setBloccato(false)}
+        onEsci={() => fb.current.auth.signOut().then(() => { lsSet(BLOCCO_KEY, null); location.reload(); })} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </>
   );
