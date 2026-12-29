@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.4 (29 dic 2026): tutor e correttore rispondono dentro l'app";</script>
+<script>window.APP_VER = "2.5 (29 dic 2026): agenti separati da Argo";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3530,9 +3530,10 @@ function promptSpiega(d, l, area, dubbio) {
   );
 }
 /* ================= Agenti: tutor e correttore =================
-   La domanda va in agenti/<id>; GitHub avvia il workflow gradus.yml, che scrive la risposta nello stesso punto.
+   La domanda va in agenti/<id>; GitHub avvia il workflow agenti.yml di questa repo, che scrive la risposta nello stesso punto.
    agenti/<id> = { tipo, ctx, lezione, titolo, domanda, prompt, stato: attesa|fatta|errore, risposta, voto, ts, letta } */
-const AG_URL = "https://api.github.com/repos/davidelodi18/argo/actions/workflows/gradus.yml";
+const AG_CASA = "gradus/actions/workflows/agenti.yml", AG_ARGO = "argo/actions/workflows/gradus.yml"; // la seconda serve solo a chi non ha ancora cambiato token
+const agUrl = (casa) => "https://api.github.com/repos/davidelodi18/" + (casa || (lsGet("gradus_agenti_casa") ? AG_CASA : AG_ARGO));
 const AG_TOKEN = "gradus_agenti_token"; // resta su questo dispositivo, mai nel database
 const agToken = () => lsGet(AG_TOKEN) || "";
 const agTesta = (t) => ({ Authorization: "Bearer " + t, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" });
@@ -3541,7 +3542,7 @@ const agPronto = () => !!(AG.scrivi && agToken());
 const agLista = (d, f) => Object.entries(d.agenti).filter(([, v]) => v && v.ts && f(v)).map(([k, v]) => ({ ...v, k })).sort((a, b) => a.ts - b.ts);
 async function agAvvia(id) {
   let r;
-  try { r = await fetch(AG_URL + "/dispatches", { method: "POST", headers: { ...agTesta(agToken()), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { id } }) }); }
+  try { r = await fetch(agUrl() + "/dispatches", { method: "POST", headers: { ...agTesta(agToken()), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { id } }) }); }
   catch (e) { throw new Error("GitHub non è raggiungibile. Controlla la connessione."); }
   if (!r.ok) throw new Error(r.status === 401 ? "Il token GitHub non è più valido: ricollega gli agenti in Opzioni." : r.status === 403 || r.status === 404 ? "Il token non può avviare gli agenti: ricollegali in Opzioni." : "GitHub non ha avviato l'agente (errore " + r.status + ").");
 }
@@ -3655,31 +3656,43 @@ function Risposte({ data, apply, notify }) {
   );
 }
 function OpzioniAgenti({ data, notify }) {
-  const [t, setT] = useState(""); const [ok, setOk] = useState(!!agToken()); const [prova, setProva] = useState(false);
+  const [t, setT] = useState(""); const [ok, setOk] = useState(!!agToken()); const [vecchio, setVecchio] = useState(!!agToken() && !lsGet("gradus_agenti_casa")); const [prova, setProva] = useState(false);
   const collega = async () => {
     const tok = t.trim().replace(/^Bearer\s+/i, "");
-    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) { notify("Questo non sembra un token GitHub: copialo di nuovo da Argo."); return; }
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) { notify("Questo non sembra un token GitHub: inizia con github_pat_."); return; }
     setProva(true);
     try {
-      const r = await fetch(AG_URL, { headers: agTesta(tok) });
-      if (r.ok) { lsSet(AG_TOKEN, tok); setT(""); setOk(true); notify("Tutor e correttore collegati."); }
-      else notify(r.status === 401 ? "Token scaduto o non valido." : "Questo token non vede gli agenti: usa quello di Argo.");
+      // la repo è pubblica: la lettura riesce con qualunque token, quindi si prova il permesso di avvio con un id non valido, che non fa nulla
+      const r = await fetch(agUrl(AG_CASA) + "/dispatches", { method: "POST", headers: { ...agTesta(tok), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: {} }) });
+      if (r.ok || r.status === 422) { lsSet(AG_TOKEN, tok); lsSet("gradus_agenti_casa", true); setT(""); setOk(true); setVecchio(false); notify("Tutor e correttore collegati."); }
+      else notify(r.status === 401 ? "Token scaduto o non valido." : "Questo token non può avviare gli agenti: serve la repo gradus con il permesso Actions in lettura e scrittura.");
     } catch (e) { notify("Non riesco a controllare: verifica la connessione."); }
     setProva(false);
   };
   if (!AG.scrivi) return <p className="muted small" style={{ marginTop: 0 }}>Gli agenti funzionano solo dopo aver fatto l'accesso.</p>;
+  const modulo = (
+    <>
+      <ol className="small">
+        <li>Apri <a href="https://github.com/settings/personal-access-tokens/new?name=Gradus%20agenti&description=Tutor%20e%20correttore%20di%20Gradus&expires_in=365&actions=write" target="_blank" rel="noopener">la pagina dei token di GitHub</a>.</li>
+        <li>In «Repository access» scegli «Only select repositories» e poi solo <b>gradus</b>.</li>
+        <li>Nei permessi controlla che <b>Actions</b> sia «Read and write». Non serve altro.</li>
+        <li>Crea il token, copialo e incollalo qui.</li>
+      </ol>
+      <input type="password" autoComplete="off" value={t} placeholder="Incolla il token" aria-label="Token GitHub degli agenti" onChange={(e) => setT(e.target.value)} />
+      <div className="row" style={{ marginTop: 10 }}><button className="btn" disabled={!t.trim() || prova} onClick={collega}>{prova ? "Controllo…" : "Collega"}</button></div>
+    </>
+  );
   if (ok) return (
     <>
       <p style={{ marginTop: 0 }}>Collegati su questo dispositivo. Il tutor risponde sotto le lezioni e sugli errori, il correttore dà il voto alle risposte aperte.</p>
-      <div className="row"><a className="btn ghost" href="#/risposte">Vedi le risposte</a><button className="btn ghost" onClick={() => { if (confirm("Scollegare gli agenti da questo dispositivo?")) { lsSet(AG_TOKEN, null); setOk(false); } }}>Scollega</button></div>
+      <div className="row"><a className="btn ghost" href="#/risposte">Vedi le risposte</a><button className="btn ghost" onClick={() => { if (confirm("Scollegare gli agenti da questo dispositivo?")) { lsSet(AG_TOKEN, null); lsSet("gradus_agenti_casa", null); setOk(false); setVecchio(false); } }}>Scollega</button></div>
+      {vecchio && <details style={{ marginTop: 14 }} open><summary>Passa al token dedicato</summary><p className="small">Qui c'è ancora il token di Argo. Con quello nuovo Gradus può avviare solo i propri agenti.</p>{modulo}</details>}
     </>
   );
   return (
     <>
-      <p className="muted small" style={{ marginTop: 0 }}>Rispondono dentro l'app con il tuo abbonamento Claude. Usano lo stesso token di Argo, che resta solo su questo dispositivo.</p>
-      <ol className="small"><li>Apri <a href="https://davidelodi18.github.io/argo-app/" target="_blank" rel="noopener">Argo</a> e vai nelle Impostazioni, voce «Collega Argo».</li><li>Premi «Copia token per il comando rapido».</li><li>Torna qui e incollalo.</li></ol>
-      <input type="password" autoComplete="off" value={t} placeholder="Incolla il token" aria-label="Token GitHub di Argo" onChange={(e) => setT(e.target.value)} />
-      <div className="row" style={{ marginTop: 10 }}><button className="btn" disabled={!t.trim() || prova} onClick={collega}>{prova ? "Controllo…" : "Collega"}</button></div>
+      <p className="muted small" style={{ marginTop: 0 }}>Rispondono dentro l'app con il tuo abbonamento Claude. Il token apre solo gli agenti di Gradus e resta su questo dispositivo.</p>
+      {modulo}
     </>
   );
 }

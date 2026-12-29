@@ -1,0 +1,37 @@
+name: Agenti
+
+# Tutor e correttore di Gradus. Lo avvia l'app con il solo id della richiesta: domande e risposte stanno nel database,
+# mai nei registri (la repo è pubblica). A Claude non arrivano strumenti né altri dati (vedi agenti/agente.py).
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "ID della richiesta, oppure «prova»"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agente-${{ inputs.id }}
+  cancel-in-progress: false
+
+jobs:
+  rispondi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: agenti
+      - name: Claude Code
+        run: npm install -g --silent --no-fund --no-audit @anthropic-ai/claude-code@2.1.358
+      - name: Risposta
+        env:
+          ID: ${{ inputs.id }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GRADUS_EMAIL: ${{ secrets.GRADUS_EMAIL }}
+          GRADUS_PASSWORD: ${{ secrets.GRADUS_PASSWORD }}
+        run: python3 agenti/agente.py "$ID"
