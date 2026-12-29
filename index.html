@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.3 (29 dic 2026): lezioni più approfondite, simulatore del break-even";</script>
+<script>window.APP_VER = "2.4 (29 dic 2026): tutor e correttore rispondono dentro l'app";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -329,6 +329,14 @@ h3.mod{border-left:0; padding-left:0; font-family:var(--display); font-size:17px
 .calore i{border-radius:5px; background:var(--surface-2)} .arrivi i{background:var(--primary); border-radius:7px 7px 0 0}
 .pin-tasti button{border:0; border-radius:20px; font-weight:600; background:var(--surface-2)} .pin-tasti button.testo{background:none}
 .avviso{border-radius:24px}
+.tutor{margin-top:30px} .tutor textarea{margin-top:4px}
+.ag-voce{margin:0 0 20px} .ag-domanda{background:var(--primary-soft); border-radius:18px 18px 4px 18px; padding:12px 16px; margin:0 0 10px auto; width:fit-content; max-width:88%; white-space:pre-wrap}
+.ag-voce .teoria{background:var(--surface-2); border-radius:4px 20px 20px 20px; padding:6px 18px; font-size:16.5px; max-width:none} .ag-voce .teoria h3{font-size:19px; margin-top:20px}
+.ag-voce .teoria blockquote{margin-bottom:12px} .ag-voce .teoria code{background:color-mix(in srgb, var(--c, var(--primary)) 14%, var(--surface))}
+.ag-stato{color:var(--ink-2); margin:6px 0 14px} .ag-stato p{margin:0 0 8px}
+.ag-punti{display:inline-flex; gap:4px; margin-right:9px} .ag-punti b{width:7px; height:7px; border-radius:50%; background:var(--primary); animation:agp 1.1s infinite} .ag-punti b:nth-child(2){animation-delay:.18s} .ag-punti b:nth-child(3){animation-delay:.36s}
+@keyframes agp{0%,70%,100%{opacity:.25} 35%{opacity:1}}
+.avviso-r{display:flex; align-items:center; justify-content:space-between; gap:12px; text-decoration:none; background:var(--primary-soft); border-radius:18px; padding:14px 18px; margin:14px 0 0; font-weight:600}
 .simula{background:color-mix(in srgb, var(--c) 10%, var(--surface)); border-radius:22px; padding:18px; margin:16px 0 22px; font-size:15.5px; line-height:1.45}
 .sim-ctrl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px} @media (max-width:560px){.sim-ctrl{grid-template-columns:1fr}}
 .sim-ctrl span{display:flex; justify-content:space-between; gap:8px} .sim-ctrl b{font-variant-numeric:tabular-nums}
@@ -2977,7 +2985,7 @@ const SEED_LESSONS = [
 ];
 
 /* ================= Dati ================= */
-const KEYS = ["areas", "lessons", "progress", "vocab", "settings", "meta", "sblocchi", "attivita", "tattica", "quesiti", "diario", "note", "prove"];
+const KEYS = ["areas", "lessons", "progress", "vocab", "settings", "meta", "sblocchi", "attivita", "tattica", "quesiti", "diario", "note", "prove", "agenti"];
 // i colori salvati dalle prime versioni diventano quelli nuovi
 const COL_NUOVI = {"#1F7A6B": "#0FA57E", "#A23B72": "#EC4C83", "#B07A1F": "#F58A07", "#3A5BA0": "#4668F2", "#2F6F8F": "#0AA5C9", "#8A5A2B": "#8B5CF0", "#6B4FA0": "#8B5CF0"};
 function normalize(v) { v = v || {}; const o = {}; KEYS.forEach((k) => { o[k] = v[k] && typeof v[k] === "object" ? v[k] : {}; });
@@ -3521,14 +3529,158 @@ function promptSpiega(d, l, area, dubbio) {
     l.teoria
   );
 }
-function NonChiaro({ data, l, area, notify }) {
-  const [t, setT] = useState("");
+/* ================= Agenti: tutor e correttore =================
+   La domanda va in agenti/<id>; GitHub avvia il workflow gradus.yml, che scrive la risposta nello stesso punto.
+   agenti/<id> = { tipo, ctx, lezione, titolo, domanda, prompt, stato: attesa|fatta|errore, risposta, voto, ts, letta } */
+const AG_URL = "https://api.github.com/repos/davidelodi18/argo/actions/workflows/gradus.yml";
+const AG_TOKEN = "gradus_agenti_token"; // resta su questo dispositivo, mai nel database
+const agToken = () => lsGet(AG_TOKEN) || "";
+const agTesta = (t) => ({ Authorization: "Bearer " + t, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" });
+const AG = { scrivi: null }; // l'app collega qui la scrittura sul database
+const agPronto = () => !!(AG.scrivi && agToken());
+const agLista = (d, f) => Object.entries(d.agenti).filter(([, v]) => v && v.ts && f(v)).map(([k, v]) => ({ ...v, k })).sort((a, b) => a.ts - b.ts);
+async function agAvvia(id) {
+  let r;
+  try { r = await fetch(AG_URL + "/dispatches", { method: "POST", headers: { ...agTesta(agToken()), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { id } }) }); }
+  catch (e) { throw new Error("GitHub non è raggiungibile. Controlla la connessione."); }
+  if (!r.ok) throw new Error(r.status === 401 ? "Il token GitHub non è più valido: ricollega gli agenti in Opzioni." : r.status === 403 || r.status === 404 ? "Il token non può avviare gli agenti: ricollegali in Opzioni." : "GitHub non ha avviato l'agente (errore " + r.status + ").");
+}
+async function agChiedi(d, voce) {
+  if (!navigator.onLine) throw new Error("Sei senza rete: riprova quando torna la connessione.");
+  const id = rid(), upd = { ["agenti/" + id]: { ...voce, stato: "attesa", ts: Date.now() } };
+  const vecchie = agLista(d, (v) => v.stato !== "attesa"); // se ne tengono 80
+  vecchie.slice(0, Math.max(0, vecchie.length - 79)).forEach((v) => { upd["agenti/" + v.k] = null; });
+  await AG.scrivi(upd);
+  try { await agAvvia(id); } catch (e) { await AG.scrivi({ ["agenti/" + id + "/stato"]: "errore", ["agenti/" + id + "/errore"]: e.message }); throw e; }
+  return id;
+}
+async function agRiprova(v) {
+  await AG.scrivi({ ["agenti/" + v.k + "/stato"]: "attesa", ["agenti/" + v.k + "/errore"]: null, ["agenti/" + v.k + "/ts"]: Date.now() });
+  try { await agAvvia(v.k); } catch (e) { await AG.scrivi({ ["agenti/" + v.k + "/stato"]: "errore", ["agenti/" + v.k + "/errore"]: e.message }); }
+}
+/* Voti arrivati dal correttore: entrano nel risultato della lezione anche se nel frattempo sei altrove */
+function votiDaRegistrare(d) {
+  const upd = {}, prog = {};
+  agLista(d, (v) => v.tipo === "correttore" && v.stato === "fatta" && !v.registrata && typeof v.voto === "number").forEach((v) => {
+    upd["agenti/" + v.k + "/registrata"] = true;
+    const p = prog[v.lezione] || d.progress[v.lezione]; if (!p || !Array.isArray(p.storico)) return;
+    const storico = p.storico.map((x) => (x.t === v.tentativo ? { ...x, p: Math.min(100, Math.round(x.p + v.voto / (v.n || 1))) } : x));
+    prog[v.lezione] = { ...p, storico, best: Math.max(...storico.map((x) => x.p)), last: storico[storico.length - 1].p };
+  });
+  Object.keys(prog).forEach((k) => { upd["progress/" + k] = prog[k]; });
+  return Object.keys(upd).length ? upd : null;
+}
+function Attesa({ v, notify }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(t); }, []);
+  const s = Math.max(0, Math.round((Date.now() - v.ts) / 1000));
+  if (s > 240) return <div className="ag-stato"><p>La risposta non è arrivata.</p><button className="btn small ghost" onClick={() => agRiprova(v).catch(() => notify("Non riesco a riprovare: controlla la connessione."))}>Riprova</button></div>;
+  return <p className="ag-stato" role="status"><i className="ag-punti" aria-hidden="true"><b /><b /><b /></i>{v.tipo === "correttore" ? "Il correttore sta leggendo" : "Il tutor sta scrivendo"}. Di solito meno di un minuto: puoi andare avanti. <span className="muted">{s} s</span></p>;
+}
+function Risposta({ v, apply, notify }) {
+  useEffect(() => { if (v.stato === "fatta" && !v.letta) apply({ ["agenti/" + v.k + "/letta"]: true }); }, [v.stato]);
   return (
-    <details className="appunti">
-      <summary>Qualcosa non è chiaro?</summary>
-      <textarea rows={2} value={t} placeholder="Per esempio: perché si divide per il margine unitario?" aria-label="Che cosa non è chiaro" onChange={(e) => setT(e.target.value)} />
-      <button className="btn small ghost" style={{ marginTop: 10 }} onClick={async () => notify((await copyText(promptSpiega(data, l, area, t))) ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita.")}>Copia la domanda per Claude</button>
-    </details>
+    <article className="ag-voce">
+      {v.domanda && <p className="ag-domanda">{v.domanda}</p>}
+      {v.stato === "attesa" && <Attesa v={v} notify={notify} />}
+      {v.stato === "errore" && <div className="ag-stato"><p className="err">{v.errore || "Qualcosa non ha funzionato."}</p>{agPronto() && v.prompt && <button className="btn small ghost" onClick={() => agRiprova(v).catch(() => notify("Non riesco a riprovare: controlla la connessione."))}>Riprova</button>}</div>}
+      {v.stato === "fatta" && <Teoria md={v.risposta} />}
+    </article>
+  );
+}
+const storiaTutor = (voci) => { const u = voci.filter((v) => v.stato === "fatta").slice(-3); return u.length ? T("", "CONVERSAZIONE FINO A QUI", ...u.map((v) => T("Domanda: " + v.domanda, "Tua risposta: " + String(v.risposta).slice(0, 4000)))) : ""; };
+function promptTutor(d, l, area, domanda, voci) {
+  return T(`Chi studia: ${opts(d).profilo}`, `Lezione: «${l.titolo}» (${area.nome}, ${l.livello})`, "", "TESTO DELLA LEZIONE", l.teoria, storiaTutor(voci), "", "DOMANDA", domanda);
+}
+/* Domande al tutor sotto una lezione */
+function NonChiaro({ data, l, id, area, apply, notify }) {
+  const [t, setT] = useState(""); const [invio, setInvio] = useState(false);
+  const voci = agLista(data, (v) => v.ctx === "lez:" + id), pronto = agPronto(), attesa = voci.some((v) => v.stato === "attesa" && Date.now() - v.ts < 240000);
+  const invia = async () => {
+    const domanda = t.trim() || "Spiegami meglio questa lezione, con più dettaglio.";
+    setInvio(true);
+    try { await agChiedi(data, { tipo: "tutor", ctx: "lez:" + id, lezione: id, titolo: l.titolo, domanda, prompt: promptTutor(data, l, area, domanda, voci) }); setT(""); }
+    catch (e) { notify(e.message); }
+    setInvio(false);
+  };
+  return (
+    <section className="tutor">
+      <h2 className="sec">{voci.length ? "Le tue domande" : "Qualcosa non è chiaro?"}</h2>
+      {voci.map((v) => <Risposta key={v.k} v={v} apply={apply} notify={notify} />)}
+      <textarea rows={2} value={t} placeholder={voci.length ? "Chiedi ancora, o rispondi al tutor" : "Per esempio: perché si divide per il margine unitario?"} aria-label="La tua domanda sulla lezione" onChange={(e) => setT(e.target.value)} />
+      <div className="row" style={{ marginTop: 10 }}>
+        {pronto ? <button className="btn" disabled={invio || attesa} onClick={invia}>{invio ? "Invio…" : "Chiedi al tutor"}</button>
+          : AG.scrivi && <a className="btn" href="#/opzioni">Collega il tutor</a>}
+        <button className="linkbtn" onClick={async () => notify((await copyText(promptSpiega(data, l, area, t))) ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita.")}>Copia per Claude</button>
+      </div>
+    </section>
+  );
+}
+/* Spiegazione degli errori: stessa cosa, ma parte da un prompt già pronto */
+function SpiegaErrori({ data, ctx, titolo, lezione, prompt, apply, notify }) {
+  const [invio, setInvio] = useState(false);
+  const voci = agLista(data, (v) => v.ctx === ctx);
+  const invia = async () => {
+    setInvio(true);
+    try { await agChiedi(data, { tipo: "tutor", ctx, lezione: lezione || null, titolo, domanda: "Spiegami gli errori che ho fatto.", prompt: T(`Chi studia: ${opts(data).profilo}`, "", prompt()) }); }
+    catch (e) { notify(e.message); }
+    setInvio(false);
+  };
+  return (
+    <>
+      {voci.map((v) => <Risposta key={v.k} v={{ ...v, domanda: "" }} apply={apply} notify={notify} />)}
+      {!voci.length && <div className="row" style={{ marginTop: 14 }}>
+        {agPronto() && <button className="btn" disabled={invio} onClick={invia}>{invio ? "Invio…" : "Fatti spiegare gli errori"}</button>}
+        <button className={agPronto() ? "linkbtn" : "btn ghost"} onClick={async () => notify((await copyText(prompt())) ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita.")}>{agPronto() ? "Copia per Claude" : "Chiedi spiegazioni a Claude"}</button>
+      </div>}
+    </>
+  );
+}
+/* Tutte le risposte, per ritrovarle */
+function Risposte({ data, apply, notify }) {
+  const voci = agLista(data, (v) => v.tipo === "tutor").reverse();
+  return (
+    <>
+      <a className="back" href="#/oggi"><Icon n="back" />Oggi</a>
+      <h1 className="page">Risposte del tutor</h1>
+      {!voci.length && <p className="lede">Quando fai una domanda sotto una lezione, la risposta resta anche qui.</p>}
+      {voci.map((v) => (
+        <section key={v.k} style={{ "--c": ((data.areas[(data.lessons[v.lezione] || {}).area]) || {}).colore }}>
+          <h2 className="sec">{v.lezione && data.lessons[v.lezione] ? <a href={"#/lezione/" + encodeURIComponent(v.lezione)}>{v.titolo}</a> : v.titolo || "Allenamento"}</h2>
+          <Risposta v={v} apply={apply} notify={notify} />
+          <button className="linkbtn" onClick={() => { if (confirm("Eliminare questa domanda e la risposta?")) apply({ ["agenti/" + v.k]: null }); }}>Elimina</button>
+        </section>
+      ))}
+    </>
+  );
+}
+function OpzioniAgenti({ data, notify }) {
+  const [t, setT] = useState(""); const [ok, setOk] = useState(!!agToken()); const [prova, setProva] = useState(false);
+  const collega = async () => {
+    const tok = t.trim().replace(/^Bearer\s+/i, "");
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) { notify("Questo non sembra un token GitHub: copialo di nuovo da Argo."); return; }
+    setProva(true);
+    try {
+      const r = await fetch(AG_URL, { headers: agTesta(tok) });
+      if (r.ok) { lsSet(AG_TOKEN, tok); setT(""); setOk(true); notify("Tutor e correttore collegati."); }
+      else notify(r.status === 401 ? "Token scaduto o non valido." : "Questo token non vede gli agenti: usa quello di Argo.");
+    } catch (e) { notify("Non riesco a controllare: verifica la connessione."); }
+    setProva(false);
+  };
+  if (!AG.scrivi) return <p className="muted small" style={{ marginTop: 0 }}>Gli agenti funzionano solo dopo aver fatto l'accesso.</p>;
+  if (ok) return (
+    <>
+      <p style={{ marginTop: 0 }}>Collegati su questo dispositivo. Il tutor risponde sotto le lezioni e sugli errori, il correttore dà il voto alle risposte aperte.</p>
+      <div className="row"><a className="btn ghost" href="#/risposte">Vedi le risposte</a><button className="btn ghost" onClick={() => { if (confirm("Scollegare gli agenti da questo dispositivo?")) { lsSet(AG_TOKEN, null); setOk(false); } }}>Scollega</button></div>
+    </>
+  );
+  return (
+    <>
+      <p className="muted small" style={{ marginTop: 0 }}>Rispondono dentro l'app con il tuo abbonamento Claude. Usano lo stesso token di Argo, che resta solo su questo dispositivo.</p>
+      <ol className="small"><li>Apri <a href="https://davidelodi18.github.io/argo-app/" target="_blank" rel="noopener">Argo</a> e vai nelle Impostazioni, voce «Collega Argo».</li><li>Premi «Copia token per il comando rapido».</li><li>Torna qui e incollalo.</li></ol>
+      <input type="password" autoComplete="off" value={t} placeholder="Incolla il token" aria-label="Token GitHub di Argo" onChange={(e) => setT(e.target.value)} />
+      <div className="row" style={{ marginTop: 10 }}><button className="btn" disabled={!t.trim() || prova} onClick={collega}>{prova ? "Controllo…" : "Collega"}</button></div>
+    </>
   );
 }
 function Teoria({ md }) {
@@ -3731,7 +3883,8 @@ function promptErroriMisti(lista) {
   );
 }
 
-function ElencoErrori({ lista, notify }) {
+function ElencoErrori({ lista, notify, data, apply, titolo }) {
+  const [ctx] = useState(() => "all:" + rid());
   if (!lista.length) return null;
   return (
     <>
@@ -3741,7 +3894,7 @@ function ElencoErrori({ lista, notify }) {
           <div><div>{String(x.ex.domanda).replace(/_{3,}/, "…")}</div><div className="lrow-m">{contestoDi(x.l, x.q.i) && <span>{contestoDi(x.l, x.q.i)}</span>}<span>Risposta: {fmtCorrect(x.ex)}</span><span>{x.l.titolo}</span></div></div>
         </a>
       ))}
-      <div className="row" style={{ marginTop: 14 }}><button className="btn ghost" onClick={async () => { const ok = await copyText(promptErroriMisti(lista)); notify(ok ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita."); }}>Chiedi spiegazioni a Claude</button></div>
+      <SpiegaErrori data={data} ctx={ctx} titolo={titolo} prompt={() => promptErroriMisti(lista)} apply={apply} notify={notify} />
     </>
   );
 }
@@ -3797,7 +3950,7 @@ function Allena({ data, areaId, apply, notify }) {
           {restano > 0 && <button className="btn" onClick={() => { setFatti([]); setI(0); setVal(undefined); setEsito(null); setGiro(giro + 1); }}>Continua, ne {restano === 1 ? "resta 1" : "restano " + restano}</button>}
           <a className={"btn" + (restano ? " ghost" : "")} href="#/oggi">Torna a Oggi</a>
         </div>
-        <ElencoErrori lista={fatti.filter((f) => !f.giusto)} notify={notify} />
+        <ElencoErrori lista={fatti.filter((f) => !f.giusto)} notify={notify} data={data} apply={apply} titolo={"Allenamento del " + new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long" })} />
       </>
     );
   }
@@ -3880,7 +4033,7 @@ function Prova({ data, param, apply, notify }) {
       <div className="score">{fine.p}<small>%</small></div>
       <p className="lede" style={{ marginTop: 10 }}>{fine.giusti} giuste su {lista.length}. {fine.ok ? (next ? `Il livello ${next} è sbloccato.` : "È il livello più alto di quest'area.") : `Serviva almeno il ${soglia}%. Gli errori tornano nell'allenamento da domani.`}</p>
       <div className="row"><button className="btn ghost" onClick={inizia}>Nuova prova</button><a className="btn ghost" href={"#/area/" + a.id}>Torna all'area</a></div>
-      <ElencoErrori lista={fine.ris.filter((r) => !r.giusto)} notify={notify} />
+      <ElencoErrori lista={fine.ris.filter((r) => !r.giusto)} notify={notify} data={data} apply={apply} titolo={"Prova di livello: " + a.nome + ", " + liv} />
     </div>
   );
   const s = Math.max(0, Math.round((scade - Date.now()) / 1000));
@@ -4157,6 +4310,7 @@ function Oggi({ data }) {
   const avg = done.length ? Math.round(done.reduce((s, id) => s + (data.progress[id].best || 0), 0) / done.length) : 0;
   const st = streak(data.attivita);
   const due = Object.values(data.vocab).filter((v) => !v.due || v.due <= today()).length;
+  const nuoveRisposte = agLista(data, (v) => v.tipo === "tutor" && v.stato === "fatta" && !v.letta);
   const domande = quesitiDovuti(data).length, ob = obiettivo(data), sett = totSettimana(data, lunedi(today()));
   const aree = areaList(data);
   const sugg = [];
@@ -4183,6 +4337,7 @@ function Oggi({ data }) {
       <p className="date">{oggiStr.charAt(0).toUpperCase() + oggiStr.slice(1)}</p>
       <h1 className="page">Un gradino alla volta.</h1>
       <p className="lede">{frase}</p>
+      {nuoveRisposte.length > 0 && <a className="avviso-r" href="#/risposte"><span>{nuoveRisposte.length === 1 ? "Il tutor ti ha risposto" : `${nuoveRisposte.length} risposte del tutor`}</span><span>Leggi</span></a>}
       {(domande > 0 || due > 0 || done.length > 0) && (
         <section className="sessione">
           <h2>{domande + due > 0 ? "Il ripasso di oggi" : "Ripasso di oggi completato"}</h2>
@@ -4343,7 +4498,7 @@ function Area({ data, id, apply }) {
   );
 }
 
-function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto, onCopia, senzaNumero, contesto }) {
+function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto, onCopia, corr, onCorreggi, notify, senzaNumero, contesto }) {
   // le opzioni cambiano ordine a ogni tentativo; quelle riassuntive ("Tutte", "Nessuna"…) restano in fondo
   const ordine = useMemo(() => {
     const op = ex.opzioni || [], ult = op.map((o, k) => k).filter((k) => /^(tutt[aei]\b|nessun|entramb|sono equivalenti|solo la prima)/i.test(op[k]));
@@ -4401,8 +4556,11 @@ function Esercizio({ ex, i, value, onChange, esito, voto, draft, onDraft, onVoto
       {body}
       {done && !aperta && !ok && <p className="sol"><b>Risposta corretta:</b> {fmtCorrect(ex)}</p>}
       {done && aperta && !voto && (
+        corr && corr.stato !== "errore" ? <Attesa v={corr} notify={notify} /> :
         <div className="grade">
-          <p className="muted small" style={{ margin: 0 }}>Questa risposta la valuta Claude: copia la richiesta, incollala in una chat e riporta qui il risultato. Puoi anche scrivere direttamente un voto da 0 a 100.</p>
+          {onCorreggi && <><button className="btn" onClick={onCorreggi}>Fai correggere</button>{corr && <p className="err" style={{ margin: 0 }}>{corr.errore}</p>}</>}
+          {onCorreggi ? <p className="muted small" style={{ margin: 0 }}>Oppure copia la richiesta in una chat, o scrivi tu un voto da 0 a 100.</p> :
+          <p className="muted small" style={{ margin: 0 }}>Questa risposta la valuta Claude: copia la richiesta, incollala in una chat e riporta qui il risultato. Puoi anche scrivere direttamente un voto da 0 a 100.</p>}
           <div className="row"><button className="btn small ghost" onClick={onCopia}>Copia per la correzione</button><a className="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Apri Claude</a></div>
           <textarea rows={3} value={draft || ""} placeholder="Incolla qui la risposta di Claude" onChange={(e) => onDraft(e.target.value)} />
           <div><button className="btn small" disabled={!draft} onClick={onVoto}>Registra il voto</button></div>
@@ -4420,7 +4578,10 @@ function Lezione({ data, id, apply, notify }) {
   const [ans, setAns] = useState(() => lsGet(bozza) || {});
   const [res, setRes] = useState(null);
   useEffect(() => { if (!res) lsSet(bozza, Object.keys(ans).length ? ans : null); }, [ans, res]);
-  const [voti, setVoti] = useState({});
+  const [manuali, setVoti] = useState({});
+  // correzioni di questo tentativo: quelle arrivate dal correttore contano come voti
+  const correzioni = {}; if (res) agLista(data, (v) => v.tipo === "correttore" && v.lezione === id && v.tentativo === res.ts).forEach((v) => { correzioni[v.es] = v; });
+  const voti = { ...Object.fromEntries(Object.entries(correzioni).filter(([, v]) => v.stato === "fatta").map(([k, v]) => [k, { voto: v.voto, commento: v.risposta }])), ...manuali };
   const [draft, setDraft] = useState({});
   const [tentativo, setTentativo] = useState(0);
   if (!l) return <><p className="lede">Questa lezione non esiste più.</p><a className="btn ghost" href="#/aree">Vai alle aree</a></>;
@@ -4460,7 +4621,16 @@ function Lezione({ data, id, apply, notify }) {
   const registra = (i) => {
     const v = parseVoto(draft[i]);
     if (!v) { notify("Non trovo un voto: incolla la risposta di Claude o scrivi un numero da 0 a 100."); return; }
-    const nv = { ...voti, [i]: v }; setVoti(nv); save(res.esiti, nv, res.ts);
+    const nv = { ...voti, [i]: v }; setVoti({ ...manuali, [i]: v });
+    const gia = {}; Object.values(correzioni).forEach((c) => { if (c.stato === "fatta" || String(c.es) === String(i)) gia["agenti/" + c.k + "/registrata"] = true; });
+    save(res.esiti, nv, res.ts, gia);
+  };
+  const [inviati, setInviati] = useState({});
+  const faiCorreggere = async (i) => {
+    setInviati((x) => ({ ...x, [i]: true }));
+    try { await agChiedi(data, { tipo: "correttore", ctx: "corr:" + id, lezione: id, titolo: l.titolo, es: i, n: es.length, tentativo: res.ts, domanda: "", prompt: promptCorrezione(area, l, es[i], ans[i]) }); }
+    catch (e) { notify(e.message); }
+    setInviati((x) => ({ ...x, [i]: false }));
   };
   const aggiungiVocaboli = () => {
     const upd = {};
@@ -4490,7 +4660,7 @@ function Lezione({ data, id, apply, notify }) {
         {p && <span>Miglior risultato {p.best}%</span>}
       </div>
       <Teoria md={l.teoria} />
-      <NonChiaro data={data} l={l} area={area} notify={notify} />
+      <NonChiaro data={data} l={l} id={id} area={area} apply={apply} notify={notify} />
       <Appunti data={data} id={id} apply={apply} />
 
       {vocaboli.length > 0 && (
@@ -4511,7 +4681,8 @@ function Lezione({ data, id, apply, notify }) {
       {es.map((ex, i) => (
         <Esercizio key={i + "-" + tentativo} ex={ex} i={i} value={ans[i]} onChange={(v) => setAns((prev) => ({ ...prev, [i]: v }))}
           esito={res ? res.esiti[i] : null} voto={voti[i]} draft={draft[i]} onDraft={(t) => setDraft({ ...draft, [i]: t })}
-          onVoto={() => registra(i)}
+          onVoto={() => registra(i)} corr={correzioni[i]} notify={notify}
+          onCorreggi={res && agPronto() && !inviati[i] && String(ans[i] || "").trim() ? () => faiCorreggere(i) : null}
           onCopia={async () => { const ok = await copyText(promptCorrezione(area, l, ex, ans[i])); notify(ok ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita."); }} />
       ))}
 
@@ -4527,9 +4698,9 @@ function Lezione({ data, id, apply, notify }) {
           </p>
           <div className="row">
             <button className="btn" onClick={riprova}>Riprova</button>
-            {errori.length > 0 && <button className="btn ghost" onClick={async () => { const ok = await copyText(promptErrori(area, l, errori, ans)); notify(ok ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita."); }}>Chiedi spiegazioni a Claude</button>}
             <a className="btn ghost" href={"#/area/" + area.id}>Torna all'area</a>
           </div>
+          {errori.length > 0 && <div style={{ marginTop: 16 }}><SpiegaErrori data={data} ctx={"err:" + id + ":" + res.ts} titolo={l.titolo} lezione={id} prompt={() => promptErrori(area, l, errori, ans)} apply={apply} notify={notify} /></div>}
         </div>
       )}
 
@@ -4862,7 +5033,10 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
     Object.keys(data.quesiti).filter((k) => ("lessons/" + data.quesiti[k].l) in upd).forEach((k) => { upd["quesiti/" + k] = null; });
     apply(upd);
   };
-  const mieRegole = user ? JSON.stringify({ rules: { ".read": false, ".write": false, gradus: { ".read": `auth != null && auth.uid === '${user.uid}'`, ".write": `auth != null && auth.uid === '${user.uid}'` } } }, null, 2) : "";
+  // l'agente può usare un altro account: se è così deve restare tra quelli ammessi
+  const ammessi = user ? [...new Set([user.uid, ...Object.values(data.agenti).map((v) => v && v.da).filter(Boolean)])] : [];
+  const chi = "auth != null && (" + ammessi.map((u) => `auth.uid === '${u}'`).join(" || ") + ")";
+  const mieRegole = user ? JSON.stringify({ rules: { ".read": false, ".write": false, gradus: { ".read": chi, ".write": chi } } }, null, 2) : "";
   const regole = '{\n  "rules": {\n    "gradus": {\n      ".read": "auth != null",\n      ".write": "auth != null"\n    }\n  }\n}';
 
   return (
@@ -4907,6 +5081,9 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
           <p className="muted small">Prima di collegare scarica un backup: dopo l'accesso potrai trasferire nel cloud i progressi fatti su questo dispositivo.</p>
         </div>
       )}
+
+      <h2 className="sec">Tutor e correttore</h2>
+      <OpzioniAgenti data={data} notify={notify} />
 
       <h2 className="sec">Blocco dell'app</h2>
       <p className="muted small" style={{ marginTop: 0 }}>Vale solo su questo dispositivo: attivalo su ognuno.</p>
@@ -5005,6 +5182,8 @@ function App() {
   const [dopo, setDopo] = useState(null);
   const controllaOra = useCallback(async () => { setDopo(null); return controlla(); }, [controlla]);
 
+  AG.scrivi = mode === "cloud" && user && fb.current ? (upd) => fb.current.db.ref(ROOT).update(clean(upd)) : null;
+  useEffect(() => { if (data && online) { const u = votiDaRegistrare(data); if (u) apply(u); } }, [data && data.agenti, online]);
   const notify = useCallback((m) => { setToast(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), 2800); }, []);
 
   useEffect(() => {
@@ -5084,6 +5263,7 @@ function App() {
     case "tattica": page = <Tattica data={data} apply={apply} />; break;
     case "allena": page = <Allena key={route.param} data={data} areaId={decodeURIComponent(route.param)} apply={apply} notify={notify} />; break;
     case "prova": page = <Prova key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
+    case "risposte": page = <Risposte data={data} apply={apply} notify={notify} />; break;
     case "progressi": page = <Progressi data={data} />; break;
     case "contenuti": page = <Contenuti key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
     case "opzioni": page = <Opzioni data={data} apply={apply} notify={notify} mode={mode} user={user} auth={fb.current && fb.current.auth} controlla={controllaOra} />; break;
