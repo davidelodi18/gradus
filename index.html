@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.2 (28 dic 2026): nuova area Agenti AI con 10 lezioni";</script>
+<script>window.APP_VER = "2.3 (29 dic 2026): lezioni più approfondite, simulatore del break-even";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -329,6 +329,21 @@ h3.mod{border-left:0; padding-left:0; font-family:var(--display); font-size:17px
 .calore i{border-radius:5px; background:var(--surface-2)} .arrivi i{background:var(--primary); border-radius:7px 7px 0 0}
 .pin-tasti button{border:0; border-radius:20px; font-weight:600; background:var(--surface-2)} .pin-tasti button.testo{background:none}
 .avviso{border-radius:24px}
+.simula{background:color-mix(in srgb, var(--c) 10%, var(--surface)); border-radius:22px; padding:18px; margin:16px 0 22px; font-size:15.5px; line-height:1.45}
+.sim-ctrl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px} @media (max-width:560px){.sim-ctrl{grid-template-columns:1fr}}
+.sim-ctrl span{display:flex; justify-content:space-between; gap:8px} .sim-ctrl b{font-variant-numeric:tabular-nums}
+.sim-ctrl input{width:100%; padding:0; margin:6px 0 0; border:0; height:26px; background:transparent; accent-color:var(--primary)}
+.simula svg{display:block; width:100%; max-width:560px; height:auto; margin:16px auto 6px}
+.simula svg text{font:500 11px var(--sans); fill:var(--ink-2)} .simula svg .forte{font-weight:700; fill:var(--ink)}
+.simula line{stroke-width:2.5; stroke-linecap:round} .simula line.asse{stroke:var(--muted); stroke-width:1}
+.simula line.ricavi{stroke:var(--primary)} .simula line.costi{stroke:var(--c)} .simula line.fissi{stroke:var(--muted); stroke-width:2; stroke-dasharray:3 5} .simula line.ora{stroke:var(--ink); stroke-width:1.5}
+.simula .perdita{fill:var(--ko); opacity:.16} .simula .utile{fill:var(--ok); opacity:.2} .simula circle.punto{fill:var(--sole); stroke:var(--ink); stroke-width:2}
+.teoria .sim-leg{display:flex; flex-wrap:wrap; gap:4px 16px; list-style:none; padding:0; margin:0 0 12px; font-size:13.5px} .sim-leg li{display:flex; align-items:center; gap:6px; margin:0}
+.sim-leg li::before{content:""; width:16px; height:3px; border-radius:2px; background:var(--muted)} .sim-leg .ricavi::before{background:var(--primary)} .sim-leg .costi::before{background:var(--c)} .sim-leg .punto::before{width:9px; height:9px; border-radius:50%; background:var(--sole); border:1.5px solid var(--ink)}
+.simula table{width:100%; border-collapse:collapse; font-size:15.5px} .simula td{padding:5px 0; border:0} .simula td:last-child{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.simula .tot td{font-weight:700; border-top:1px solid var(--line)} .simula .neg td{color:var(--ko)} .simula .pos td{color:var(--ok)}
+.simula p{margin:12px 0} .appunti + .appunti{margin-top:12px}
+.teoria :is(p,li,td) code{overflow-wrap:anywhere}
 .teoria .tbl :is(td,th){white-space:normal; overflow-wrap:normal; vertical-align:top}
 @media (max-width:560px){.teoria .tbl table{font-size:14.5px} .teoria .tbl :is(td,th){padding-left:6px; padding-right:6px}}
 .sessione svg.gradini{height:88px; margin-top:4px}
@@ -366,7 +381,7 @@ const FIREBASE_CONFIG = {
   appId: "1:704489945008:web:1951eed95cc4fd3308c875",
 };
 const ROOT = "gradus";
-const SEED_VERSION = 6;
+const SEED_VERSION = 7;
 const PROFILO_DEFAULT = "Controller junior con laurea magistrale in economia aziendale. Tedesco livello B1, obiettivo B2.";
 const INTERVALLI = [0, 1, 3, 7, 14, 30]; // giorni per scatola 1..5 del ripasso
 
@@ -433,7 +448,7 @@ function renderMd(md) {
     if (line.startsWith("### ")) { html += "<h4>" + inline(line.slice(4)) + "</h4>"; i++; continue; }
     if (line.startsWith("## ")) { html += "<h3>" + inline(line.slice(3)) + "</h3>"; i++; continue; }
     if (isUl(line)) { html += "<ul>"; while (i < lines.length && isUl(lines[i])) { html += "<li>" + inline(lines[i].replace(/^\s*[-•]\s+/, "")) + "</li>"; i++; } html += "</ul>"; continue; }
-    if (isOl(line)) { html += "<ol>"; while (i < lines.length && isOl(lines[i])) { html += "<li>" + inline(lines[i].replace(/^\s*\d+[.)]\s+/, "")) + "</li>"; i++; } html += "</ol>"; continue; }
+    if (isOl(line)) { const da = parseInt(line, 10) || 1; html += da > 1 ? `<ol start="${da}">` : "<ol>"; while (i < lines.length && isOl(lines[i])) { html += "<li>" + inline(lines[i].replace(/^\s*\d+[.)]\s+/, "")) + "</li>"; i++; } html += "</ol>"; continue; }
     if (line.startsWith(">")) { const q = []; while (i < lines.length && lines[i].startsWith(">")) { q.push(lines[i].replace(/^>\s?/, "")); i++; } html += "<blockquote>" + inline(q.join(" ")) + "</blockquote>"; continue; }
     if (line.trim().startsWith("|")) {
       const rows = []; while (i < lines.length && lines[i].trim().startsWith("|")) { rows.push(lines[i].trim()); i++; }
@@ -510,7 +525,7 @@ const SEED_AREAS = {
 const SEED_LESSONS = [
   /* ---------- FINANZA ---------- */
   {
-    id: "fin-base-valore-tempo", rev: 2, area: "finanza", livello: "Base", titolo: "Il valore del denaro nel tempo", argomento: "Capitalizzazione e attualizzazione", minuti: 15,
+    id: "fin-base-valore-tempo", rev: 3, area: "finanza", livello: "Base", titolo: "Il valore del denaro nel tempo", argomento: "Capitalizzazione e attualizzazione", minuti: 20,
     teoria: T(
       "## L'idea di fondo",
       "Un euro oggi vale più di un euro domani: puoi investirlo e farlo fruttare. Per confrontare somme disponibili in momenti diversi bisogna portarle alla stessa data.",
@@ -539,6 +554,18 @@ const SEED_LESSONS = [
       "Dove **i** è il tasso mensile in decimali. Un 1% al mese (i = 0,01) dà `1,01^12 − 1 = 0,1268`, cioè il 12,68% annuo e non il 12%: anche qui gli interessi maturano sugli interessi.",
       "## Regola del 72",
       "Per stimare in quanti anni un capitale raddoppia: `72 / tasso in %`. Al 6% servono circa 12 anni.",
+      "## La rata costante di un prestito",
+      "La stessa logica spiega un mutuo. La rata si ricava così:",
+      "`R = D × r / [1 − (1 + r)^−n]`",
+      "Dove **R** è la rata, **D** il debito iniziale, **r** il tasso per periodo in decimali e **n** il numero di rate.",
+      "Esempio: 10.000 € al 4% annuo in 3 rate annuali. R = 3.603,49 €.",
+      "| Anno | Rata | Interessi | Capitale | Debito residuo |",
+      "|---|---|---|---|---|",
+      "| 1 | 3.603,49 | 400,00 | 3.203,49 | 6.796,51 |",
+      "| 2 | 3.603,49 | 271,86 | 3.331,63 | 3.464,88 |",
+      "| 3 | 3.603,48 | 138,60 | 3.464,88 | 0,00 |",
+      "Gli interessi si calcolano sempre sul **debito residuo**: per questo all'inizio paghi più interessi e alla fine più capitale. È l'ammortamento alla francese. In Excel: `=RATA(4%;3;-10000)`.",
+      "Se le rate sono mensili, tasso e numero di periodi vanno messi entrambi in mesi: l'errore più comune è lasciare il tasso annuo.",
       "> In azienda questa logica sta dietro alle decisioni di investimento, al confronto tra acquisto e leasing, ai piani di rimborso dei finanziamenti."
     ),
     esercizi: [
@@ -606,7 +633,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "fin-avz-wacc-dcf", rev: 2, area: "finanza", livello: "Avanzato", titolo: "WACC e valutazione DCF", argomento: "Costo del capitale e valore terminale", minuti: 25,
+    id: "fin-avz-wacc-dcf", rev: 3, area: "finanza", livello: "Avanzato", titolo: "WACC e valutazione DCF", argomento: "Costo del capitale e valore terminale", minuti: 20,
     teoria: T(
       "## Il flusso da attualizzare",
       "Nel DCF unlevered si attualizzano i flussi di cassa operativi, disponibili per tutti i finanziatori, azionisti e banche:",
@@ -646,6 +673,26 @@ const SEED_LESSONS = [
       "## Dal valore dell'impresa al valore del capitale",
       "`Equity value = Enterprise value − posizione finanziaria netta`",
       "L'**enterprise value** è la somma dei FCFF attualizzati e del TV attualizzato; la **posizione finanziaria netta** è il debito finanziario meno la liquidità.",
+      "## Una valutazione svolta",
+      "Flussi previsti 50, 55, 60 milioni; WACC 8%; crescita perpetua 2%; PFN 250.",
+      "1. **Valore terminale** alla fine dell'anno 3: `60 × 1,02 / (0,08 − 0,02) = 1.020`.",
+      "2. **Attualizzazione**:",
+      "| Anno | Flusso | Fattore 1,08^t | Valore oggi |",
+      "|---|---|---|---|",
+      "| 1 | 50 | 1,0800 | 46,3 |",
+      "| 2 | 55 | 1,1664 | 47,2 |",
+      "| 3 | 60 | 1,2597 | 47,6 |",
+      "| 3 | 1.020 (TV) | 1,2597 | 809,7 |",
+      "| | | **Enterprise value** | **950,8** |",
+      "3. **Equity value**: `950,8 − 250 = 700,8`.",
+      "Il valore terminale pesa per l'85%: quasi tutta la valutazione dipende da ciò che succede dopo il terzo anno.",
+      "## Quanto è sensibile",
+      "Con un WACC del 9% il valore terminale scende a 874,3 e l'enterprise value a circa 813,6: un punto in più di WACC toglie il 14% del valore dell'impresa e il 20% di quello dell'equity. Il debito non cambia, quindi tutta la perdita ricade sugli azionisti.",
+      "## Controlli da fare sempre",
+      "- g non supera la crescita di lungo periodo dell'economia.",
+      "- Nell'anno finale investimenti e ammortamenti sono coerenti: un'azienda che cresce per sempre non può investire meno di quanto ammortizza.",
+      "- Il multiplo implicito (EV / EBITDA) è confrontabile con quello di società simili.",
+      "- Flussi e tasso sono entrambi nominali o entrambi reali.",
       "> Nella pratica il valore terminale pesa spesso oltre il 60-70% dell'enterprise value: piccole variazioni di g o del WACC spostano molto il risultato. Per questo la valutazione si accompagna sempre a una tabella di sensitività."
     ),
     esercizi: [
@@ -661,21 +708,57 @@ const SEED_LESSONS = [
 
   /* ---------- MARKETING ---------- */
   {
-    id: "mkt-base-stp-mix", area: "marketing", livello: "Base", titolo: "Segmentazione, target e marketing mix", argomento: "STP e 4P", minuti: 15,
+    id: "mkt-base-stp-mix", rev: 2, area: "marketing", livello: "Base", titolo: "Segmentazione, target e marketing mix", argomento: "STP e 4P", minuti: 20,
     teoria: T(
-      "## Dal mercato al cliente",
-      "- **Segmentazione**: dividere il mercato in gruppi omogenei per bisogni e comportamenti. Criteri tipici: geografici, demografici, psicografici (stili di vita, valori), comportamentali (frequenza d'uso, fedeltà, benefici cercati).",
-      "- **Targeting**: scegliere su quali segmenti puntare valutando dimensione, crescita, accessibilità e coerenza con le proprie risorse.",
-      "- **Posizionamento**: il posto che vuoi occupare nella mente del cliente rispetto ai concorrenti.",
-      "Una frase di posizionamento classica: per [target], [marca] è [categoria] che offre [beneficio distintivo], perché [prova].",
-      "## Le 4P del marketing mix",
-      "- **Product**: caratteristiche, qualità, gamma, design, servizi collegati.",
-      "- **Price**: listino, sconti, condizioni di pagamento.",
-      "- **Place**: canali di distribuzione e copertura.",
-      "- **Promotion**: pubblicità, promozioni, forza vendita, comunicazione digitale.",
-      "Nei servizi si aggiungono People, Process e Physical evidence: sono le 7P.",
-      "## Coerenza",
-      "Le leve devono raccontare la stessa storia. Un prodotto premium venduto in canali discount con promozioni continue confonde il posizionamento."
+      "Il marketing strategico risponde a tre domande in ordine: chi sono i possibili clienti, a chi scelgo di rivolgermi, perché dovrebbero preferire me. Solo dopo si decidono prodotto, prezzo, canali e comunicazione.",
+      "Esempio che useremo (inventato): un produttore di piastrelle che vuole crescere in Germania.",
+      "## 1. Segmentazione: dividere il mercato",
+      "Segmentare vuol dire raggruppare clienti che reagiscono in modo simile a un'offerta. I criteri:",
+      "| Criterio | Domanda | Esempio |",
+      "|---|---|---|",
+      "| Geografico | Dove si trova? | Germania del Sud |",
+      "| Demografico, o dimensione se è un'azienda | Chi è? | Posatori con meno di 10 dipendenti |",
+      "| Psicografico | Che valori ha? | Attenzione alla sostenibilità |",
+      "| Comportamentale | Come compra e che benefici cerca? | Compra spesso, vuole consegne rapide |",
+      "I criteri comportamentali sono di solito i più utili, perché spiegano **perché** si compra. I primi due sono più facili da misurare. In pratica si combinano.",
+      "Un buon segmento è:",
+      "- **misurabile**: sai quanti sono e quanto spendono;",
+      "- **abbastanza grande** da ripagare lo sforzo;",
+      "- **raggiungibile** con i tuoi canali;",
+      "- **diverso** dagli altri nella risposta: se due gruppi reagiscono allo stesso modo, sono uno solo.",
+      "## 2. Targeting: scegliere",
+      "Si dà un punteggio a ogni segmento su attrattività e capacità di servirlo.",
+      "| Segmento | Dimensione | Crescita | Concorrenza | Nostra forza | Scelta |",
+      "|---|---|---|---|---|---|",
+      "| Studi di architettura | media | alta | media | alta | sì |",
+      "| Grande distribuzione | alta | bassa | molto alta | bassa | no |",
+      "| Posatori | alta | media | alta | media | più avanti |",
+      "Le strategie possibili: **indifferenziata** (un'offerta per tutti), **differenziata** (offerte diverse per più segmenti), **concentrata** (un solo segmento, servito meglio degli altri). Con poche risorse la terza è spesso la più sensata.",
+      "Scegliere significa anche rinunciare: se nessuno resta escluso, non è un target.",
+      "## 3. Posizionamento: perché proprio te",
+      "È il posto che vuoi occupare nella mente del cliente **rispetto ai concorrenti**. Si scrive in una frase:",
+      "Per [target], [marca] è [categoria] che offre [beneficio distintivo], perché [prova].",
+      "- **Debole**: «Offriamo piastrelle di alta qualità con un ottimo servizio.» Lo dicono tutti e nessuno può verificarlo.",
+      "- **Forte**: «Per gli architetti che progettano hotel, siamo il produttore di grandi lastre che consegna campioni su misura in 5 giorni, perché teniamo un laboratorio dedicato.»",
+      "Tre verifiche: è **rilevante** per il target? È **diverso** da ciò che dicono gli altri? È **dimostrabile**?",
+      "## 4. Il marketing mix: le 4P",
+      "Il mix traduce il posizionamento in scelte concrete:",
+      "| Leva | Che cosa decide | Nell'esempio |",
+      "|---|---|---|",
+      "| **Product** (prodotto) | Gamma, qualità, servizi | Grandi lastre, campioni su misura |",
+      "| **Price** (prezzo) | Listino, sconti, pagamenti | Prezzo alto, sconti legati al progetto |",
+      "| **Place** (distribuzione) | Canali e copertura | Showroom e agenti per architetti |",
+      "| **Promotion** (comunicazione) | Pubblicità, vendite, eventi | Fiere di design, casi realizzati |",
+      "Nei servizi si aggiungono **People** (persone), **Process** (processi) e **Physical evidence** (prove tangibili): sono le 7P.",
+      "## 5. La coerenza conta più delle singole leve",
+      "Le quattro leve devono raccontare la stessa storia. Un prodotto premium venduto in un discount con promozioni continue manda due messaggi opposti, e il cliente crede al più economico.",
+      "Il controllo è semplice: prendi la frase di posizionamento e chiediti, per ogni leva, se la conferma o la contraddice.",
+      "## 6. Errori tipici",
+      "- Partire dal prodotto («a chi lo vendiamo?») invece che dal bisogno.",
+      "- Segmentare solo per età o Paese, perché i dati sono comodi.",
+      "- Elencare dieci benefici: il cliente ne ricorda uno.",
+      "- Cambiare posizionamento a ogni campagna.",
+      "> Il collegamento con i numeri: ogni segmento ha un prezzo, un costo per servirlo e un costo di acquisizione diversi. Una segmentazione ben fatta si vede nel margine per cliente."
     ),
     esercizi: [
       { tipo: "multipla", domanda: "Quale leva del marketing mix riguarda la scelta dei canali di vendita?", opzioni: ["Product", "Price", "Place", "Promotion"], risposta: 2, spiegazione: "Place comprende canali, distribuzione e copertura del mercato." },
@@ -687,7 +770,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "mkt-int-cac-ltv", rev: 2, area: "marketing", livello: "Intermedio", titolo: "CAC, LTV e churn", argomento: "Metriche di acquisizione e fidelizzazione", minuti: 20,
+    id: "mkt-int-cac-ltv", rev: 3, area: "marketing", livello: "Intermedio", titolo: "CAC, LTV e churn", argomento: "Metriche di acquisizione e fidelizzazione", minuti: 20,
     teoria: T(
       "## Quanto costa acquisire un cliente",
       "`CAC = spesa di marketing e vendita del periodo / nuovi clienti acquisiti`",
@@ -706,7 +789,20 @@ const SEED_LESSONS = [
       "- `Payback = CAC / (ARPU × margine %)`: in quanti mesi il margine di un cliente ripaga il suo costo di acquisizione. Più è breve, meno cassa serve per crescere.",
       "- Churn: una piccola riduzione aumenta molto la LTV, perché la durata attesa è il suo inverso.",
       "## Attenzione alle medie",
-      "Le metriche vanno lette per canale e per coorte, cioè per gruppi di clienti acquisiti nello stesso periodo: un canale economico può portare clienti che se ne vanno subito."
+      "Le metriche vanno lette per canale e per coorte, cioè per gruppi di clienti acquisiti nello stesso periodo: un canale economico può portare clienti che se ne vanno subito.",
+      "## Leggere i canali insieme, non uno alla volta",
+      "| Canale | CAC | Margine mensile | Churn mensile | LTV | LTV / CAC | Payback |",
+      "|---|---|---|---|---|---|---|",
+      "| Social | 30 € | 15 € | 20% | 75 € | 2,5 | 2 mesi |",
+      "| Ricerca | 90 € | 18 € | 4% | 450 € | 5,0 | 5 mesi |",
+      "Il social sembra tre volte più conveniente se guardi solo il CAC. In realtà quei clienti restano in media 5 mesi, gli altri 25: a parità di spesa, la ricerca genera il doppio del valore. Il social però ripaga prima, e se hai poca cassa anche questo conta.",
+      "## La coorte, con un esempio",
+      "100 clienti acquisiti a gennaio: dopo un mese ne restano 80, dopo due 72, dopo tre 68. Il churn è 20%, poi 10%, poi 5,6%: chi resta si affeziona.",
+      "Usare il 20% del primo mese per tutta la vita del cliente **sottostima** la LTV; usare il 5% degli anziani per i nuovi la **sovrastima**. Per questo le decisioni si prendono sulle curve delle coorti, non sulla media.",
+      "## Errori tipici",
+      "- Calcolare la LTV sui ricavi invece che sul margine: può risultare tre volte più alta.",
+      "- Escludere gli stipendi del marketing dal CAC.",
+      "- Proiettare 10 anni di vita del cliente in un'azienda nata da due: metti un tetto, per esempio 36 mesi."
     ),
     esercizi: [
       { tipo: "numerico", domanda: "Spendi 20.000 € in un trimestre e acquisisci 400 clienti. Qual è il CAC?", risposta: 50, tolleranza: 0.01, unita: "€", spiegazione: "20.000 / 400 = 50 €." },
@@ -718,7 +814,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "mkt-avz-pricing", rev: 2, area: "marketing", livello: "Avanzato", titolo: "Pricing: elasticità e costo degli sconti", argomento: "Prezzo e margine", minuti: 25,
+    id: "mkt-avz-pricing", rev: 3, area: "marketing", livello: "Avanzato", titolo: "Pricing: elasticità e costo degli sconti", argomento: "Prezzo e margine", minuti: 20,
     teoria: T(
       "## Elasticità della domanda al prezzo",
       "`ε = variazione % della quantità / variazione % del prezzo`",
@@ -741,6 +837,28 @@ const SEED_LESSONS = [
       "- **Cost-plus**: costo più ricarico. Semplice, ma ignora la disponibilità a pagare.",
       "- **Basato sui concorrenti**: allineato ai prezzi di mercato.",
       "- **Value-based**: parte dal valore percepito dal cliente e dalla sua migliore alternativa. È il più difficile, ma cattura più margine.",
+      "## Quanto costa davvero uno sconto",
+      "Aumento di volumi necessario per mantenere lo stesso margine totale:",
+      "| Margine di contribuzione | Sconto 5% | Sconto 10% | Sconto 15% |",
+      "|---|---|---|---|",
+      "| 20% | +33% | +100% | +300% |",
+      "| 30% | +20% | +50% | +100% |",
+      "| 50% | +11% | +25% | +43% |",
+      "Con un margine del 20%, uno sconto del 10% obbliga a **raddoppiare** le vendite. Prima di concederlo chiediti se è credibile, e se la produzione reggerebbe.",
+      "## Prezzo ed elasticità insieme",
+      "Il fatturato non basta per decidere, serve il margine. Prezzo 100 €, costo variabile 70 €, vendite 1.000 pezzi, elasticità −2. Aumento del 5%:",
+      "| | Prima | Dopo |",
+      "|---|---|---|",
+      "| Prezzo | 100 | 105 |",
+      "| Quantità | 1.000 | 900 |",
+      "| Fatturato | 100.000 | 94.500 |",
+      "| Margine di contribuzione | 30.000 | 31.500 |",
+      "Il fatturato scende del 5,5% ma il margine **sale** del 5%. Un commerciale premiato sul fatturato si opporrebbe a una decisione che fa guadagnare di più.",
+      "## Stimare l'elasticità senza un laboratorio",
+      "- Confronta periodi prima e dopo un cambio di listino, tolti stagionalità e altri eventi.",
+      "- Prova prezzi diversi in zone simili.",
+      "- Chiedi ai clienti le alternative che considerano: quante più ne hanno, tanto più la domanda è elastica.",
+      "L'elasticità non è una costante: cambia con il livello del prezzo, il tempo e la presenza di sostituti.",
       "> Gli sconti agiscono sul prezzo, ma il loro costo si misura sul margine: a margini bassi anche uno sconto piccolo costa moltissimo."
     ),
     esercizi: [
@@ -756,23 +874,90 @@ const SEED_LESSONS = [
 
   /* ---------- ECONOMIA E CONTROLLO ---------- */
   {
-    id: "ctr-base-break-even", area: "controllo", modulo: "decisioni", livello: "Base", titolo: "Costi, margine di contribuzione e break-even", argomento: "Analisi costi-volumi-risultati", minuti: 15,
+    id: "ctr-base-break-even", rev: 2, area: "controllo", modulo: "decisioni", livello: "Base", titolo: "Costi, margine di contribuzione e break-even", argomento: "Analisi costi-volumi-risultati", minuti: 25,
     teoria: T(
-      "## Costi fissi e variabili",
-      "- **Variabili**: crescono con i volumi (materie prime, provvigioni, energia di processo).",
-      "- **Fissi**: non cambiano nel breve periodo entro una certa capacità (affitti, personale di struttura, ammortamenti).",
-      "## Margine di contribuzione",
-      "`MdC unitario = prezzo − costo variabile unitario`",
-      "È quanto ogni unità venduta contribuisce a coprire i costi fissi e poi a generare utile. Il **margine di contribuzione %** è `MdC / prezzo`.",
-      "## Punto di pareggio",
-      "`Quantità di pareggio = costi fissi / MdC unitario`",
-      "`Fatturato di pareggio = costi fissi / MdC %`",
-      "## Margine di sicurezza",
-      "`(vendite attuali − vendite di pareggio) / vendite attuali`",
-      "Dice di quanto possono scendere le vendite prima di andare in perdita.",
-      "## Leva operativa",
-      "`Leva operativa = margine di contribuzione totale / reddito operativo`",
-      "Con leva 4, un +10% di vendite produce circa un +40% di reddito operativo, e viceversa in calo."
+      "Questa lezione risponde a tre domande: quanto guadagno su ogni unità venduta, quanto devo vendere per non perdere, che cosa succede al risultato se cambiano prezzo, costi o volumi.",
+      "Useremo sempre lo stesso esempio: un'azienda vende piastrelle a **25 €/mq**, con costi variabili di **15 €/mq**, costi fissi di **200.000 €** l'anno e vendite di **25.000 mq**.",
+      "## 1. Costi variabili e costi fissi",
+      "- **Costi variabili**: il totale cresce in proporzione ai volumi. Materie prime, gas di cottura, imballi, provvigioni. Se non produci nulla, sono zero.",
+      "- **Costi fissi**: il totale non cambia nel breve periodo, entro una certa capacità. Affitti, personale di struttura, ammortamenti. Li paghi anche se non vendi nulla.",
+      "Attenzione a non confondere totale e unitario, perché si comportano al contrario:",
+      "| | Totale, se i volumi crescono | Per unità, se i volumi crescono |",
+      "|---|---|---|",
+      "| Costo variabile | cresce | resta uguale |",
+      "| Costo fisso | resta uguale | diminuisce |",
+      "Nell'esempio i costi fissi pesano `200.000 / 25.000 = 8 €` al mq. Con 40.000 mq peserebbero 5 €. Per questo il costo fisso per unità è un numero da usare con cautela: vale solo per quel volume.",
+      "Il costo variabile di 15 € è composto così: materie prime 8 €, gas 4 €, imballi 1 €, provvigioni 2 €.",
+      "## 2. Margine di contribuzione",
+      "`MdC unitario = p − cv`",
+      "`MdC totale = (p − cv) × Q`",
+      "`MdC % = (p − cv) / p`",
+      "Dove:",
+      "- **p** è il prezzo di vendita unitario, al netto degli sconti;",
+      "- **cv** è il costo variabile unitario;",
+      "- **Q** è la quantità venduta;",
+      "- **MdC** è il margine di contribuzione.",
+      "Nell'esempio: unitario `25 − 15 = 10 €`, totale `10 × 25.000 = 250.000 €`, percentuale `10 / 25 = 40%`.",
+      "Si chiama «di contribuzione» perché ogni mq venduto **contribuisce** con 10 € a pagare i costi fissi. Quando i costi fissi sono coperti, quei 10 € diventano utile.",
+      "## 3. Reddito operativo",
+      "`RO = Ricavi − Costi variabili − Costi fissi`",
+      "`RO = MdC totale − CF`",
+      "`RO = (p − cv) × Q − CF`",
+      "Dove **RO** è il reddito operativo (in inglese EBIT) e **CF** sono i costi fissi totali. Sono tre modi di scrivere la stessa cosa. Non comprende interessi e imposte, che vengono dopo.",
+      "Il conto economico a margine di contribuzione dell'esempio:",
+      "| Voce | Calcolo | € | % sui ricavi |",
+      "|---|---|---|---|",
+      "| Ricavi | 25 × 25.000 | 625.000 | 100% |",
+      "| − Costi variabili | 15 × 25.000 | −375.000 | −60% |",
+      "| = Margine di contribuzione | | 250.000 | 40% |",
+      "| − Costi fissi | | −200.000 | −32% |",
+      "| = Reddito operativo | | 50.000 | 8% |",
+      "E l'**EBITDA**? È il reddito operativo prima degli ammortamenti: `EBITDA = RO + ammortamenti`. Se nei 200.000 € di costi fissi ci sono 40.000 € di ammortamenti, l'EBITDA è 90.000 €.",
+      "## 4. Punto di pareggio (break-even)",
+      "È il volume a cui il reddito operativo è **zero**: il margine di contribuzione copre esattamente i costi fissi.",
+      "La formula non va imparata a memoria, si ricava ponendo RO = 0:",
+      "1. `(p − cv) × Q − CF = 0`",
+      "2. `(p − cv) × Q = CF`",
+      "3. `Q = CF / (p − cv)`",
+      "Quindi:",
+      "`Q di pareggio = CF / MdC unitario`",
+      "`Fatturato di pareggio = CF / MdC %`",
+      "Nell'esempio: `200.000 / 10 = 20.000 mq`, oppure `200.000 / 0,40 = 500.000 €`. Verifica: 20.000 mq × 25 € = 500.000 €.",
+      "Quale usare? La prima se vendi un prodotto misurabile in unità, la seconda se vendi molti articoli diversi e ragioni in euro.",
+      "## 5. Prova tu",
+      "Muovi i cursori e guarda che cosa succede. Tre esperimenti utili:",
+      "- abbassa il prezzo di 1 € (−4%): il reddito operativo si dimezza;",
+      "- alza i costi fissi: il pareggio si sposta a destra, ma l'inclinazione delle linee non cambia;",
+      "- porta le vendite sotto il pareggio e osserva la perdita.",
+      "SIMULA: breakeven",
+      "## 6. Quanto vendere per un certo utile",
+      "Se vuoi un reddito operativo obiettivo, trattalo come un costo fisso in più:",
+      "`Q obiettivo = (CF + RO obiettivo) / MdC unitario`",
+      "Per guadagnare 80.000 €: `(200.000 + 80.000) / 10 = 28.000 mq`.",
+      "## 7. Margine di sicurezza",
+      "`MS % = (Q attuale − Q di pareggio) / Q attuale`",
+      "Dice di quanto possono scendere le vendite prima di andare in perdita. Nell'esempio: `(25.000 − 20.000) / 25.000 = 20%`.",
+      "## 8. Leva operativa",
+      "`GLO = MdC totale / RO`",
+      "Dove **GLO** è il grado di leva operativa: di quanti punti percentuali si muove il reddito operativo per ogni 1% di variazione dei volumi. Nell'esempio: `250.000 / 50.000 = 5`.",
+      "Prova: +10% di volumi, cioè 27.500 mq.",
+      "| Voce | Prima | Dopo | Variazione |",
+      "|---|---|---|---|",
+      "| Margine di contribuzione | 250.000 | 275.000 | +10% |",
+      "| Costi fissi | 200.000 | 200.000 | 0% |",
+      "| Reddito operativo | 50.000 | 75.000 | +50% |",
+      "Il 10% diventa 50% perché i costi fissi restano fermi. Funziona anche al contrario: −10% di volumi vuol dire −50% di reddito operativo. Più sei vicino al pareggio, più la leva è alta. Infatti `GLO = 1 / MS %`: qui 1 / 0,20 = 5.",
+      "## 9. Come si usa per decidere",
+      "**Un cliente chiede 2.000 mq a 18 €. Accetti?** Il costo pieno è 15 + 8 = 23 €, quindi sembra una perdita. Ma se hai capacità libera i costi fissi li paghi comunque: contano solo i 15 € variabili. L'ordine aggiunge `(18 − 15) × 2.000 = 6.000 €`.",
+      "Vale solo a tre condizioni: la capacità è davvero libera, l'ordine non toglie vendite a prezzo pieno e gli altri clienti non pretenderanno lo stesso prezzo.",
+      "**Più prodotti insieme.** Il pareggio si calcola con il MdC % medio, pesato sul fatturato di ciascun prodotto. Se il mix si sposta verso i prodotti a margine basso, il pareggio sale anche a parità di vendite.",
+      "## 10. Errori tipici",
+      "- Usare il costo pieno per decidere su un ordine singolo: i costi fissi unitari cambiano con il volume.",
+      "- Usare il prezzo di listino invece del prezzo netto.",
+      "- Dimenticare provvigioni e trasporti tra i costi variabili.",
+      "- Credere che i costi fissi siano fissi per sempre: oltre la capacità serve un nuovo turno e salgono di un gradino.",
+      "- Confondere margine di contribuzione e margine lordo industriale: il secondo toglie anche i costi fissi di produzione.",
+      "> In una riga: **prezzo meno costo variabile dà il margine di contribuzione; il margine paga i costi fissi; ciò che avanza è il reddito operativo.** Tutte le altre formule della lezione sono variazioni di questa frase."
     ),
     esercizi: [
       { tipo: "numerico", domanda: "Costi fissi 120.000 €, prezzo 50 €, costo variabile 30 €. Quantità di pareggio?", risposta: 6000, tolleranza: 0.5, unita: "unità", spiegazione: "120.000 / (50 − 30) = 6.000 unità." },
@@ -781,24 +966,79 @@ const SEED_LESSONS = [
       { tipo: "numerico", domanda: "A 8.000 unità, qual è la leva operativa?", risposta: 4, tolleranza: 0.01, spiegazione: "MdC totale = 8.000 × 20 = 160.000. Reddito operativo = 160.000 − 120.000 = 40.000. 160.000 / 40.000 = 4." },
       { tipo: "multipla", domanda: "Quale di questi è tipicamente un costo variabile?", opzioni: ["Affitto del capannone", "Ammortamento degli impianti", "Provvigioni agli agenti", "Stipendio del controller"], risposta: 2, spiegazione: "Le provvigioni variano con il fatturato." },
       { tipo: "vf", domanda: "A parità di margine, più è alta la quota di costi fissi, più è alta la leva operativa.", risposta: true, spiegazione: "Con molti costi fissi il reddito operativo è piccolo rispetto al margine di contribuzione: le variazioni di volume si amplificano." },
+      { tipo: "multipla", domanda: "Quale formula dà il reddito operativo?", opzioni: ["Ricavi − costi variabili", "Margine di contribuzione totale − costi fissi", "Costi fissi / margine di contribuzione unitario", "Reddito netto − imposte"], risposta: 1, spiegazione: "RO = MdC totale − CF = (p − cv) × Q − CF. La prima opzione è il margine di contribuzione, la terza la quantità di pareggio." },
+      { tipo: "numerico", domanda: "Prezzo 40 €, costo variabile 28 €, costi fissi 90.000 €, vendite 10.000 unità. Quanto vale il reddito operativo?", risposta: 30000, tolleranza: 1, unita: "€", spiegazione: "MdC unitario 40 − 28 = 12 €; MdC totale 12 × 10.000 = 120.000 €; reddito operativo 120.000 − 90.000 = 30.000 €." },
+      { tipo: "numerico", domanda: "Costi fissi 90.000 €, margine di contribuzione unitario 12 €. Quante unità servono per un reddito operativo di 60.000 €?", risposta: 12500, tolleranza: 1, unita: "unità", spiegazione: "(90.000 + 60.000) / 12 = 12.500 unità." },
+      { tipo: "numerico", domanda: "La leva operativa è 5 e i volumi calano del 6%. Di quanto varia il reddito operativo in percentuale? (con segno)", risposta: -30, tolleranza: 0.1, unita: "%", spiegazione: "−6% × 5 = −30%. I costi fissi restano uguali, quindi il calo del margine cade tutto sul risultato." },
+      { tipo: "multipla", domanda: "Hai capacità libera. Un cliente nuovo offre 18 € per un prodotto con costo variabile 15 € e costo pieno 23 €. L'ordine non toglie altre vendite. Che cosa succede se accetti?", opzioni: ["Perdi 5 € a unità", "Guadagni 3 € a unità in più rispetto a rifiutare", "Il risultato non cambia", "Perdi 3 € a unità"], risposta: 1, spiegazione: "I costi fissi li paghi comunque: contano solo i 15 € variabili. 18 − 15 = 3 € di margine in più." },
+      { tipo: "vf", domanda: "Se i volumi aumentano, entro la capacità disponibile, il costo fisso per unità resta uguale.", risposta: false, spiegazione: "Resta uguale il totale. Per unità diminuisce, perché si divide su più pezzi." },
+      { tipo: "numerico", domanda: "Reddito operativo 50.000 €, costi fissi 200.000 € di cui 40.000 € di ammortamenti. Quanto vale l'EBITDA?", risposta: 90000, tolleranza: 1, unita: "€", spiegazione: "EBITDA = reddito operativo + ammortamenti = 50.000 + 40.000 = 90.000 €." },
+      { tipo: "aperta", domanda: "Il commerciale propone di abbassare il prezzo del 5% per vendere di più. Hai prezzo 25 €, costo variabile 15 €, costi fissi 200.000 €, vendite 25.000 mq. Calcola quanti mq servono per mantenere lo stesso reddito operativo e scrivi che cosa consiglieresti.", criteri: "Nuovo prezzo 23,75 e MdC 8,75; volume necessario 250.000 / 8,75 = 28.571 mq, circa +14,3%; confronto con il +5% di sconto; domande su elasticità, capacità, reazione dei concorrenti e clienti esistenti.", spiegazione: "Con prezzo 23,75 € il MdC unitario scende a 8,75 €. Per avere ancora 250.000 € di MdC servono 28.571 mq, cioè +14,3%. Ha senso solo se è realistico vendere il 14% in più, la capacità c'è e i concorrenti non rispondono." },
     ],
   },
   {
-    id: "ctr-int-scostamenti", area: "controllo", modulo: "scostamenti", livello: "Intermedio", titolo: "Budget flessibile e analisi degli scostamenti", argomento: "Scostamenti su ricavi e materiali", minuti: 20,
+    id: "ctr-int-scostamenti", rev: 2, area: "controllo", modulo: "scostamenti", livello: "Intermedio", titolo: "Budget flessibile e analisi degli scostamenti", argomento: "Scostamenti su ricavi e materiali", minuti: 20,
     teoria: T(
-      "## Budget statico e budget flessibile",
-      "Il budget statico è costruito sui volumi previsti. Il budget flessibile ricalcola i costi standard sui volumi effettivi: separa l'effetto dei volumi da quello di prezzo ed efficienza.",
-      "## Scostamenti sui ricavi",
-      "- **Volume**: `(Q effettiva − Q budget) × prezzo budget`",
-      "- **Prezzo**: `(prezzo effettivo − prezzo budget) × Q effettiva`",
-      "La somma dei due spiega tutta la differenza tra ricavi effettivi e di budget.",
-      "## Scostamenti sui materiali",
-      "Con uno standard di consumo per unità e un prezzo standard:",
-      "- **Prezzo**: `(prezzo effettivo − prezzo standard) × quantità effettiva usata`",
-      "- **Quantità**: `(quantità usata − quantità standard per la produzione effettiva) × prezzo standard`",
-      "## Segni e lettura",
-      "Sui ricavi uno scostamento positivo è favorevole. Sui costi è favorevole quando il costo effettivo è inferiore allo standard. Per evitare ambiguità indica sempre F (favorevole) o S (sfavorevole).",
-      "> Uno scostamento dice quanto, non perché: il valore del controllo sta nel risalire alla causa insieme a chi gestisce l'area."
+      "A fine mese il risultato è diverso dal budget. L'analisi degli scostamenti divide la differenza in pezzi, ognuno con una causa e un responsabile: ho venduto di più o di meno, a prezzi diversi, consumando più o meno, pagando di più o di meno.",
+      "Esempio che useremo: budget 500 pezzi a 40 €, con 4 kg di materia per pezzo a 2,50 €/kg. A consuntivo 460 pezzi a 43 €, con 1.900 kg usati, pagati 2,40 €/kg.",
+      "## 1. Perché serve il budget flessibile",
+      "Confrontiamo i costi dei materiali: budget 5.000 € (500 × 4 × 2,50), effettivi 4.560 €. Un risparmio di 440 €? No: hai prodotto meno pezzi.",
+      "Il **budget flessibile** ricalcola i costi standard sui volumi effettivi: `460 × 4 × 2,50 = 4.600 €`. Il confronto corretto è 4.560 contro 4.600: il risparmio vero è 40 €.",
+      "| | Budget statico | Budget flessibile | Effettivo |",
+      "|---|---|---|---|",
+      "| Pezzi | 500 | 460 | 460 |",
+      "| Ricavi | 20.000 | 18.400 | 19.780 |",
+      "| Materiali | 5.000 | 4.600 | 4.560 |",
+      "| Margine | 15.000 | 13.800 | 15.220 |",
+      "Tra la prima e la seconda colonna c'è solo l'effetto **volume**. Tra la seconda e la terza ci sono **prezzo ed efficienza**.",
+      "## 2. Scostamenti sui ricavi",
+      "`Scostamento di volume = (Qe − Qb) × Pb`",
+      "`Scostamento di prezzo = (Pe − Pb) × Qe`",
+      "Dove:",
+      "- **Qe** e **Qb** sono le quantità vendute effettive e a budget;",
+      "- **Pe** e **Pb** sono i prezzi di vendita effettivo e a budget.",
+      "Nell'esempio:",
+      "- volume: `(460 − 500) × 40 = −1.600 €`;",
+      "- prezzo: `(43 − 40) × 460 = +1.380 €`;",
+      "- totale: −220 €, che è proprio 19.780 − 20.000.",
+      "**Perché il volume usa il prezzo di budget e il prezzo usa la quantità effettiva?** Per non contare due volte la parte in comune. È una convenzione: l'effetto congiunto finisce nel prezzo.",
+      "## 3. Scostamenti sui materiali",
+      "`Scostamento di prezzo = (PMe − PMs) × QMe`",
+      "`Scostamento di quantità = (QMe − QMs) × PMs`",
+      "Dove:",
+      "- **PMe** e **PMs** sono i prezzi effettivo e standard della materia, al kg;",
+      "- **QMe** è la quantità di materia davvero usata;",
+      "- **QMs** è la quantità standard **per la produzione effettiva**: pezzi prodotti × consumo standard.",
+      "Nell'esempio QMs è `460 × 4 = 1.840 kg`, non 2.000. Quindi:",
+      "- prezzo: `(2,40 − 2,50) × 1.900 = −190 €`: hai speso meno, favorevole;",
+      "- quantità: `(1.900 − 1.840) × 2,50 = +150 €`: hai consumato di più, sfavorevole;",
+      "- totale: −40 €, cioè 4.560 − 4.600.",
+      "Per la **manodopera** la logica è identica: al posto del prezzo c'è la tariffa oraria, al posto dei kg le ore.",
+      "## 4. Il segno",
+      "Sui ricavi un numero positivo è favorevole, sui costi è sfavorevole. Per evitare equivoci scrivi sempre **F** (favorevole) o **S** (sfavorevole) accanto alla cifra.",
+      "## 5. Il ponte dal budget al consuntivo",
+      "| Voce | € | |",
+      "|---|---|---|",
+      "| Margine a budget | 15.000 | |",
+      "| Volume (ricavi −1.600, materiali +400) | −1.200 | S |",
+      "| Prezzo di vendita | +1.380 | F |",
+      "| Prezzo dei materiali | +190 | F |",
+      "| Consumo dei materiali | −150 | S |",
+      "| = Margine effettivo | 15.220 | |",
+      "È il grafico a cascata che si presenta in direzione. Se non quadra al centesimo, c'è un errore di calcolo.",
+      "## 6. Dal numero alla causa",
+      "| Scostamento | Domande da fare | A chi |",
+      "|---|---|---|",
+      "| Volume | Mercato, concorrenza, consegne in ritardo? | Vendite |",
+      "| Prezzo di vendita | Sconti, mix, cambio, nuovo listino? | Vendite |",
+      "| Prezzo materie | Contratto, mercato, qualità diversa? | Acquisti |",
+      "| Consumo | Scarti, macchina, materia scadente? | Produzione |",
+      "Gli scostamenti sono spesso **collegati**: qui una materia pagata meno potrebbe essere di qualità inferiore e aver causato più scarto. Il risparmio di 190 € degli acquisti si porta dietro i 150 € della produzione: vanno letti insieme.",
+      "## 7. Errori tipici",
+      "- Usare le quantità di budget invece di quelle effettive per calcolare QMs.",
+      "- Confrontare i costi effettivi con il budget statico.",
+      "- Analizzare tutto: fissa una soglia, per esempio 5% e 10.000 €, e approfondisci solo quello che la supera.",
+      "> Uno scostamento dice quanto, non perché. Il valore del controllo sta nel risalire alla causa insieme a chi gestisce l'area."
     ),
     esercizi: [
       { tipo: "numerico", domanda: "Budget: 1.000 unità a 20 €. Effettivo: 1.100 unità a 19 €. Scostamento di volume sui ricavi? (con segno)", risposta: 2000, tolleranza: 0.5, unita: "€", spiegazione: "(1.100 − 1.000) × 20 = +2.000 € favorevole." },
@@ -808,10 +1048,12 @@ const SEED_LESSONS = [
       { tipo: "multipla", domanda: "I due scostamenti sui materiali sono:", opzioni: ["Entrambi favorevoli", "Entrambi sfavorevoli", "Prezzo favorevole, quantità sfavorevole", "Prezzo sfavorevole, quantità favorevole"], risposta: 1, spiegazione: "Si è pagato di più al kg e se ne è consumato di più dello standard." },
       { tipo: "vf", domanda: "Il budget flessibile adegua i costi variabili standard ai volumi effettivi.", risposta: true, spiegazione: "È proprio la sua funzione: confrontare i costi effettivi con quanto si sarebbe dovuto spendere per quei volumi." },
       { tipo: "aperta", domanda: "I ricavi sono sopra budget di 900 €, ma il responsabile vendite ha concesso sconti. Come presenteresti la situazione alla direzione?", criteri: "Separare volume (+2.000 F) e prezzo (−1.100 S); guardare l'impatto sul margine e non solo sui ricavi; cause e sostenibilità degli sconti; azioni proposte.", spiegazione: "Il dato netto positivo nasconde un effetto prezzo negativo: va mostrato, collegato al margine e discusso con le vendite per capire se gli sconti hanno generato volumi aggiuntivi redditizi." },
+      { tipo: "numerico", domanda: "Standard 3 kg a pezzo a 5 €/kg. Budget 1.000 pezzi, prodotti 900, usati 2.800 kg. Quanto vale lo scostamento di quantità sui materiali? (con segno, positivo = costo maggiore)", risposta: 500, tolleranza: 1, unita: "€", spiegazione: "Consumo standard per la produzione effettiva: 900 × 3 = 2.700 kg. (2.800 − 2.700) × 5 = +500 €, sfavorevole. Con i 3.000 kg di budget sembrerebbe, a torto, un risparmio." },
+      { tipo: "multipla", domanda: "I costi dei materiali sono del 9% sotto il budget iniziale, ma la produzione è stata del 12% più bassa. Che cosa concludi?", opzioni: ["La produzione è stata efficiente", "Rispetto al budget flessibile hai speso di più", "Lo scostamento di prezzo è favorevole", "Non si può dire nulla"], risposta: 1, spiegazione: "A volumi effettivi avresti dovuto spendere il 12% in meno: spendendo solo il 9% in meno sei sopra il budget flessibile. Per sapere se è colpa di prezzo o consumo serve il dettaglio." },
     ],
   },
   {
-    id: "ctr-avz-mix", area: "controllo", modulo: "scostamenti", livello: "Avanzato", titolo: "Scostamenti di quantità e di mix", argomento: "Analisi multi-prodotto del margine", minuti: 25,
+    id: "ctr-avz-mix", rev: 2, area: "controllo", modulo: "scostamenti", livello: "Avanzato", titolo: "Scostamenti di quantità e di mix", argomento: "Analisi multi-prodotto del margine", minuti: 20,
     teoria: T(
       "## Perché serve lo scostamento di mix",
       "Quando si vendono più prodotti con margini diversi, lo scostamento di volume «semplice» nasconde un effetto: la composizione delle vendite. Vendere più unità dei prodotti meno redditizi può far calare il margine medio.",
@@ -828,7 +1070,31 @@ const SEED_LESSONS = [
       "Margine medio budget = (600 × 10 + 400 × 20) / 1.000 = 14.",
       "Margine medio al mix effettivo = (900 × 10 + 300 × 20) / 1.200 = 12,5.",
       "## Non solo prodotti",
-      "La stessa logica vale per il mix di canali, clienti o Paesi. Nei report per mercato è spesso l'effetto che spiega perché fatturato e margine si muovono in direzioni diverse."
+      "La stessa logica vale per il mix di canali, clienti o Paesi. Nei report per mercato è spesso l'effetto che spiega perché fatturato e margine si muovono in direzioni diverse.",
+      "## Un secondo esempio, passo per passo",
+      "Stesso prodotto venduto in due Paesi, con margini di budget diversi.",
+      "| Paese | Q budget | Q effettiva | Margine unitario budget |",
+      "|---|---|---|---|",
+      "| Italia | 800 | 700 | 6 |",
+      "| Germania | 200 | 500 | 12 |",
+      "| Totale | 1.000 | 1.200 | |",
+      "1. Margine medio a budget: `(800 × 6 + 200 × 12) / 1.000 = 7,20 €`.",
+      "2. Margine medio al mix effettivo: `(700 × 6 + 500 × 12) / 1.200 = 8,50 €`.",
+      "3. Quantità: `(1.200 − 1.000) × 7,20 = +1.440 €`.",
+      "4. Mix: `1.200 × (8,50 − 7,20) = +1.560 €`.",
+      "5. Verifica: `10.200 − 7.200 = 3.000 €`, che è la somma dei due.",
+      "Se guardassi solo i volumi, +20%, ti aspetteresti +20% di margine. Invece cresce del 42%: più di metà viene dallo spostamento verso la Germania.",
+      "## Chi ha generato l'effetto mix",
+      "Si può attribuire il mix a ogni riga:",
+      "`Mix di riga = (quota effettiva − quota budget) × Q totale effettiva × (margine di riga − margine medio budget)`",
+      "Dove la **quota** è il peso della riga sulle quantità totali.",
+      "- Italia: la quota scende dall'80% al 58,3% e il margine è sotto la media: `−260 × (6 − 7,20) = +312 €`.",
+      "- Germania: la quota sale dal 20% al 41,7% e il margine è sopra la media: `+260 × (12 − 7,20) = +1.248 €`.",
+      "Perdere peso dove si guadagna poco è un effetto favorevole, quanto guadagnarne dove si guadagna molto.",
+      "## Errori tipici",
+      "- Sommare quantità non omogenee, per esempio mq e pezzi: il mix perde significato.",
+      "- Usare i margini effettivi: qui servono quelli di budget, altrimenti mescoli mix e prezzo.",
+      "- Scegliere un dettaglio troppo fine: con 2.000 articoli l'effetto mix diventa enorme e illeggibile. Parti da famiglie o Paesi."
     ),
     esercizi: [
       { tipo: "numerico", domanda: "Con i dati della tabella, qual è lo scostamento di quantità? (con segno)", risposta: 2800, tolleranza: 0.5, unita: "€", spiegazione: "(1.200 − 1.000) × 14 = +2.800 €." },
@@ -841,7 +1107,7 @@ const SEED_LESSONS = [
   },
 
   {
-    id: "ctr-costi-classificazioni", v: 2, area: "controllo", modulo: "costi", livello: "Base", titolo: "Classificazione dei costi e centri di costo", argomento: "Dai costi per natura al costo di prodotto", minuti: 20,
+    id: "ctr-costi-classificazioni", rev: 2, v: 2, area: "controllo", modulo: "costi", livello: "Base", titolo: "Classificazione dei costi e centri di costo", argomento: "Dai costi per natura al costo di prodotto", minuti: 20,
     teoria: T(
       "## Perché classificare i costi",
       "Lo stesso costo si classifica in modi diversi a seconda della domanda a cui vuoi rispondere. Non esiste una classificazione giusta in assoluto: esiste quella utile per la decisione.",
@@ -863,6 +1129,27 @@ const SEED_LESSONS = [
       "2. Si ribaltano i centri ausiliari sui produttivi in base ai servizi resi, per esempio le ore di manutenzione.",
       "3. Si calcola un coefficiente per ogni centro produttivo: `costo del centro / base di attività`, per esempio € per ora macchina.",
       "4. Ogni prodotto assorbe costi in base all'attività che consuma.",
+      "## Dal centro al prodotto: esempio completo",
+      "Tre centri: Pressatura 200.000 €, Cottura 300.000 €, Manutenzione 60.000 €. La Manutenzione è ausiliaria e ha lavorato 400 ore per la Pressatura e 600 per la Cottura.",
+      "1. **Ribalto la Manutenzione.** Costa `60.000 / 1.000 ore = 60 €` l'ora: 24.000 € alla Pressatura, 36.000 € alla Cottura.",
+      "2. **Calcolo i coefficienti.**",
+      "| Centro | Costo dopo il ribaltamento | Ore macchina | Coefficiente |",
+      "|---|---|---|---|",
+      "| Pressatura | 224.000 | 8.000 | 28 €/ora |",
+      "| Cottura | 336.000 | 6.000 | 56 €/ora |",
+      "3. **Li applico al prodotto.** Un lotto di 500 mq usa 2 ore di pressatura e 1,5 di cottura: `2 × 28 + 1,5 × 56 = 140 €`, cioè 0,28 €/mq.",
+      "4. **Aggiungo i costi diretti.** Con 6 € di materie prime al mq, il costo industriale è 6,28 €/mq.",
+      "## Separare fisso e variabile in un costo misto",
+      "Hai solo i totali di due mesi: 10.000 mq con 34.000 € di energia, 16.000 mq con 46.000 €. Con il metodo dei punti estremi:",
+      "`cv = (Cmax − Cmin) / (Qmax − Qmin)`",
+      "Dove **Cmax** e **Cmin** sono i costi del mese con più e con meno volume, **Qmax** e **Qmin** i volumi corrispondenti.",
+      "- Parte variabile: `(46.000 − 34.000) / (16.000 − 10.000) = 2 €/mq`.",
+      "- Parte fissa: `34.000 − 2 × 10.000 = 14.000 €` al mese.",
+      "Ora puoi prevedere 12.000 mq: `14.000 + 2 × 12.000 = 38.000 €`. È un metodo rapido ma fragile, perché usa due punti soli: con più mesi conviene una regressione, in Excel `=PENDENZA()` e `=INTERCETTA()`.",
+      "## Errori tipici",
+      "- Dire «diretto» quando si intende «variabile».",
+      "- Ripartire tutto sul fatturato: chi vende a prezzi alti riceve costi che non ha causato.",
+      "- Usare le ore effettive in un mese vuoto: il coefficiente esplode e il prodotto sembra più caro solo perché la fabbrica era ferma.",
       "> La base di riparto non è neutra: se non riflette la vera causa del costo, sposta margine da un prodotto all'altro."
     ),
     esercizi: [
@@ -876,7 +1163,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-circolante-ccc", v: 2, area: "controllo", modulo: "circolante", livello: "Base", titolo: "Capitale circolante e ciclo di conversione di cassa", argomento: "DSO, DIO, DPO", minuti: 20,
+    id: "ctr-circolante-ccc", rev: 2, v: 2, area: "controllo", modulo: "circolante", livello: "Base", titolo: "Capitale circolante e ciclo di conversione di cassa", argomento: "DSO, DIO, DPO", minuti: 20,
     teoria: T(
       "## Cos'è",
       "`CCN operativo = crediti commerciali + rimanenze − debiti commerciali`",
@@ -894,6 +1181,23 @@ const SEED_LESSONS = [
       "- **Crediti**: termini di pagamento, solleciti sistematici, gestione dello scaduto, cessione pro soluto.",
       "- **Scorte**: dimensione dei lotti, livello di servizio per articolo, eliminazione dei codici a bassa rotazione.",
       "- **Debiti**: termini con i fornitori, senza compromettere relazioni e prezzi.",
+      "## Esempio completo",
+      "Azienda con fatturato 3.650, costo del venduto 2.190, acquisti 1.825 (migliaia di €). In bilancio: crediti 800, rimanenze 600, debiti verso fornitori 400.",
+      "| Indicatore | Calcolo | Giorni |",
+      "|---|---|---|",
+      "| DSO | 800 / 3.650 × 365 | 80 |",
+      "| DIO | 600 / 2.190 × 365 | 100 |",
+      "| DPO | 400 / 1.825 × 365 | 80 |",
+      "| CCC | 80 + 100 − 80 | 100 |",
+      "In parole: compri la materia, la tieni 100 giorni tra magazzino e lavorazione, aspetti altri 80 giorni l'incasso, ma paghi il fornitore dopo 80. Per 100 giorni i soldi li metti tu.",
+      "## Quanto vale un giorno",
+      "`Cassa liberata = giorni guadagnati × fatturato / 365`",
+      "Qui un giorno di DSO vale `3.650 / 365 = 10` mila €. Portare il DSO da 80 a 70 libera 100 mila €, una volta sola. Per il DIO si usa il costo del venduto (6 mila € al giorno), per il DPO gli acquisti (5 mila €).",
+      "## Perché crescere consuma cassa",
+      "Con CCN 1.000 su 3.650 di fatturato, ogni 100 € di vendite in più richiedono circa 27 € di circolante. Se il fatturato cresce del 20% e i giorni restano uguali, servono altri 200 mila €. Un'azienda sana può finire senza liquidità proprio perché cresce in fretta.",
+      "## Attenzione alla media",
+      "Il saldo di fine mese può ingannare se le vendite sono stagionali. Se a dicembre fatturi il doppio, il DSO sull'anno sembra peggiorato anche se tutti pagano puntuali. In quel caso si confrontano i crediti con il fatturato degli ultimi mesi, a ritroso (metodo *count-back*).",
+      "Un'altra distinzione utile: separa i giorni di **dilazione concessa** da quelli di **ritardo**. I primi si trattano con le vendite, i secondi con il recupero crediti.",
       "> Nel rendiconto finanziario la variazione del circolante è spesso la voce che spiega la distanza tra EBITDA e flusso di cassa operativo."
     ),
     esercizi: [
@@ -907,7 +1211,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-reporting-kpi", v: 2, area: "controllo", modulo: "reporting", livello: "Intermedio", titolo: "KPI e reporting per la direzione", argomento: "Indicatori, balanced scorecard, commento", minuti: 20,
+    id: "ctr-reporting-kpi", rev: 2, v: 2, area: "controllo", modulo: "reporting", livello: "Intermedio", titolo: "KPI e reporting per la direzione", argomento: "Indicatori, balanced scorecard, commento", minuti: 20,
     teoria: T(
       "## Cosa rende utile un KPI",
       "- È legato a un obiettivo e a una decisione: se nessuno cambia comportamento quando si muove, è un numero, non un indicatore.",
@@ -924,6 +1228,29 @@ const SEED_LESSONS = [
       "1. **Cosa**: il numero e lo scostamento principale.",
       "2. **Perché**: le due o tre cause, quantificate.",
       "3. **Quindi**: impatto sul forecast e azioni proposte.",
+      "## La scheda di un KPI",
+      "Prima di metterlo nel report, ogni indicatore merita una scheda come questa:",
+      "| Campo | Esempio |",
+      "|---|---|",
+      "| Nome | Tasso di prima scelta |",
+      "| Domanda a cui risponde | Quanta produzione vendiamo a prezzo pieno? |",
+      "| Formula | mq di prima scelta / mq totali prodotti |",
+      "| Fonte | Gestionale di produzione, chiusura giornaliera |",
+      "| Perimetro | Tutti i forni, campionature escluse |",
+      "| Frequenza | Settimanale |",
+      "| Obiettivo e soglia | 94%; allarme sotto il 91% |",
+      "| Responsabile | Direttore di produzione |",
+      "La riga più trascurata è il perimetro. Due persone con la stessa formula ma perimetri diversi porteranno in riunione due numeri diversi.",
+      "## Un commento svolto",
+      "Dati del mese (migliaia di €): ricavi 4.200 contro 4.000 di budget; EBITDA 610 contro 680. Le cause: volumi +60, mix −50, prezzo del gas −80.",
+      "**Commento debole:** «L'EBITDA è inferiore al budget del 10,3% a causa dell'aumento dei costi energetici e di altri fattori.»",
+      "**Commento utile:** «EBITDA 610, sotto budget di 70 (−10,3%) nonostante ricavi superiori di 200. I volumi portano +60, ma il gas toglie 80 e il mix 50, per il maggior peso delle linee base in Francia. Se il gas resta a questi livelli, l'effetto sul trimestre è circa −240. Proposta: anticipare a ottobre la revisione del supplemento energia.»",
+      "Che cosa cambia: cifre che **quadrano** (60 − 50 − 80 = −70), una causa precisa per ciascuna, una proiezione e una proposta.",
+      "## Errori tipici",
+      "- Troppi indicatori: oltre 10-12 in prima pagina nessuno guarda.",
+      "- Solo semafori: verde e rosso non dicono se la situazione migliora. Aggiungi la tendenza.",
+      "- Descrivere il grafico («i costi sono aumentati») invece di spiegarlo.",
+      "- Un KPI che si può migliorare facendo danni: ridurre le scorte è facile, se accetti di non consegnare.",
       "> Un report per la direzione dovrebbe stare in una pagina: il dettaglio va in allegato, non in prima pagina."
     ),
     esercizi: [
@@ -937,7 +1264,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-excel-formule", v: 2, area: "controllo", modulo: "excel", livello: "Intermedio", titolo: "Excel per il controller: le formule che contano", argomento: "Ricerche, somme condizionate, date, buone pratiche", minuti: 20,
+    id: "ctr-excel-formule", rev: 2, v: 2, area: "controllo", modulo: "excel", livello: "Intermedio", titolo: "Excel per il controller: le formule che contano", argomento: "Ricerche, somme condizionate, date, buone pratiche", minuti: 20,
     teoria: T(
       "## Le funzioni di ogni giorno",
       "- `CERCA.X(valore; matrice_ricerca; matrice_restituita; [se_non_trovato])`: sostituisce CERCA.VERT, cerca in qualunque direzione e gestisce il valore mancante.",
@@ -956,6 +1283,29 @@ const SEED_LESSONS = [
       "- nessun numero scritto dentro le formule: le ipotesi stanno in celle di input;",
       "- una sola formula per riga, coerente su tutte le colonne;",
       "- controlli di quadratura visibili: totale da dettaglio uguale al totale da fonte.",
+      "## Un caso completo: budget contro consuntivo",
+      "Foglio **Dati** con le colonne A Centro, B Periodo (202609), C Scenario («Budget» o «Consuntivo»), D Importo. Nel foglio **Report** i centri stanno in colonna A da A5 in giù e il periodo in B2.",
+      "**Consuntivo**, in B5:",
+      "`=SOMMA.PIÙ.SE(Dati!$D:$D;Dati!$A:$A;$A5;Dati!$B:$B;$B$2;Dati!$C:$C;\"Consuntivo\")`",
+      "Si legge così: somma la colonna D, dove A è uguale al centro della mia riga, B è uguale al periodo scelto e C è «Consuntivo». I riferimenti con il dollaro restano fermi quando trascini; in `$A5` si muove solo la riga.",
+      "**Budget**, in C5: la stessa formula con «Budget».",
+      "**Scostamento**, in D5: `=B5-C5`",
+      "**Scostamento %**, in E5: `=SE(C5=0;\"n.d.\";(B5-C5)/ASS(C5))`",
+      "`ASS` è il valore assoluto: se il budget è negativo, senza ASS il segno della percentuale si rovescia.",
+      "**Progressivo da inizio anno**: sostituisci la condizione sul periodo con due condizioni:",
+      "`Dati!$B:$B;\">=\"&INT($B$2/100)*100+1;Dati!$B:$B;\"<=\"&$B$2`",
+      "La parte `INT($B$2/100)*100+1` trasforma 202609 in 202601. L'operatore di confronto va tra virgolette e si unisce al valore con `&`.",
+      "**Quadratura**, in fondo: la somma dei centri nel report deve coincidere con il totale del foglio Dati.",
+      "`=SE(ASS(SOMMA(B5:B40)-SOMMA.PIÙ.SE(Dati!$D:$D;Dati!$B:$B;$B$2;Dati!$C:$C;\"Consuntivo\"))<0,5;\"OK\";\"Manca un centro\")`",
+      "È il controllo che scopre il centro di costo nuovo, presente nei dati ma non nel report.",
+      "## CERCA.X o INDICE e CONFRONTA?",
+      "- `=CERCA.X(A5;Anagrafica!A:A;Anagrafica!C:C;\"Non trovato\")`: più leggibile, richiede Excel 2021 o Microsoft 365.",
+      "- `=INDICE(Anagrafica!C:C;CONFRONTA(A5;Anagrafica!A:A;0))`: funziona ovunque. Lo zero finale chiede la corrispondenza esatta: se lo dimentichi, il risultato può essere sbagliato senza alcun errore.",
+      "## Quando una formula non torna",
+      "1. Numeri salvati come testo: `=VAL.NUMERO(A5)` restituisce FALSO.",
+      "2. Spazi invisibili nei codici: `=LUNGHEZZA(A5)` è più lunga del previsto, `=ANNULLA.SPAZI(A5)` li toglie.",
+      "3. Codici con zeri iniziali persi: 00123 è diventato 123.",
+      "4. Con F9 su una parte selezionata della formula ne vedi il risultato; poi premi Esc, non Invio.",
       "> In un file condiviso la leggibilità conta più dell'eleganza: una formula che nessuno capisce è un rischio operativo."
     ),
     esercizi: [
@@ -969,7 +1319,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-investimenti-flussi", rev: 2, v: 2, area: "controllo", modulo: "investimenti", livello: "Intermedio", titolo: "Flussi incrementali di un investimento", argomento: "Costi sommersi, scudo fiscale, payback e VAN", minuti: 25,
+    id: "ctr-investimenti-flussi", rev: 3, v: 2, area: "controllo", modulo: "investimenti", livello: "Intermedio", titolo: "Flussi incrementali di un investimento", argomento: "Costi sommersi, scudo fiscale, payback e VAN", minuti: 20,
     teoria: T(
       "## Solo i flussi incrementali",
       "Si valuta la differenza tra i flussi di cassa con il progetto e senza.",
@@ -991,6 +1341,22 @@ const SEED_LESSONS = [
       "- **Payback**: anni necessari perché la somma dei flussi recuperi l'investimento. Semplice, ma ignora i flussi successivi e il valore del tempo.",
       "- **VAN** al costo del capitale: il criterio di riferimento (vedi la lezione VAN e TIR in Finanza).",
       "- **TIR**: utile per comunicare, con i limiti visti in Finanza.",
+      "## Business case completo",
+      "Nuovo impianto da 300.000 €, vita 5 anni, nessun valore residuo. Risparmio annuo di costi 100.000 €, ammortamento 60.000 €, aliquota 24%, costo del capitale 8%.",
+      "| Voce | € l'anno |",
+      "|---|---|",
+      "| Risparmio di costi | 100.000 |",
+      "| − Ammortamento | −60.000 |",
+      "| = Imponibile | 40.000 |",
+      "| − Imposte 24% | −9.600 |",
+      "| = Utile aggiuntivo | 30.400 |",
+      "| + Ammortamento | 60.000 |",
+      "| = Flusso di cassa | 90.400 |",
+      "Con la formula breve: `100.000 × 0,76 + 60.000 × 0,24 = 90.400`.",
+      "- **Payback**: `300.000 / 90.400 = 3,3 anni`.",
+      "- **VAN**: il fattore di rendita per 5 anni all'8% è 3,9927, quindi `90.400 × 3,9927 − 300.000 = 60.941 €`. Conviene.",
+      "## E se le stime fossero ottimistiche?",
+      "Se il risparmio fosse del 20% più basso, cioè 80.000 €, il flusso scenderebbe a 75.200 € e il VAN a circa 250 €: praticamente zero. Questo è il **punto di pareggio dell'investimento**. In direzione porta entrambe le cose: «il VAN è 61 mila €, e il progetto regge finché il risparmio non scende di oltre il 20%».",
       "> Nei capex di efficienza, come un forno che consuma meno gas, il flusso incrementale è il risparmio: va stimato con prudenza e contro lo scenario senza investimento, non contro il costo di oggi."
     ),
     esercizi: [
@@ -1004,7 +1370,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-marginalita-cliente", v: 2, area: "controllo", modulo: "marginalita", livello: "Avanzato", titolo: "Marginalità per cliente e cost-to-serve", argomento: "Price waterfall e costi di servizio", minuti: 25,
+    id: "ctr-marginalita-cliente", rev: 2, v: 2, area: "controllo", modulo: "marginalita", livello: "Avanzato", titolo: "Marginalità per cliente e cost-to-serve", argomento: "Price waterfall e costi di servizio", minuti: 20,
     teoria: T(
       "## Oltre il margine di prodotto",
       "Due clienti che comprano gli stessi articoli allo stesso listino possono avere redditività molto diverse. La differenza sta negli sconti fuori fattura e nei costi per servirli.",
@@ -1029,7 +1395,27 @@ const SEED_LESSONS = [
       "| **Margine cliente** | **320** | **110** |",
       "Stesso fatturato, margine quasi triplo.",
       "## Cosa farne",
-      "La curva della redditività cumulata per cliente mostra spesso che una parte dei clienti genera oltre il 100% del margine e un'altra lo riduce. Le leve non sono solo di prezzo: ordine minimo, listini legati al servizio, termini di pagamento, consegne consolidate, premi condizionati."
+      "La curva della redditività cumulata per cliente mostra spesso che una parte dei clienti genera oltre il 100% del margine e un'altra lo riduce. Le leve non sono solo di prezzo: ordine minimo, listini legati al servizio, termini di pagamento, consegne consolidate, premi condizionati.",
+      "## La cascata del prezzo con i numeri",
+      "| Passaggio | €/mq | Resta |",
+      "|---|---|---|",
+      "| Listino | | 100 |",
+      "| − Sconti in fattura | 30 | 70 |",
+      "| − Premio di fine anno | 4 | 66 |",
+      "| − Contributi promozionali | 2 | 64 |",
+      "| − Costo della dilazione | 1 | 63 |",
+      "| − Costo del venduto | 45 | 18 |",
+      "Chi guarda la fattura vede `70 − 45 = 25 €` di margine, il 35,7%. Il margine reale è 18 €, il 28,6% di 63. Sette euro al mq si perdono dove di solito nessuno guarda.",
+      "Il costo della dilazione si calcola così: `importo × tasso × giorni / 365`. Con 70 €, un tasso del 6% e 90 giorni: circa 1 €.",
+      "## Come costruire l'analisi",
+      "1. **Parti dal fatturato netto** per cliente e quadralo con la contabilità.",
+      "2. **Recupera le voci fuori fattura**: premi, contributi, note di credito, omaggi. Se sono accantonate in blocco, attribuiscile con le regole dei contratti.",
+      "3. **Scegli 4-6 driver** di cost-to-serve che puoi misurare: ordini, righe, consegne, resi, visite.",
+      "4. **Calcola il costo unitario** di ciascun driver: costo dell'attività diviso volume.",
+      "5. **Ordina i clienti** per margine e disegna la curva cumulata.",
+      "## Chi non copre il proprio costo",
+      "Prima di alzare i prezzi chiediti se quel margine negativo sparirebbe davvero senza il cliente. Una parte del cost-to-serve è fissa: perso il cliente, il costo resta e cade sugli altri. Per la decisione di chiudere un rapporto contano solo i costi **evitabili**.",
+      "Di solito l'ordine delle mosse è: ridurre le consegne piccole, introdurre un minimo d'ordine, condizionare i premi ai volumi, rivedere il prezzo, e solo alla fine lasciare il cliente."
     ),
     esercizi: [
       { tipo: "numerico", domanda: "Crediti medi verso un cliente 400.000 €, tasso di finanziamento 5%. Costo annuo della dilazione?", risposta: 20000, tolleranza: 1, unita: "€", spiegazione: "400.000 × 5% = 20.000 €." },
@@ -1042,7 +1428,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-forecast-driver", v: 2, area: "controllo", modulo: "budget", livello: "Specialistico", titolo: "Rolling forecast e forecast basato sui driver", argomento: "Oltre il budget annuale", minuti: 30,
+    id: "ctr-forecast-driver", rev: 2, v: 2, area: "controllo", modulo: "budget", livello: "Specialistico", titolo: "Rolling forecast e forecast basato sui driver", argomento: "Oltre il budget annuale", minuti: 20,
     teoria: T(
       "## I limiti del budget annuale",
       "Il budget fotografa ipotesi fatte mesi prima e perde valore dopo il primo trimestre. Il rischio è gestire l'azienda guardando lo scostamento da un piano che nessuno ritiene più realistico.",
@@ -1062,6 +1448,35 @@ const SEED_LESSONS = [
       "Un errore sistematicamente dello stesso segno è un **bias**: segnala ottimismo o prudenza strutturale e va discusso con chi fornisce le ipotesi.",
       "## Obiettivo e previsione sono cose diverse",
       "L'obiettivo è ciò che si vuole ottenere; il forecast è ciò che si ritiene accadrà. Se coincidono per definizione, il forecast smette di informare.",
+      "## Bias e precisione sono due misure diverse",
+      "`MAPE = media di |forecast − consuntivo| / consuntivo`",
+      "`Bias = (somma dei forecast − somma dei consuntivi) / somma dei consuntivi`",
+      "Dove le barre verticali indicano il valore assoluto, cioè senza segno. Il **MAPE** dice quanto sbagli in media, il **bias** se sbagli sempre dalla stessa parte.",
+      "| Mese | Forecast | Consuntivo | Errore |",
+      "|---|---|---|---|",
+      "| 1 | 100 | 104 | −3,8% |",
+      "| 2 | 110 | 100 | +10,0% |",
+      "| 3 | 120 | 120 | 0,0% |",
+      "MAPE: `(3,8 + 10 + 0) / 3 = 4,6%`. Bias: `(330 − 324) / 324 = +1,9%`. Gli errori ci sono ma quasi si compensano. Un bias del 4,6% con lo stesso MAPE vorrebbe dire ottimismo sistematico.",
+      "## Costruire un modello a driver in cinque passi",
+      "1. **Elenca i driver** e per ciascuno misura l'effetto di un ±10% sull'EBITDA.",
+      "2. **Tieni i primi 5-10** e tratta il resto come percentuale o importo fisso.",
+      "3. **Assegna un proprietario** a ogni driver: i volumi alle vendite, il gas agli acquisti.",
+      "4. **Separa le ipotesi dai calcoli**, in un foglio con data e autore.",
+      "5. **Congela ogni versione**: senza la foto del forecast precedente non puoi misurare l'accuratezza.",
+      "## Tabella di sensitività",
+      "Con volumi di 2 milioni di mq e un margine di contribuzione di 5 €/mq:",
+      "| Driver | Variazione | Effetto sull'EBITDA |",
+      "|---|---|---|",
+      "| Volumi | −5% | −500.000 € |",
+      "| Prezzo medio di 12 € | −1% | −240.000 € |",
+      "| Consumo di gas (0,80 €/mq) | +10% | −160.000 € |",
+      "Il prezzo, con una variazione cinque volte più piccola, pesa quasi la metà dei volumi: è lì che va la discussione.",
+      "## Il calendario di un aggiornamento trimestrale",
+      "- Giorno 1-3: consuntivi chiusi e scostamenti dal forecast precedente.",
+      "- Giorno 4-6: i proprietari aggiornano i driver.",
+      "- Giorno 7-8: il controllo ricalcola, verifica la coerenza e prepara gli scenari.",
+      "- Giorno 9-10: riunione, decisioni, versione congelata.",
       "> Scenari e sensitività sui driver principali, per esempio ±10% sul prezzo del gas, spesso servono più di un unico numero «preciso»."
     ),
     esercizi: [
@@ -1077,7 +1492,7 @@ const SEED_LESSONS = [
 
   /* ---------- TEDESCO ---------- */
   {
-    id: "de-b1-konnektoren", area: "tedesco", livello: "B1", titolo: "Konnektoren: weil, obwohl, deshalb, trotzdem", argomento: "Posizione del verbo con i connettivi", minuti: 15,
+    id: "de-b1-konnektoren", rev: 2, area: "tedesco", livello: "B1", titolo: "Konnektoren: weil, obwohl, deshalb, trotzdem", argomento: "Posizione del verbo con i connettivi", minuti: 15,
     teoria: T(
       "## Il connettivo decide dove va il verbo",
       "In tedesco ci sono tre comportamenti diversi. Impararli a gruppi evita la maggior parte degli errori di ordine delle parole.",
@@ -1095,7 +1510,27 @@ const SEED_LESSONS = [
       "`Es regnet, trotzdem gehen wir spazieren.`",
       "## Coppie da non confondere",
       "- **weil** (secondaria), **denn** (coordinata) e **deshalb** (conseguenza, con inversione).",
-      "- **obwohl** (secondaria) e **trotzdem** (avverbio): stesso significato concessivo, sintassi diversa."
+      "- **obwohl** (secondaria) e **trotzdem** (avverbio): stesso significato concessivo, sintassi diversa.",
+      "## La stessa idea in tre costruzioni",
+      "Causa: *Sono malato, quindi resto a casa.*",
+      "| Connettivo | Frase | Dove va il verbo |",
+      "|---|---|---|",
+      "| denn | Ich bleibe zu Hause, denn ich **bin** krank. | secondo posto |",
+      "| weil | Ich bleibe zu Hause, weil ich krank **bin**. | in fondo |",
+      "| deshalb | Ich bin krank, deshalb **bleibe** ich zu Hause. | subito dopo |",
+      "Attenzione al senso: denn e weil introducono la **causa**, deshalb la **conseguenza**. Le due metà della frase si scambiano di posto.",
+      "## wenn o als? Un errore classico",
+      "- **als**: un fatto passato, avvenuto una volta sola. Als ich in Parma **studierte**, wohnte ich allein.",
+      "- **wenn**: presente, futuro, oppure passato ripetuto. Wenn ich nach München **fahre**, besuche ich Kunden.",
+      "Regola rapida: una volta nel passato, als. In tutti gli altri casi, wenn.",
+      "## Che cosa va in fondo, di preciso",
+      "- Con un modale va in fondo il modale: …, weil ich heute lange arbeiten **muss**.",
+      "- Con il Perfekt va in fondo l'ausiliare: …, weil ich den Bericht geschrieben **habe**.",
+      "- I verbi separabili si riuniscono: …, weil die Sitzung um neun **anfängt**.",
+      "## Errori tipici di chi parla italiano",
+      "- ✗ Weil ich **bin** krank. → ✓ Weil ich krank **bin**.",
+      "- ✗ Deshalb **ich bleibe** zu Hause. → ✓ Deshalb **bleibe ich** zu Hause.",
+      "- Dimenticare la virgola: davanti a weil, dass, obwohl è obbligatoria."
     ),
     vocaboli: [
       { de: "der Auftrag", it: "l'ordine, l'incarico", esempio: "Wir haben einen großen Auftrag bekommen." },
@@ -1118,7 +1553,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "de-b1p-passiv", area: "tedesco", livello: "B1+", titolo: "Il passivo (Vorgangspassiv e Zustandspassiv)", argomento: "werden + participio", minuti: 20,
+    id: "de-b1p-passiv", rev: 2, area: "tedesco", livello: "B1+", titolo: "Il passivo (Vorgangspassiv e Zustandspassiv)", argomento: "werden + participio", minuti: 15,
     teoria: T(
       "## Come si forma",
       "`werden coniugato + participio II alla fine`",
@@ -1134,6 +1569,32 @@ const SEED_LESSONS = [
       "Die Kosten **sollen** reduziert **werden**.",
       "## Zustandspassiv: lo stato",
       "Con **sein** si descrive lo stato risultante: Das Büro **ist** geschlossen (è chiuso). Con **werden** l'azione: Das Büro **wird** um 18 Uhr geschlossen (viene chiuso).",
+      "## Dall'attivo al passivo, passo per passo",
+      "Attivo: Der Controller prüft **den Bericht**.",
+      "1. L'oggetto all'accusativo diventa soggetto al nominativo: **den Bericht** → **Der Bericht**.",
+      "2. Il verbo diventa werden, nello stesso tempo, più participio: prüft → **wird … geprüft**.",
+      "3. Il soggetto diventa von + dativo, oppure sparisce: **vom Controller**.",
+      "Risultato: **Der Bericht wird (vom Controller) geprüft.**",
+      "Se l'agente non è importante, omettilo: è proprio questo il motivo per cui si usa il passivo.",
+      "## Tutti i tempi con lo stesso verbo",
+      "| Tempo | Attivo | Passivo |",
+      "|---|---|---|",
+      "| Präsens | Man prüft den Bericht. | Der Bericht wird geprüft. |",
+      "| Präteritum | Man prüfte den Bericht. | Der Bericht wurde geprüft. |",
+      "| Perfekt | Man hat den Bericht geprüft. | Der Bericht ist geprüft worden. |",
+      "| Futur | Man wird den Bericht prüfen. | Der Bericht wird geprüft werden. |",
+      "| Con modale | Man muss den Bericht prüfen. | Der Bericht muss geprüft werden. |",
+      "## von o durch?",
+      "- **von** per chi compie l'azione: Der Vertrag wurde **von der Direktorin** unterschrieben.",
+      "- **durch** per il mezzo o la causa: Die Kosten wurden **durch neue Maschinen** gesenkt.",
+      "## Verbi con il dativo",
+      "Il dativo **resta dativo** e non diventa soggetto:",
+      "- Attivo: Man hilft **dem Kunden**.",
+      "- Passivo: **Dem Kunden** wird geholfen. (non «Der Kunde wird geholfen»)",
+      "## Alternative più leggere",
+      "- **man** + attivo: Man erstellt das Budget im November.",
+      "- **sich lassen** + infinito: Das Problem **lässt sich** lösen. (si può risolvere)",
+      "- **sein + zu** + infinito: Die Rechnung **ist** bis Freitag **zu** bezahlen. (va pagata)",
       "> Nel tedesco aziendale il passivo è frequentissimo: report, procedure ed e-mail formali lo usano per mettere al centro il processo invece della persona."
     ),
     vocaboli: [
@@ -1157,7 +1618,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "de-b2-nomen-verb", area: "tedesco", livello: "B2", titolo: "Nomen-Verb-Verbindungen e nominalizzazione", argomento: "Tedesco formale scritto", minuti: 25,
+    id: "de-b2-nomen-verb", rev: 2, area: "tedesco", livello: "B2", titolo: "Nomen-Verb-Verbindungen e nominalizzazione", argomento: "Tedesco formale scritto", minuti: 15,
     teoria: T(
       "## Funktionsverbgefüge",
       "Nel tedesco formale molti verbi si esprimono con un sostantivo e un verbo «di servizio». Il significato sta nel sostantivo:",
@@ -1175,6 +1636,27 @@ const SEED_LESSONS = [
       "- Nachdem der Vertrag unterschrieben wurde: **nach der Unterzeichnung** des Vertrags",
       "- Wenn man die Zahlen analysiert: **bei der Analyse** der Zahlen",
       "Le preposizioni **wegen, trotz, während, aufgrund** reggono il genitivo.",
+      "## Altre combinazioni utili in azienda",
+      "| Tedesco | Verbo semplice | Italiano |",
+      "|---|---|---|",
+      "| Maßnahmen ergreifen | handeln | prendere provvedimenti |",
+      "| einen Beitrag leisten zu + Dat. | beitragen | dare un contributo |",
+      "| zum Ausdruck bringen | ausdrücken | esprimere |",
+      "| in Anspruch nehmen | nutzen | usufruire di, richiedere tempo |",
+      "| Bezug nehmen auf + Akk. | sich beziehen | fare riferimento |",
+      "| zur Diskussion stehen | diskutiert werden | essere in discussione |",
+      "| eine Rolle spielen | wichtig sein | avere un ruolo |",
+      "Vanno imparate **intere**, con articolo, preposizione e caso: cambiare il verbo le rompe. Si dice eine Entscheidung **treffen**, non «machen».",
+      "## Come trasformare un verbo in nome",
+      "- **-ung**, sempre femminile: entwickeln → die Entwicklung.",
+      "- Infinito con la maiuscola, sempre neutro: arbeiten → das Arbeiten.",
+      "- Radice, spesso maschile: ansteigen → der Anstieg, vergleichen → der Vergleich.",
+      "Quello che era **oggetto** diventa genitivo: Man senkt **die Kosten** → die Senkung **der Kosten**.",
+      "## Una frase prima e dopo",
+      "B1: Weil die Preise gestiegen sind, haben wir entschieden, dass wir weniger investieren.",
+      "B2: **Aufgrund des Preisanstiegs** haben wir **die Entscheidung getroffen**, die Investitionen zu reduzieren.",
+      "## Non esagerare",
+      "Troppi nomi rendono il testo pesante, il cosiddetto Nominalstil. In un'e-mail a un collega, «wir haben entschieden» è meglio. Lo stile nominale va bene in report, contratti e titoli.",
       "> Quando leggi un articolo economico in tedesco, sottolinea le coppie nome più verbo: è il lessico che separa un B1 da un B2."
     ),
     vocaboli: [
@@ -1199,7 +1681,7 @@ const SEED_LESSONS = [
   },
   /* ---------- QLIK SENSE ---------- */
   {
-    id: "qlik-base-espressioni", v: 3, area: "qlik", modulo: "espressioni", livello: "Base", titolo: "Dimensioni, misure e prime espressioni", argomento: "Aggregazioni, rapporti, TOTAL", minuti: 20,
+    id: "qlik-base-espressioni", rev: 2, v: 3, area: "qlik", modulo: "espressioni", livello: "Base", titolo: "Dimensioni, misure e prime espressioni", argomento: "Aggregazioni, rapporti, TOTAL", minuti: 20,
     teoria: T(
       "## Dimensioni e misure",
       "Una **dimensione** è il campo con cui raggruppi: Cliente, Mese, Paese. Una **misura** è un'espressione aggregata, calcolata per ogni valore della dimensione, come `Sum(Fatturato)`.",
@@ -1217,6 +1699,26 @@ const SEED_LESSONS = [
       "- `Alt(Sum(Budget), 0)` sostituisce un risultato nullo con zero.",
       "## Separatori e formati",
       "In Qlik gli argomenti si separano sempre con la **virgola**, anche con impostazioni italiane: è la differenza principale rispetto a Excel in italiano. Il formato si imposta con `Num(Sum(Margine) / Sum(Fatturato), '0,0%')` o dalle proprietà della misura.",
+      "## La stessa misura in tre grafici",
+      "Dati: Italia con fatturato 1.000 e margine 300, Francia con fatturato 3.000 e margine 600.",
+      "| Espressione | Italia | Francia | Totale |",
+      "|---|---|---|---|",
+      "| Sum(Fatturato) | 1.000 | 3.000 | 4.000 |",
+      "| Sum(Margine) / Sum(Fatturato) | 30% | 20% | 22,5% |",
+      "| Avg(MarginePerc) | 30% | 20% | 25% |",
+      "| Sum(Fatturato) / Sum(TOTAL Fatturato) | 25% | 75% | 100% |",
+      "Riga per riga le due versioni del margine coincidono, sul totale no. 25% è la media di due percentuali, come se i due Paesi pesassero uguale. L'errore è insidioso proprio perché nel dettaglio non si vede.",
+      "## Se restituisce un trattino",
+      "In Qlik `-` significa null. Le cause più comuni:",
+      "- **manca l'aggregazione**: scrivere `Fatturato` invece di `Sum(Fatturato)` funziona solo quando il valore è unico;",
+      "- **nome del campo sbagliato**: Qlik distingue maiuscole e minuscole, Fatturato e fatturato sono campi diversi;",
+      "- **campo con spazi**: va tra parentesi quadre, `Sum([Fatturato Netto])`;",
+      "- **divisione per zero o dato assente**.",
+      "## Aggregazioni in due tempi: Aggr",
+      "«Qual è il fatturato medio per cliente?» richiede prima la somma per cliente, poi la media:",
+      "`Avg(Aggr(Sum(Fatturato), Cliente))`",
+      "`Aggr` crea una tabella temporanea con una riga per cliente. In questo caso ottieni lo stesso numero, in modo più rapido, con `Sum(Fatturato) / Count(DISTINCT Cliente)`. Aggr diventa necessaria per domande come «quanti clienti superano 10.000 €»:",
+      "`Sum(Aggr(If(Sum(Fatturato) > 10000, 1, 0), Cliente))`",
       "> Qlik è associativo: una selezione filtra l'intero modello e i valori esclusi diventano grigi. Per questo una misura cambia appena selezioni un anno o un cliente."
     ),
     esercizi: [
@@ -1230,7 +1732,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "qlik-int-setanalysis", v: 3, area: "qlik", modulo: "setanalysis", livello: "Intermedio", titolo: "Set analysis: confronti tra periodi e scenari", argomento: "Budget, anno precedente, selezioni ignorate", minuti: 25,
+    id: "qlik-int-setanalysis", rev: 2, v: 3, area: "qlik", modulo: "setanalysis", livello: "Intermedio", titolo: "Set analysis: confronti tra periodi e scenari", argomento: "Budget, anno precedente, selezioni ignorate", minuti: 20,
     teoria: T(
       "## A cosa serve",
       "Una misura normalmente rispetta le selezioni. La set analysis definisce, per quella sola espressione, un insieme di record diverso: l'anno precedente, il budget, tutti i clienti.",
@@ -1249,6 +1751,30 @@ const SEED_LESSONS = [
       "`Sum({<Anno={$(=Max(Anno)-1)}>} Fatturato)` calcola l'anno precedente rispetto all'ultimo anno selezionato. `$(=...)` valuta l'espressione prima e inserisce il risultato nel set.",
       "## Un limite da ricordare",
       "Il set viene calcolato una sola volta per tutto il grafico, non riga per riga. Per confrontare ogni riga con il proprio anno precedente in una tabella per anno servono altre soluzioni, come un campo Anno precedente nel modello.",
+      "## Leggere un'espressione pezzo per pezzo",
+      "`Sum({$<Scenario={'Consuntivo'}, Anno={$(=Max(Anno)-1)}, Mese=>} Importo)`",
+      "- `{$ …}`: parto dalle selezioni correnti;",
+      "- `Scenario={'Consuntivo'}`: sostituisco la selezione su Scenario;",
+      "- `Anno={$(=Max(Anno)-1)}`: calcolo l'anno precedente e lo metto al posto della selezione;",
+      "- `Mese=`: tolgo ogni filtro sul mese;",
+      "- tutto il resto, per esempio il Paese scelto dall'utente, resta attivo.",
+      "## Condizioni nelle graffe",
+      "| Obiettivo | Modificatore |",
+      "|---|---|",
+      "| Più valori | `Paese={'Italia','Francia'}` |",
+      "| Intervallo | `Mese={\">=1<=9\"}` |",
+      "| Testo che inizia con | `Articolo={\"GR*\"}` |",
+      "| Escludere un valore | `Paese-={'Italia'}` |",
+      "| Clienti sopra una soglia | `Cliente={\"=Sum(Fatturato)>10000\"}` |",
+      "Gli apici singoli indicano un valore esatto, le virgolette doppie una **ricerca**.",
+      "## Progressivo a oggi, anno precedente",
+      "Il confronto corretto non è con tutto l'anno prima, ma con gli stessi mesi:",
+      "`Sum({<Anno={$(=Max(Anno)-1)}, Mese={\"<=$(=Max(Mese))\"}>} Importo)`",
+      "Qui Mese deve essere numerico, da 1 a 12. Se è un nome, usa un campo numerico separato.",
+      "## Quando non torna",
+      "1. Metti l'espressione in una tabella senza etichetta: nell'intestazione vedi il testo con i `$(…)` già sostituiti.",
+      "2. Controlla maiuscole e nomi dei campi: un campo inesistente nel set viene ignorato senza errore.",
+      "3. Prova togliendo un modificatore alla volta.",
       "> Uno schema pratico per il controllo: tre misure affiancate, Consuntivo, Budget e Anno precedente, più gli scostamenti in valore e in percentuale."
     ),
     esercizi: [
@@ -1262,7 +1788,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "qlik-avz-script", v: 3, area: "qlik", modulo: "modello", livello: "Avanzato", titolo: "Script di caricamento: mapping, concatenazione e calendario", argomento: "Modello a stella senza chiavi sintetiche", minuti: 30,
+    id: "qlik-avz-script", rev: 2, v: 3, area: "qlik", modulo: "modello", livello: "Avanzato", titolo: "Script di caricamento: mapping, concatenazione e calendario", argomento: "Modello a stella senza chiavi sintetiche", minuti: 20,
     teoria: T(
       "## Il modello associativo",
       "Qlik collega le tabelle attraverso i campi con lo stesso nome. Se due tabelle condividono più campi nasce una **chiave sintetica**; se tra le stesse tabelle esistono più percorsi nasce un **riferimento circolare**. Entrambi vanno evitati.",
@@ -1292,6 +1818,37 @@ const SEED_LESSONS = [
       "Poi, con un LOAD RESIDENT, si derivano Anno, Mese, Trimestre e AnnoMese.",
       "## RESIDENT",
       "`LOAD ... RESIDENT NomeTabella;` rilegge una tabella già in memoria per trasformarla. Alla fine si elimina quella che non serve con `DROP TABLE`.",
+      "## Budget e consuntivo nella stessa tabella",
+      "Il consuntivo è per giorno e articolo, il budget per mese e famiglia. Come farli convivere?",
+      "```",
+      "Fatti:",
+      "LOAD 'Consuntivo' AS Scenario,",
+      "     Date(MonthStart(DataFattura)) AS Mese,",
+      "     Famiglia, Articolo, Importo",
+      "FROM [lib://Dati/Vendite.qvd] (qvd);",
+      "",
+      "CONCATENATE (Fatti)",
+      "LOAD 'Budget' AS Scenario,",
+      "     Date(MonthStart(DataBudget)) AS Mese,",
+      "     Famiglia, Importo",
+      "FROM [lib://Dati/Budget.qvd] (qvd);",
+      "```",
+      "Le righe di budget avranno Articolo vuoto: è corretto, perché il budget non arriva a quel dettaglio. Nei grafici per famiglia e mese il confronto funziona; per articolo il budget non può comparire, e va detto a chi usa l'app.",
+      "## Join che moltiplica: come accorgersene",
+      "Prima e dopo ogni join confronta il numero di righe:",
+      "```",
+      "LET vPrima = NoOfRows('Vendite');",
+      "LEFT JOIN (Vendite) LOAD CodiceCliente, Agente RESIDENT Clienti;",
+      "LET vDopo = NoOfRows('Vendite');",
+      "TRACE Righe prima $(vPrima), dopo $(vDopo);",
+      "```",
+      "Se il numero cresce, la chiave si ripete nella tabella di destra e il fatturato risulta gonfiato. Le soluzioni: `ApplyMap`, oppure togliere prima i doppioni.",
+      "## Caricamento incrementale",
+      "Con anni di dati non serve rileggere tutto ogni notte:",
+      "1. leggi dal gestionale solo i record nuovi o modificati dopo l'ultimo aggiornamento;",
+      "2. accoda dallo storico QVD i record che non sono già stati caricati, con `WHERE NOT Exists(IdRiga)`;",
+      "3. salva il risultato con `STORE Vendite INTO [lib://Dati/Vendite.qvd] (qvd);`.",
+      "Serve una chiave univoca per riga. Le righe cancellate nel gestionale vanno gestite a parte, altrimenti restano nello storico.",
       "> Carica i dati grezzi una volta in file QVD e costruisci il modello partendo da lì: gli aggiornamenti diventano più rapidi e lo script più facile da mantenere."
     ),
     esercizi: [
@@ -1379,7 +1936,7 @@ const SEED_LESSONS = [
   },
   /* ---------- NOVITÀ v5 ---------- */
   {
-    id: "ctr-budget-cassa", v: 5, area: "controllo", modulo: "budget", livello: "Base", titolo: "Dal budget delle vendite al budget di cassa", argomento: "La catena dei budget operativi", minuti: 20,
+    id: "ctr-budget-cassa", rev: 2, v: 5, area: "controllo", modulo: "budget", livello: "Base", titolo: "Dal budget delle vendite al budget di cassa", argomento: "La catena dei budget operativi", minuti: 20,
     teoria: T(
       "## Una catena, non tanti fogli separati",
       "Il budget parte dalle **vendite** e scende a cascata: produzione, materiali, manodopera, costi di struttura, conto economico e infine cassa. Se cambi le vendite, cambia tutto il resto.",
@@ -1403,6 +1960,25 @@ const SEED_LESSONS = [
       "## Il saldo di cassa",
       "`Saldo finale = Saldo iniziale + Incassi − Pagamenti`",
       "Qui entrano anche voci che nel conto economico non ci sono (investimenti, rate di capitale dei prestiti, IVA) e restano fuori quelle che non muovono denaro, come gli ammortamenti.",
+      "## Tre mesi svolti",
+      "Ricavi (migliaia di €): dicembre 90, gennaio 100, febbraio 120, marzo 150. Incassi al 40% nel mese e 60% nel mese dopo. Saldo iniziale 20.",
+      "| Voce | Gennaio | Febbraio | Marzo |",
+      "|---|---|---|---|",
+      "| Saldo iniziale | 20 | 14 | −8 |",
+      "| Incassi del mese | 40 | 48 | 60 |",
+      "| Incassi del mese prima | 54 | 60 | 72 |",
+      "| − Pagamenti | −100 | −130 | −110 |",
+      "| = Saldo finale | 14 | −8 | 14 |",
+      "Il trimestre chiude a 14, sopra lo zero, ma a febbraio **mancano 8 mila €**. Un budget trimestrale non lo avrebbe mostrato. Le mosse possibili: spostare un pagamento a marzo, anticipare qualche incasso, usare una linea di credito già concordata.",
+      "## Dal costo al pagamento",
+      "Per ogni voce di costo chiediti quando esce il denaro:",
+      "- **materie prime**: a 60 o 90 giorni dalla fattura;",
+      "- **stipendi**: nel mese; contributi e ritenute il mese dopo;",
+      "- **energia**: circa un mese dopo il consumo;",
+      "- **ammortamenti e accantonamenti**: mai, in questo periodo;",
+      "- **investimenti e rate di capitale**: escono, ma non sono nel conto economico.",
+      "## Il controllo finale",
+      "La variazione del saldo di cassa deve coincidere con quella che ottieni partendo dall'utile: utile, più ammortamenti, meno aumento del circolante, meno investimenti, più nuovi finanziamenti netti. Se i due conti non tornano, manca una voce.",
       "> Un budget può chiudere in utile e andare in rosso di cassa a metà anno: è il motivo per cui il budget di cassa si fa per mese, non per anno."
     ),
     esercizi: [
@@ -1416,7 +1992,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-abc", v: 5, area: "controllo", modulo: "costi", livello: "Intermedio", titolo: "Activity-based costing", argomento: "Attribuire i costi indiretti con i cost driver", minuti: 20,
+    id: "ctr-abc", rev: 2, v: 5, area: "controllo", modulo: "costi", livello: "Intermedio", titolo: "Activity-based costing", argomento: "Attribuire i costi indiretti con i cost driver", minuti: 20,
     teoria: T(
       "## Il problema",
       "Il metodo tradizionale ripartisce i costi indiretti con una base unica, spesso le ore macchina. Funziona se i costi crescono davvero con le ore. Ma cambi formato, ordini e controlli qualità crescono con la **complessità**, non con i volumi: così i prodotti di nicchia sembrano più redditizi di quanto siano.",
@@ -1440,6 +2016,22 @@ const SEED_LESSONS = [
       "## Quando conviene",
       "- Costi indiretti elevati e gamma molto varia (tanti formati, colori, lotti).",
       "- Dati sui driver già disponibili nel gestionale.",
+      "## La capacità non usata",
+      "Se la squadra dei cambi formato può farne 150 l'anno ma ne fa 120, a quale costo valorizzi il cambio?",
+      "- Sui cambi **fatti**: `60.000 / 120 = 500 €`. Chi li richiede paga anche il tempo morto.",
+      "- Sulla **capacità pratica**: `60.000 / 150 = 400 €`. Restano 12.000 € di capacità inutilizzata, da mostrare a parte.",
+      "Il secondo modo è più corretto: il cliente non ha colpa se la squadra è sovradimensionata, e la direzione vede un costo su cui può agire. Inoltre il costo del cambio non sale solo perché gli ordini calano.",
+      "## Dal calcolo alla decisione",
+      "Con 8 €/mq di cambi formato, il prodotto A dell'esempio è forse in perdita. Prima di toglierlo dal listino prova in quest'ordine:",
+      "1. **Lotti più grandi**: con 40 cambi invece di 80 il costo scende a 4 €/mq.",
+      "2. **Prezzo**: un supplemento per i piccoli lotti.",
+      "3. **Processo**: ridurre i tempi di cambio.",
+      "4. **Gamma**: solo alla fine, eliminare il prodotto.",
+      "Attenzione: eliminare A non fa sparire 40.000 € di costi. Spariscono solo se riduci davvero la squadra, o la usi per altro.",
+      "## Errori tipici",
+      "- Troppe attività: 10-20 bastano quasi sempre.",
+      "- Driver perfetti ma non misurabili: meglio uno buono che esiste già nel gestionale.",
+      "- Forzare nell'ABC i costi che non dipendono da nessuna attività di prodotto, come la direzione generale.",
       "> Se l'ABC cambia i costi ma nessuna decisione, è solo un calcolo più caro. Serve per rivedere prezzi, lotti minimi e ampiezza della gamma."
     ),
     esercizi: [
@@ -1453,7 +2045,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-ponte-pfn", v: 5, area: "controllo", modulo: "circolante", livello: "Avanzato", titolo: "Dall'EBITDA alla variazione della PFN", argomento: "Rendiconto finanziario indiretto e ponte della posizione finanziaria netta", minuti: 25,
+    id: "ctr-ponte-pfn", rev: 2, v: 5, area: "controllo", modulo: "circolante", livello: "Avanzato", titolo: "Dall'EBITDA alla variazione della PFN", argomento: "Rendiconto finanziario indiretto e ponte della posizione finanziaria netta", minuti: 20,
     teoria: T(
       "## La posizione finanziaria netta",
       "`PFN = Debiti finanziari − Disponibilità liquide − Crediti finanziari correnti`",
@@ -1482,6 +2074,24 @@ const SEED_LESSONS = [
       "- **Nuovo mutuo**: entrano debito e cassa per lo stesso importo, la PFN non cambia.",
       "- **Leasing (IFRS 16)**: il debito nasce con il contratto, quindi la PFN peggiora senza alcuna uscita iniziale.",
       "- **Factoring pro soluto**: se il credito esce davvero dal bilancio la PFN migliora, ma è un effetto di smobilizzo, non di gestione.",
+      "## Da dove arriva la variazione del circolante",
+      "Si parte da due stati patrimoniali:",
+      "| Voce | Inizio anno | Fine anno | Variazione |",
+      "|---|---|---|---|",
+      "| Crediti commerciali | 1.000 | 1.200 | +200 |",
+      "| Magazzino | 800 | 850 | +50 |",
+      "| − Debiti verso fornitori | −600 | −650 | −50 |",
+      "| = CCN | 1.200 | 1.400 | +200 |",
+      "Il CCN è cresciuto di 200, quindi nel ponte compare **−200**. È il passaggio in cui si sbaglia più spesso il segno. La regola: attivo che cresce, cassa che esce; debito che cresce, cassa che resta.",
+      "## Due rapporti per leggere il risultato",
+      "- **Conversione in cassa**: `flusso operativo / EBITDA`. Qui `850 / 1.200 = 71%`: su 100 € di EBITDA, 71 sono diventati denaro.",
+      "- **PFN / EBITDA**: `2.810 / 1.200 = 2,3`. Indica quanti anni di EBITDA servirebbero, in teoria, per ripagare il debito. Molti contratti bancari fissano un limite massimo (covenant).",
+      "## Le voci che si dimenticano",
+      "- **Accantonamenti**: riducono l'EBITDA ma non sono usciti; quando il fondo viene usato, succede il contrario.",
+      "- **Plusvalenze**: se sono comprese nell'EBITDA vanno tolte, perché l'incasso della vendita sta tra gli investimenti.",
+      "- **Differenze cambio** sui debiti in valuta: muovono la PFN senza movimenti di denaro.",
+      "- **Variazioni di perimetro**: una società acquisita porta con sé la propria PFN.",
+      "- **Debiti per investimenti**: un impianto comprato ma non ancora pagato non va confuso con i fornitori commerciali.",
       "> Chiudi sempre il ponte con la quadratura: PFN finale calcolata uguale a PFN finale da bilancio. La differenza non spiegata va cercata, non messa in «altro»."
     ),
     esercizi: [
@@ -1495,7 +2105,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "ctr-elisioni-gruppo", v: 5, area: "controllo", modulo: "reporting", livello: "Specialistico", titolo: "Il conto economico di gruppo e le elisioni intercompany", argomento: "Dall'aggregato al consolidato", minuti: 25,
+    id: "ctr-elisioni-gruppo", rev: 2, v: 5, area: "controllo", modulo: "reporting", livello: "Specialistico", titolo: "Il conto economico di gruppo e le elisioni intercompany", argomento: "Dall'aggregato al consolidato", minuti: 20,
     teoria: T(
       "## Aggregato e consolidato",
       "Sommare i conti delle società dà l'**aggregato**. Il **consolidato** rappresenta il gruppo come se fosse un'unica azienda: gli scambi interni vanno tolti, perché un'azienda non può vendere a se stessa.",
@@ -1519,6 +2129,23 @@ const SEED_LESSONS = [
       "L'utile da eliminare è `30 × 40% = 12`. Verifica: il gruppo ha venduto merce costata `70 × 60% = 42` per 78, margine 36.",
       "## Le riconciliazioni",
       "Prima di elidere, i saldi delle due società devono coincidere. Le differenze tipiche: merce in viaggio, pagamenti in transito, cambi diversi, fatture registrate in mesi diversi.",
+      "## Che cosa succede l'anno dopo",
+      "Riprendiamo l'esempio: a fine anno B aveva in magazzino il 40% della merce, con 12 di utile interno eliminato. L'anno dopo B la vende a terzi per 52.",
+      "| | Bilancio di B | Consolidato |",
+      "|---|---|---|",
+      "| Ricavi | 52 | 52 |",
+      "| Costo del venduto | −40 | −28 |",
+      "| Margine | 12 | 24 |",
+      "Il consolidato mostra 12 in più: è l'utile interno rinviato, che ora è **realizzato**. Nel totale dei due anni aggregato e consolidato coincidono (48 + 12 e 36 + 24): l'elisione sposta l'utile nel tempo, non lo cancella.",
+      "Conseguenza pratica: nel conto economico conta la **variazione** dell'utile interno in magazzino tra inizio e fine anno, non il suo livello.",
+      "## La procedura mensile",
+      "1. Le società inviano i dati con il dettaglio per controparte.",
+      "2. Si confrontano i saldi a coppie e si chiariscono le differenze.",
+      "3. Si elidono ricavi e costi, crediti e debiti, interessi, dividendi.",
+      "4. Si calcola l'utile interno sulle scorte comprate dal gruppo.",
+      "5. Si verifica che, tranne l'utile interno e i dividendi, le elisioni abbiano effetto **zero** sul risultato.",
+      "## Un effetto da spiegare alla direzione",
+      "Se una società commerciale del gruppo aumenta le scorte di prodotti del gruppo, la somma dei risultati delle singole società migliora e il consolidato no. Chi guarda solo i bilanci individuali vede una crescita che, per il gruppo, è merce spostata da un magazzino all'altro.",
       "> Nel controllo di gestione il margine per società può essere fuorviante: dipende dai prezzi di trasferimento. Per decidere su prodotti e clienti guarda il margine consolidato, dalla produzione al cliente finale."
     ),
     esercizi: [
@@ -1532,7 +2159,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "fin-base-dupont", v: 5, area: "finanza", livello: "Base", titolo: "Leggere la redditività: ROE e scomposizione DuPont", argomento: "Margine, rotazione e leva", minuti: 15,
+    id: "fin-base-dupont", rev: 2, v: 5, area: "finanza", livello: "Base", titolo: "Leggere la redditività: ROE e scomposizione DuPont", argomento: "Margine, rotazione e leva", minuti: 20,
     teoria: T(
       "## Un solo numero non basta",
       "`ROE = Utile netto / Patrimonio netto`",
@@ -1559,6 +2186,26 @@ const SEED_LESSONS = [
       "## Come si usa",
       "- Se il ROE sale grazie al **margine** o alla **rotazione**, la gestione è migliorata.",
       "- Se sale solo per la **leva**, è cresciuto anche il rischio.",
+      "## Stesso ROE, storie opposte",
+      "| | Margine netto | Rotazione | Leva | ROE |",
+      "|---|---|---|---|---|",
+      "| Azienda A | 10% | 1,0 | 1,5 | 15% |",
+      "| Azienda B | 2% | 2,5 | 3,0 | 15% |",
+      "A guadagna sul prodotto ed è poco indebitata. B vive di volumi e di debito: se il margine scende di un solo punto, il suo ROE si dimezza al 7,5%, mentre quello di A passa al 13,5%.",
+      "## Quando il debito aiuta e quando fa male",
+      "`ROE = [ROI + (ROI − i) × D/PN] × (1 − t)`",
+      "Dove:",
+      "- **ROI** è il reddito operativo diviso il capitale investito netto;",
+      "- **i** è il costo medio del debito;",
+      "- **D/PN** è il rapporto tra debiti finanziari e patrimonio netto;",
+      "- **t** è l'aliquota fiscale.",
+      "Con ROI 10%, i 5%, D/PN 2 e t 24%: `[10% + 5% × 2] × 0,76 = 15,2%`. Senza debiti sarebbe 7,6%.",
+      "Se il ROI scende al 4%: `[4% − 1% × 2] × 0,76 = 1,5%`. La stessa leva che raddoppiava il rendimento ora lo distrugge.",
+      "**La regola**: il debito aiuta finché l'azienda rende più di quanto le costa il denaro, cioè finché ROI > i.",
+      "## Errori tipici",
+      "- Confrontare utile dell'anno e patrimonio di fine anno quando c'è stato un aumento di capitale: usa la media.",
+      "- Entusiasmarsi per un ROE alto con patrimonio quasi azzerato da perdite passate: il denominatore è piccolo, non l'azienda brava.",
+      "- Dimenticare le voci straordinarie, come la vendita di un immobile, che gonfiano l'utile di un solo anno.",
       "> La manifattura ha rotazione bassa (impianti e magazzino), la grande distribuzione margini bassi e rotazione alta: confronta sempre aziende dello stesso settore."
     ),
     esercizi: [
@@ -1571,7 +2218,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "fin-int-obbligazioni", v: 5, area: "finanza", livello: "Intermedio", titolo: "Obbligazioni: prezzo, rendimento e duration", argomento: "Come i tassi muovono i prezzi", minuti: 20,
+    id: "fin-int-obbligazioni", rev: 2, v: 5, area: "finanza", livello: "Intermedio", titolo: "Obbligazioni: prezzo, rendimento e duration", argomento: "Come i tassi muovono i prezzi", minuti: 20,
     teoria: T(
       "## Il prezzo è un valore attuale",
       "`P = C/(1+r) + C/(1+r)^2 + … + (C + VN)/(1+r)^n`",
@@ -1598,6 +2245,22 @@ const SEED_LESSONS = [
       "- **Δr** è la variazione del rendimento in punti percentuali.",
       "Con D = 4 e tassi in salita di 1 punto, il prezzo scende di circa il 4%. È un'approssimazione, buona per variazioni piccole.",
       "La duration cresce con la scadenza e si riduce con cedole più alte, perché incassi prima.",
+      "## Tre rendimenti da non confondere",
+      "Titolo con nominale 1.000 €, cedola 3%, prezzo 950 €, 4 anni alla scadenza.",
+      "- **Rendimento cedolare**: `30 / 1.000 = 3%`. È scritto nel contratto.",
+      "- **Rendimento immediato**: `30 / 950 = 3,16%`. Conta solo la cedola sul prezzo pagato.",
+      "- **Rendimento a scadenza**: comprende anche i 50 € guadagnati al rimborso.",
+      "Una buona approssimazione del terzo:",
+      "`r ≈ [C + (VN − P) / n] / [(VN + P) / 2]`",
+      "Dove **C** è la cedola in euro, **VN** il nominale, **P** il prezzo e **n** gli anni. Qui `(30 + 12,5) / 975 = 4,36%`. È il rendimento da usare per confrontare titoli diversi.",
+      "## Come si calcola la duration",
+      "È la media dei tempi di incasso, pesata per il valore attuale di ogni flusso. Per il titolo da 972,77 € dell'esempio iniziale:",
+      "`(1 × 38,10 + 2 × 36,28 + 3 × 898,39) / 972,77 = 2,88 anni`",
+      "La duration **modificata** divide per (1 + r): `2,88 / 1,05 = 2,75`. Se i tassi salgono di 1 punto, il prezzo scende di circa il 2,75%.",
+      "## Due rischi distinti",
+      "- **Rischio di tasso**: salgono i tassi di mercato, scendono tutti i titoli a tasso fisso.",
+      "- **Rischio di credito**: peggiora la solidità dell'emittente e scende solo il suo titolo. Si legge nello **spread**, la differenza di rendimento rispetto a un titolo considerato sicuro con la stessa scadenza.",
+      "Un rendimento molto alto non è un regalo: è il prezzo di uno di questi due rischi, o di entrambi.",
       "> Se tieni il titolo fino a scadenza e l'emittente non fallisce, incassi quanto previsto. La discesa del prezzo pesa se devi vendere prima, oppure se nel frattempo rinunci a rendimenti migliori."
     ),
     esercizi: [
@@ -1610,7 +2273,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "mkt-int-funnel-roas", v: 5, area: "marketing", livello: "Intermedio", titolo: "Funnel e ROAS: quando una campagna guadagna", argomento: "Dal clic al margine", minuti: 20,
+    id: "mkt-int-funnel-roas", rev: 2, v: 5, area: "marketing", livello: "Intermedio", titolo: "Funnel e ROAS: quando una campagna guadagna", argomento: "Dal clic al margine", minuti: 20,
     teoria: T(
       "## Il funnel",
       "Una campagna è un imbuto: impressioni, clic, visite, ordini. A ogni passaggio perdi persone, e ogni passaggio ha il suo indicatore.",
@@ -1637,6 +2300,20 @@ const SEED_LESSONS = [
       "| Pareggio | 1 / 0,40 | 2,5 |",
       "| Margine netto della campagna | 7.200 × 40% − 2.000 | 880 € |",
       "Il ROAS supera il pareggio, quindi la campagna guadagna.",
+      "## Trovare il punto in cui si perde",
+      "Due campagne con la stessa spesa di 1.000 €:",
+      "| | Impressioni | Clic | CTR | Ordini | CR | CPA |",
+      "|---|---|---|---|---|---|---|",
+      "| X | 100.000 | 500 | 0,5% | 20 | 4% | 50 € |",
+      "| Y | 100.000 | 2.500 | 2,5% | 20 | 0,8% | 50 € |",
+      "Il costo per ordine è identico, i problemi sono opposti. X ha un annuncio che attira poco ma le persone giuste: si lavora su immagine e testo. Y attira molti curiosi che poi non comprano: si lavora su pubblico, promessa dell'annuncio e pagina di arrivo.",
+      "## Migliorare un passaggio",
+      "Il numero di ordini è un prodotto:",
+      "`Ordini = Impressioni × CTR × CR`",
+      "Quindi +20% di CR vale quanto +20% di impressioni, ma non costa spesa pubblicitaria in più. Di solito conviene sistemare prima i passaggi in fondo all'imbuto, perché ogni miglioramento vale per tutto il traffico che arriva dopo.",
+      "## ROAS medio e ROAS marginale",
+      "Spendi 2.000 € e incassi 7.200 €: ROAS 3,6. Aggiungi 1.000 € e gli incassi salgono a 9.200 €: il ROAS medio è 3,07, ancora buono. Ma i 1.000 € aggiunti hanno portato solo 2.000 € di ricavi: **ROAS marginale 2**, sotto il pareggio di 2,5. Quell'ultimo pezzo di budget perde soldi.",
+      "La domanda per decidere il budget non è «la campagna rende?» ma «rende l'ultimo euro speso?»",
       "> I ricavi attribuiti dalla piattaforma non sono tutti merito dell'annuncio: una parte dei clienti avrebbe comprato comunque. Per misurare l'effetto vero serve un gruppo di controllo che non vede la campagna."
     ),
     esercizi: [
@@ -1650,7 +2327,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "de-b1-relativsaetze", v: 5, area: "tedesco", livello: "B1", titolo: "Relativsätze: der, die, das, den, dem, denen", argomento: "Frasi relative e casi", minuti: 20,
+    id: "de-b1-relativsaetze", rev: 2, v: 5, area: "tedesco", livello: "B1", titolo: "Relativsätze: der, die, das, den, dem, denen", argomento: "Frasi relative e casi", minuti: 15,
     teoria: T(
       "## La regola in due passi",
       "1. **Genere e numero** si prendono dal nome a cui ti riferisci.",
@@ -1672,6 +2349,26 @@ const SEED_LESSONS = [
       "La preposizione va **davanti** al pronome e ne decide il caso:",
       "Das Projekt, **an dem** ich arbeite, dauert ein Jahr.",
       "Die Firma, **für die** ich arbeite, produziert Fliesen.",
+      "## Metodo per non sbagliare il caso",
+      "Dividi la frase in due e guarda la funzione del nome nella seconda.",
+      "1. Der Kunde ist wichtig. Ich habe **dem Kunden** geschrieben.",
+      "2. Nella seconda frase il cliente è dativo maschile.",
+      "3. Quindi: Der Kunde, **dem** ich geschrieben habe, ist wichtig.",
+      "## Il genitivo: dessen e deren",
+      "Traduce «il cui, la cui, i cui»:",
+      "- maschile e neutro: Die Firma sucht einen Controller, **dessen** Deutsch gut ist.",
+      "- femminile e plurale: Das ist die Kollegin, **deren** Büro neben meinem liegt.",
+      "Dopo dessen e deren il nome non ha articolo.",
+      "## was e wo",
+      "- **was** dopo alles, etwas, nichts, das: Alles, **was** du brauchst, liegt hier.",
+      "- **wo** per i luoghi: Die Stadt, **wo** ich arbeite, ist klein. (più formale: in der)",
+      "## Verbi e casi che servono spesso",
+      "| Verbo | Caso | Relativa |",
+      "|---|---|---|",
+      "| helfen, danken, antworten, gehören | dativo | der Kunde, **dem** ich danke |",
+      "| warten auf | accusativo | die Lieferung, **auf die** wir warten |",
+      "| sprechen mit | dativo | der Chef, **mit dem** ich spreche |",
+      "| sich interessieren für | accusativo | das Thema, **für das** ich mich interessiere |",
       "> In italiano «che» non cambia mai. In tedesco chiediti sempre: nella relativa, chi fa l'azione? Se è un altro soggetto (ich, wir), il pronome non è al nominativo."
     ),
     vocaboli: [
@@ -1695,7 +2392,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "de-b1p-konjunktiv2", v: 5, area: "tedesco", livello: "B1+", titolo: "Konjunktiv II: cortesia, ipotesi e consigli", argomento: "würde, hätte, wäre, könnte", minuti: 20,
+    id: "de-b1p-konjunktiv2", rev: 2, v: 5, area: "tedesco", livello: "B1+", titolo: "Konjunktiv II: cortesia, ipotesi e consigli", argomento: "würde, hätte, wäre, könnte", minuti: 15,
     teoria: T(
       "## A cosa serve",
       "- **Cortesia**: **Könnten** Sie mir die Zahlen schicken?",
@@ -1721,6 +2418,26 @@ const SEED_LESSONS = [
       "## Al passato",
       "`hätte / wäre + participio II`",
       "Wenn wir früher bestellt **hätten**, **wäre** die Ware pünktlich **angekommen**.",
+      "## Ipotesi reale, irreale, passata",
+      "| Tipo | Esempio | Significato |",
+      "|---|---|---|",
+      "| Reale | Wenn ich Zeit **habe**, **komme** ich. | È possibile. |",
+      "| Irreale presente | Wenn ich Zeit **hätte**, **würde** ich **kommen**. | Non ho tempo. |",
+      "| Irreale passata | Wenn ich Zeit **gehabt hätte**, **wäre** ich **gekommen**. | Ormai è andata. |",
+      "Attenzione all'interferenza dell'italiano: in tedesco **entrambe** le metà vanno al Konjunktiv II. Non esiste la coppia «se avessi, verrei» con due modi diversi.",
+      "## I modali al passato",
+      "Qui l'ordine è particolare: hätte + infinito + modale all'infinito.",
+      "- Ich **hätte** früher **anfangen sollen**. (avrei dovuto cominciare prima)",
+      "- Wir **hätten** das Problem **vermeiden können**. (avremmo potuto evitare)",
+      "## Desideri e «come se»",
+      "- Con doch o nur: Wenn ich **doch** mehr Zeit **hätte**!",
+      "- Con als ob: Er tut so, **als ob** er alles **wüsste**.",
+      "## Frasi pronte per il lavoro",
+      "- Dürfte ich kurz stören?",
+      "- Ich hätte eine Frage zu Ihrer Rechnung.",
+      "- Wäre es möglich, den Termin zu verschieben?",
+      "- Es wäre hilfreich, wenn wir die Zahlen vorab bekommen könnten.",
+      "- Ich würde vorschlagen, dass wir am Montag anfangen.",
       "> Nelle e-mail di lavoro il Konjunktiv II evita di sembrare bruschi: «Können Sie…» è neutro, «Könnten Sie bitte…» è cortese, «Es wäre schön, wenn Sie…» è ancora più morbido."
     ),
     vocaboli: [
@@ -1745,7 +2462,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "de-b2-genitiv-praep", v: 5, area: "tedesco", livello: "B2", titolo: "Präpositionen mit Genitiv: aufgrund, trotz, während, anhand", argomento: "Causa, concessione e fonte nello scritto formale", minuti: 20,
+    id: "de-b2-genitiv-praep", rev: 2, v: 5, area: "tedesco", livello: "B2", titolo: "Präpositionen mit Genitiv: aufgrund, trotz, während, anhand", argomento: "Causa, concessione e fonte nello scritto formale", minuti: 20,
     teoria: T(
       "## Perché servono",
       "Nel tedesco scritto formale le subordinate diventano spesso preposizione più nome. Il testo è più denso e tipico dei report.",
@@ -1770,6 +2487,26 @@ const SEED_LESSONS = [
       "- Senza articolo, al femminile e al plurale: aggettivo in **-er** (aufgrund hoher Kosten).",
       "## Esempio da report",
       "Trotz **des schwachen Marktes** ist der Umsatz um 2 % gestiegen. Aufgrund **höherer Energiekosten** liegt das Ergebnis jedoch unter dem Budget.",
+      "## Costruire il gruppo in tre mosse",
+      "Da «weil die Rohstoffpreise stark gestiegen sind»:",
+      "1. Trova il nome del verbo: steigen → **der Anstieg**.",
+      "2. Mettilo al genitivo dopo la preposizione: aufgrund **des Anstiegs**.",
+      "3. Il soggetto diventa genitivo, l'avverbio diventa aggettivo: aufgrund **des starken Anstiegs der Rohstoffpreise**.",
+      "## Tabella degli aggettivi al genitivo",
+      "| | Con articolo determinativo | Con ein- | Senza articolo |",
+      "|---|---|---|---|",
+      "| Maschile | des hohen Umsatzes | eines hohen Umsatzes | hohen Umsatzes |",
+      "| Femminile | der hohen Nachfrage | einer hohen Nachfrage | hoher Nachfrage |",
+      "| Neutro | des guten Ergebnisses | eines guten Ergebnisses | guten Ergebnisses |",
+      "| Plurale | der hohen Kosten | keiner hohen Kosten | hoher Kosten |",
+      "Con un articolo l'aggettivo prende sempre **-en**. Senza articolo, solo femminile e plurale prendono **-er**.",
+      "## Quando si usa von",
+      "- Con i numeri: innerhalb **von** 30 Tagen.",
+      "- Con un plurale senza articolo né aggettivo, perché il genitivo non si vedrebbe: aufgrund **von** Problemen.",
+      "## Eccezioni e registro",
+      "- I nomi della declinazione debole prendono -en, non -s: trotz des Kund**en**, während des Prozess**es** (questo è regolare).",
+      "- Espressioni fisse con il dativo: trotz **allem**, trotz**dem**.",
+      "- Con i pronomi: meinetwegen, deinetwegen (per causa mia, tua).",
       "> Non confondere **während** preposizione (während der Sitzung) con **während** congiunzione (während wir sprechen): la seconda vuole il verbo in fondo."
     ),
     vocaboli: [
@@ -1793,7 +2530,7 @@ const SEED_LESSONS = [
     ],
   },
   {
-    id: "qlik-int-variabili", v: 5, area: "qlik", modulo: "variabili", livello: "Intermedio", titolo: "Variabili e voci principali: una definizione sola", argomento: "SET, LET, espansione con il dollaro, master item", minuti: 20,
+    id: "qlik-int-variabili", rev: 2, v: 5, area: "qlik", modulo: "variabili", livello: "Intermedio", titolo: "Variabili e voci principali: una definizione sola", argomento: "SET, LET, espansione con il dollaro, master item", minuti: 20,
     teoria: T(
       "## Il problema",
       "Se la formula del margine è scritta in venti grafici, il giorno in cui cambia la correggi venti volte e ne dimentichi una. Le **voci principali** (master item) e le **variabili** servono a scriverla una volta.",
@@ -1814,6 +2551,22 @@ const SEED_LESSONS = [
       "## Quando usare cosa",
       "- **Misura principale**: KPI ufficiali, riutilizzati in molti grafici.",
       "- **Variabile**: soglie, anno di riferimento, pezzi di formula, valori scelti dall'utente.",
+      "## Un caso completo: la soglia di allarme",
+      "Vuoi segnalare i clienti con margine sotto una soglia, modificabile dall'utente.",
+      "1. Crea la variabile `vSoglia` con valore 0.25.",
+      "2. Crea la misura principale **Margine %**: `Sum(Margine) / Sum(Fatturato)`.",
+      "3. Aggiungi un oggetto di input collegato a vSoglia, con cursore da 0 a 0.5.",
+      "4. Nel colore per espressione scrivi: `If([Margine %] < $(vSoglia), Red(), Green())`.",
+      "Muovendo il cursore tutti i grafici si ricolorano. In Qlik Sense una misura principale si può richiamare nelle espressioni con il nome tra parentesi quadre.",
+      "## Variabili con parametri",
+      "Una variabile può contenere una formula con segnaposto:",
+      "`Sum($1) / Sum($2)`",
+      "Se si chiama vRapporto, la usi così: `$(vRapporto(Margine, Fatturato))`. `$1` diventa Margine e `$2` Fatturato. È comoda per scrivere una volta sola il confronto con l'anno precedente e riusarlo per fatturato, margine e quantità.",
+      "Attenzione: la virgola separa i parametri, quindi non puoi passare un'espressione che contiene virgole.",
+      "## Errori tipici",
+      "- **Decimali con la virgola**: se la variabile contiene 0,25 l'espansione produce `< 0,25`, e la virgola viene letta come separatore di argomenti. Usa il punto, o `Replace(vSoglia, ',', '.')`.",
+      "- **Testo senza apici**: per un valore di testo scrivi `Paese={'$(vPaese)'}`.",
+      "- **Variabili definite in due posti**: lo script riscrive a ogni caricamento quelle create nell'app con lo stesso nome.",
       "> Dai un prefisso alle variabili (v oppure una tua convenzione) e scrivi una descrizione nelle misure principali: chi apre l'app dopo di te capisce subito che cosa sta guardando."
     ),
     esercizi: [
@@ -2261,7 +3014,12 @@ function seedUpdates(d) {
     if (!cur) { if ((l.v || 1) > ver) upd["lessons/" + l.id] = { ...l, creata: today(), origine: "iniziale" }; }
     else {
       if (l.modulo && cur.modulo !== l.modulo) upd["lessons/" + l.id + "/modulo"] = l.modulo;
-      if ((l.rev || 1) > (cur.rev || 1)) { upd["lessons/" + l.id + "/teoria"] = l.teoria; upd["lessons/" + l.id + "/rev"] = l.rev; }
+      if ((l.rev || 1) > (cur.rev || 1)) { upd["lessons/" + l.id + "/teoria"] = l.teoria; upd["lessons/" + l.id + "/rev"] = l.rev;
+        upd["lessons/" + l.id + "/minuti"] = l.minuti;
+        // gli esercizi nuovi si accodano: quelli già svolti mantengono posizione e storico
+        const es = Array.isArray(cur.esercizi) ? cur.esercizi : [];
+        if (l.esercizi.length > es.length && es.every((x, i) => x && x.domanda === l.esercizi[i].domanda)) upd["lessons/" + l.id + "/esercizi"] = l.esercizi;
+      }
     }
   });
   if (ver && ver < 5) {
@@ -2367,10 +3125,11 @@ const REGOLE_SCACCHI = T(
 function regole(lingua, scacchi) {
   return T(
     "REGOLE",
-    `- Teoria in italiano, 300-500 parole, con esempi concreti${lingua ? "; spiegazioni in italiano, esempi e frasi nella lingua studiata" : " e numerici dove ha senso"}.`,
+    `- Teoria in italiano, 700-1.000 parole: deve bastare a chi vede l'argomento per la prima volta. Parti dalla domanda pratica a cui la lezione risponde, non saltare passaggi, mostra da dove viene ogni formula invece di enunciarla, usa un unico esempio che attraversa tutta la lezione e dedica una sezione agli errori tipici. Inserisci esempi concreti${lingua ? "; spiegazioni in italiano, esempi e frasi nella lingua studiata" : " e numerici dove ha senso"}.`,
     "- Formattazione della teoria (è una stringa JSON, usa \\n per andare a capo): titoletti con \"## \", elenchi con \"- \", grassetto con **testo**, formule o frasi modello tra accenti gravi (il carattere `), nota finale con \"> \", tabelle con righe \"| a | b |\".",
     "- Ogni formula va seguita da una riga \"Dove:\" e da un elenco che spiega ogni simbolo con parole semplici (cosa rappresenta, unità di misura, se va scritto in decimali), poi da un esempio numerico svolto passo per passo, in tabella se i passaggi sono più di due. Nessun simbolo o sigla senza spiegazione. Usa numeri diversi da quelli degli esercizi.",
-    "- Da 6 a 8 esercizi per lezione, di difficoltà crescente, con almeno tre tipi diversi e al massimo un esercizio \"aperta\".",
+    "- Usa negli esercizi numeri diversi da quelli della teoria.",
+    "- Da 7 a 10 esercizi per lezione, di difficoltà crescente, con almeno tre tipi diversi e al massimo un esercizio \"aperta\".",
     "- Ogni esercizio ha una \"spiegazione\" chiara della soluzione, con i passaggi di calcolo se numerico.",
     "- Negli esercizi numerici indica l'unità e una tolleranza ragionevole per gli arrotondamenti.",
     "- Negli esercizi \"multipla\" varia la posizione della risposta giusta e scrivi opzioni sbagliate plausibili, di lunghezza simile a quella corretta.",
@@ -2705,12 +3464,81 @@ function Board({ fen, flip, onSquare, selected, targets = [], last = [] }) {
   }) : null;
   return <svg className="board" viewBox={`0 0 ${8 * S} ${8 * S}`} role="img" aria-label={"Scacchiera: " + fen}>{cells}{marks}{pieces}{hits}</svg>;
 }
+/* Simulatore del break-even: si inserisce in una lezione con la riga "SIMULA: breakeven" */
+function SimBreakEven() {
+  const INIZIO = { p: 25, cv: 15, cf: 200000, q: 25000 };
+  const [v, setV] = useState(INIZIO);
+  const n0 = (x) => Math.round(x).toLocaleString("it-IT"), eur = (x) => (x < 0 ? "−" : "") + n0(Math.abs(x)) + " €";
+  const ric = v.p * v.q, cvt = v.cv * v.q, mdc = ric - cvt, ro = mdc - v.cf, mu = v.p - v.cv, be = mu > 0 ? v.cf / mu : null;
+  const QX = 50000, W = 340, H = 210, L = 6, B = 24, T0 = 14;
+  const maxY = Math.max(v.p * QX, v.cf + v.cv * QX), x = (q) => L + q / QX * (W - 2 * L), y = (e) => H - B - e / maxY * (H - B - T0);
+  const ctrl = [["p", "Prezzo", 10, 40, 1, "€/mq"], ["cv", "Costo variabile", 5, 30, 1, "€/mq"], ["cf", "Costi fissi", 50000, 400000, 10000, "€"], ["q", "Mq venduti", 0, 50000, 1000, "mq"]];
+  return (
+    <div className="simula" role="group" aria-label="Simulatore del punto di pareggio">
+      <div className="sim-ctrl">
+        {ctrl.map(([k, nome, min, max, step, u]) => (
+          <label key={k}><span>{nome}<b>{n0(v[k])} {u}</b></span>
+            <input type="range" min={min} max={max} step={step} value={v[k]} onChange={(e) => setV({ ...v, [k]: Number(e.target.value) })} /></label>
+        ))}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={be ? `Pareggio a ${n0(be)} mq, reddito operativo ${eur(ro)}` : "Con questi dati il pareggio non esiste"}>
+        {be !== null && be < QX && <>
+          <path className="perdita" d={`M${x(0)} ${y(0)}L${x(0)} ${y(v.cf)}L${x(be)} ${y(v.p * be)}Z`} />
+          <path className="utile" d={`M${x(be)} ${y(v.p * be)}L${x(QX)} ${y(v.p * QX)}L${x(QX)} ${y(v.cf + v.cv * QX)}Z`} /></>}
+        <line className="asse" x1={L} x2={W - L} y1={y(0)} y2={y(0)} />
+        <line className="fissi" x1={x(0)} x2={x(QX)} y1={y(v.cf)} y2={y(v.cf)} />
+        <line className="costi" x1={x(0)} x2={x(QX)} y1={y(v.cf)} y2={y(v.cf + v.cv * QX)} />
+        <line className="ricavi" x1={x(0)} x2={x(QX)} y1={y(0)} y2={y(v.p * QX)} />
+        <line className="ora" x1={x(v.q)} x2={x(v.q)} y1={y(0)} y2={T0} />
+        {be !== null && be <= QX && <circle className="punto" cx={x(be)} cy={y(v.p * be)} r="5.5" />}
+        <text x={L} y={H - 7}>0</text><text x={W - L} y={H - 7} textAnchor="end">50.000 mq</text>
+        <text x={Math.min(Math.max(x(v.q), 45), W - 45)} y={H - 7} textAnchor="middle" className="forte">vendite</text>
+      </svg>
+      <ul className="sim-leg"><li className="ricavi">Ricavi</li><li className="costi">Costi totali</li><li className="fissi">Costi fissi</li><li className="punto">Pareggio</li></ul>
+      <table><tbody>
+        <tr><td>Ricavi</td><td>{eur(ric)}</td></tr>
+        <tr><td>− Costi variabili</td><td>{eur(-cvt)}</td></tr>
+        <tr className="tot"><td>= Margine di contribuzione</td><td>{eur(mdc)}</td></tr>
+        <tr><td>− Costi fissi</td><td>{eur(-v.cf)}</td></tr>
+        <tr className={"tot " + (ro < 0 ? "neg" : "pos")}><td>= Reddito operativo</td><td>{eur(ro)}</td></tr>
+      </tbody></table>
+      <p>{be === null ? "Il prezzo non copre nemmeno il costo variabile: ogni mq venduto aumenta la perdita e il pareggio non esiste."
+        : <>Pareggio a <b>{n0(be)} mq</b>, cioè {eur(be * v.p)} di fatturato. {ro > 0 ? <>Margine di sicurezza <b>{fmtNum(Math.round((1 - be / v.q) * 1000) / 10)}%</b>, leva operativa <b>{fmtNum(Math.round(mdc / ro * 10) / 10)}</b>.</> : ro === 0 ? "Sei esattamente al pareggio." : <>Ti mancano <b>{n0(be - v.q)} mq</b> per arrivarci.</>}</>}</p>
+      <button type="button" className="btn small ghost" onClick={() => setV(INIZIO)}>Torna all'esempio</button>
+    </div>
+  );
+}
+function promptSpiega(d, l, area, dubbio) {
+  return T(
+    "Sto studiando questa lezione su Gradus e voglio capirla meglio.",
+    `Chi studia: ${opts(d).profilo}`,
+    `Lezione: «${l.titolo}» (${area.nome}, ${l.livello})`,
+    `Che cosa non mi è chiaro: ${dubbio.trim() || "la lezione in generale, vorrei più dettaglio"}`,
+    "",
+    "Spiegamelo partendo dalle basi, senza saltare passaggi. Per ogni formula scrivi che cosa indica ogni simbolo e da dove viene. Fai un esempio con numeri diversi da quelli della lezione, indica l'errore più comune e chiudi con due domande di verifica, con le risposte in fondo.",
+    "",
+    "TESTO DELLA LEZIONE",
+    l.teoria
+  );
+}
+function NonChiaro({ data, l, area, notify }) {
+  const [t, setT] = useState("");
+  return (
+    <details className="appunti">
+      <summary>Qualcosa non è chiaro?</summary>
+      <textarea rows={2} value={t} placeholder="Per esempio: perché si divide per il margine unitario?" aria-label="Che cosa non è chiaro" onChange={(e) => setT(e.target.value)} />
+      <button className="btn small ghost" style={{ marginTop: 10 }} onClick={async () => notify((await copyText(promptSpiega(data, l, area, t))) ? "Copiato. Incollalo in una chat con Claude." : "Copia non riuscita.")}>Copia la domanda per Claude</button>
+    </details>
+  );
+}
 function Teoria({ md }) {
   const parts = []; let buf = []; let inCode = false;
   String(md || "").split("\n").forEach((line) => {
     if (line.trim().startsWith("```")) inCode = !inCode;
     const m = !inCode && line.match(/^\s*FEN:\s*([^|]+?)\s*(?:\|\s*(.*))?$/i);
-    if (m) { if (buf.length) { parts.push({ t: "md", v: buf.join("\n") }); buf = []; } parts.push({ t: "fen", v: m[1].trim(), c: m[2] || "" }); }
+    const sim = !inCode && line.match(/^\s*SIMULA:\s*(\w+)/i);
+    if (sim) { if (buf.length) parts.push({ t: "md", v: buf.join("\n") }); buf = []; parts.push({ t: "sim", v: sim[1].toLowerCase() }); }
+    else if (m) { if (buf.length) { parts.push({ t: "md", v: buf.join("\n") }); buf = []; } parts.push({ t: "fen", v: m[1].trim(), c: m[2] || "" }); }
     else buf.push(line);
   });
   if (buf.length) parts.push({ t: "md", v: buf.join("\n") });
@@ -2718,6 +3546,7 @@ function Teoria({ md }) {
     <div className="teoria">
       {parts.map((p, k) => p.t === "md"
         ? <div key={k} dangerouslySetInnerHTML={{ __html: renderMd(p.v) }} />
+        : p.t === "sim" ? (p.v === "breakeven" ? <SimBreakEven key={k} /> : null)
         : <figure key={k} className="diagram"><Board fen={p.v} flip={/\sb(\s|$)/.test(p.v)} />{p.c && <figcaption>{p.c}</figcaption>}</figure>)}
     </div>
   );
@@ -3661,6 +4490,7 @@ function Lezione({ data, id, apply, notify }) {
         {p && <span>Miglior risultato {p.best}%</span>}
       </div>
       <Teoria md={l.teoria} />
+      <NonChiaro data={data} l={l} area={area} notify={notify} />
       <Appunti data={data} id={id} apply={apply} />
 
       {vocaboli.length > 0 && (
