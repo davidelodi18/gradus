@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.5 (29 dic 2026): agenti separati da Argo";</script>
+<script>window.APP_VER = "2.6 (29 dic 2026): dispense e report in PDF";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -359,6 +359,14 @@ h3.mod{border-left:0; padding-left:0; font-family:var(--display); font-size:17px
 .stairs.big .stairs-labels{gap:6px} .stairs.big .stairs-labels b{hyphens:auto}
 @media (max-width:560px){.scala-area{padding:16px} .stairs.quattro .stairs-labels{gap:4px} .stairs.quattro .stairs-labels b{font-size:11.5px; letter-spacing:-.02em}}
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+/* pagina dei PDF */
+.pdf-area{border-bottom:1px solid var(--line)}
+.pdf-riga{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0}
+.creapdf .check{cursor:pointer} .creapdf .check input{flex:none} .creapdf .check small{display:block; color:var(--muted); font-size:13px; font-weight:400}
+.pdf-lez{padding:0 0 10px 30px}
+.pdf-opz{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); column-gap:18px}
+.pdf-fine{margin-top:26px; padding:18px; border-radius:18px; background:var(--primary-soft)}
+.pdf-fine p{margin:0 0 12px} .pdf-fine p span{display:block; overflow-wrap:anywhere} .pdf-fine .btn + p{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -389,7 +397,7 @@ const FIREBASE_CONFIG = {
   appId: "1:704489945008:web:1951eed95cc4fd3308c875",
 };
 const ROOT = "gradus";
-const SEED_VERSION = 7;
+const SEED_VERSION = 8;
 const PROFILO_DEFAULT = "Controller junior con laurea magistrale in economia aziendale. Tedesco livello B1, obiettivo B2.";
 const INTERVALLI = [0, 1, 3, 7, 14, 30]; // giorni per scatola 1..5 del ripasso
 
@@ -407,7 +415,7 @@ const slug = (s) => {
 const lsGet = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
 const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const fmtNum = (v) => Number(v).toLocaleString("it-IT", { maximumFractionDigits: 4 });
+const fmtNum = (v) => Number(v).toLocaleString("it-IT", { maximumFractionDigits: 4, useGrouping: "always" });
 const go = (p) => { location.hash = "#/" + p; };
 
 function parseNum(s) {
@@ -974,7 +982,7 @@ const SEED_LESSONS = [
       { tipo: "numerico", domanda: "A 8.000 unità, qual è la leva operativa?", risposta: 4, tolleranza: 0.01, spiegazione: "MdC totale = 8.000 × 20 = 160.000. Reddito operativo = 160.000 − 120.000 = 40.000. 160.000 / 40.000 = 4." },
       { tipo: "multipla", domanda: "Quale di questi è tipicamente un costo variabile?", opzioni: ["Affitto del capannone", "Ammortamento degli impianti", "Provvigioni agli agenti", "Stipendio del controller"], risposta: 2, spiegazione: "Le provvigioni variano con il fatturato." },
       { tipo: "vf", domanda: "A parità di margine, più è alta la quota di costi fissi, più è alta la leva operativa.", risposta: true, spiegazione: "Con molti costi fissi il reddito operativo è piccolo rispetto al margine di contribuzione: le variazioni di volume si amplificano." },
-      { tipo: "multipla", domanda: "Quale formula dà il reddito operativo?", opzioni: ["Ricavi − costi variabili", "Margine di contribuzione totale − costi fissi", "Costi fissi / margine di contribuzione unitario", "Reddito netto − imposte"], risposta: 1, spiegazione: "RO = MdC totale − CF = (p − cv) × Q − CF. La prima opzione è il margine di contribuzione, la terza la quantità di pareggio." },
+      { tipo: "multipla", domanda: "Quale formula dà il reddito operativo?", opzioni: ["Ricavi − costi variabili", "Margine di contribuzione totale − costi fissi", "Costi fissi / margine di contribuzione unitario", "Reddito netto − imposte"], risposta: 1, spiegazione: "RO = MdC totale − CF = (p − cv) × Q − CF. «Ricavi − costi variabili» è il margine di contribuzione; «Costi fissi / margine unitario» è la quantità di pareggio." },
       { tipo: "numerico", domanda: "Prezzo 40 €, costo variabile 28 €, costi fissi 90.000 €, vendite 10.000 unità. Quanto vale il reddito operativo?", risposta: 30000, tolleranza: 1, unita: "€", spiegazione: "MdC unitario 40 − 28 = 12 €; MdC totale 12 × 10.000 = 120.000 €; reddito operativo 120.000 − 90.000 = 30.000 €." },
       { tipo: "numerico", domanda: "Costi fissi 90.000 €, margine di contribuzione unitario 12 €. Quante unità servono per un reddito operativo di 60.000 €?", risposta: 12500, tolleranza: 1, unita: "unità", spiegazione: "(90.000 + 60.000) / 12 = 12.500 unità." },
       { tipo: "numerico", domanda: "La leva operativa è 5 e i volumi calano del 6%. Di quanto varia il reddito operativo in percentuale? (con segno)", risposta: -30, tolleranza: 0.1, unita: "%", spiegazione: "−6% × 5 = −30%. I costi fissi restano uguali, quindi il calo del margine cade tutto sul risultato." },
@@ -3030,6 +3038,11 @@ function seedUpdates(d) {
       }
     }
   });
+  if (ver && ver < 8) {
+    // le opzioni sono mescolate: la spiegazione non può citarne la posizione
+    const k = "lessons/ctr-base-break-even/esercizi", es = (d.lessons["ctr-base-break-even"] || {}).esercizi;
+    if (!upd[k] && Array.isArray(es) && es[6] && /La prima opzione/.test(es[6].spiegazione || "")) upd[k] = es.map((x, i) => (i === 6 ? { ...x, spiegazione: SEED_LESSONS.find((l) => l.id === "ctr-base-break-even").esercizi[6].spiegazione } : x));
+  }
   if (ver && ver < 5) {
     // le lezioni già svolte entrano nel ripasso: gli errori subito, il resto distribuito sulle prossime due settimane
     let k = 0;
@@ -4096,6 +4109,7 @@ function Progressi({ data }) {
     <>
       <h1 className="page">Progressi</h1>
       <p className="lede">{sett >= ob ? `Obiettivo della settimana raggiunto: ${sett} risposte su ${ob}.` : `Questa settimana hai dato ${sett} ${sett === 1 ? "risposta" : "risposte"} su ${ob}.`} L'obiettivo si cambia in Opzioni.</p>
+      <div className="row" style={{ marginBottom: 18 }}><a className="btn small ghost" href="#/pdf/report">Report in PDF</a></div>
       <div className="cifre">
         <div><b>{streak(data.attivita)}</b><span>giorni di fila</span></div>
         <div><b>{giorni}</b><span>giorni di studio su 30</span></div>
@@ -4427,7 +4441,7 @@ function Aree({ data }) {
           );
         })}
       </div>}
-      <div className="row" style={{ marginTop: 22 }}><a className="btn ghost" href="#/contenuti/nuova">Aggiungi un'area</a></div>
+      <div className="row" style={{ marginTop: 22 }}><a className="btn ghost" href="#/pdf">Crea un PDF</a><a className="btn ghost" href="#/contenuti/nuova">Aggiungi un'area</a></div>
     </>
   );
 }
@@ -4489,6 +4503,7 @@ function Area({ data, id, apply }) {
         {!locked && esercizioDi(data, liv, a.id).length >= PROVA_MIN && <a className="btn" href={`#/prova/${a.id}/${idx}`}>Prova di livello</a>}
         {quesitiValidi(data).some((x) => x.a.id === a.id) && <a className="btn ghost" href={"#/allena/" + a.id}>Allenati su quest'area</a>}
         <a className="btn ghost" href={`#/contenuti/${a.id}/${encodeURIComponent(liv)}`}>Nuove lezioni per {liv}</a>
+        {lessonsOf(data, a.id).length > 0 && <a className="btn ghost" href={"#/pdf/area/" + encodeURIComponent(a.id)}>PDF dell'area</a>}
       </div>
       {moduliOf(a).length > 0 && (
         <>
@@ -4675,6 +4690,7 @@ function Lezione({ data, id, apply, notify }) {
       <Teoria md={l.teoria} />
       <NonChiaro data={data} l={l} id={id} area={area} apply={apply} notify={notify} />
       <Appunti data={data} id={id} apply={apply} />
+      <div className="row" style={{ marginTop: 14 }}><a className="btn small ghost" href={"#/pdf/lezione/" + encodeURIComponent(id)}>PDF di questa lezione</a></div>
 
       {vocaboli.length > 0 && (
         <>
@@ -5171,6 +5187,305 @@ function Login({ auth }) {
   );
 }
 
+/* ================= PDF: dispense e report, creati sul dispositivo ================= */
+const PDF_CDN = "https://cdn.jsdelivr.net/npm/";
+const PDF_LIB = PDF_CDN + "pdfmake@0.2.18/build/pdfmake.min.js";
+const PDF_FILE = {
+  "fig.woff": "@fontsource/figtree@5.2.8/files/figtree-latin-400-normal.woff", "figb.woff": "@fontsource/figtree@5.2.8/files/figtree-latin-700-normal.woff",
+  "figi.woff": "@fontsource/figtree@5.2.8/files/figtree-latin-400-italic.woff", "figbi.woff": "@fontsource/figtree@5.2.8/files/figtree-latin-700-italic.woff",
+  "tit.woff": "@fontsource/bricolage-grotesque@5.2.8/files/bricolage-grotesque-latin-700-normal.woff",
+  "mono.ttf": "dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono.ttf", "monob.ttf": "dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono-Bold.ttf",
+};
+const PDF_FONT = {
+  Testo: { normal: "fig.woff", bold: "figb.woff", italics: "figi.woff", bolditalics: "figbi.woff" },
+  Titolo: { normal: "tit.woff", bold: "tit.woff", italics: "tit.woff", bolditalics: "tit.woff" },
+  Mono: { normal: "mono.ttf", bold: "monob.ttf", italics: "mono.ttf", bolditalics: "monob.ttf" },
+};
+let pdfPronto = null;
+function caricaPdf() {
+  if (pdfPronto) return pdfPronto;
+  const script = () => new Promise((ok, ko) => { if (window.pdfMake) return ok(); const s = document.createElement("script"); s.src = PDF_LIB; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error("rete")); }; document.head.appendChild(s); });
+  const b64 = (buf) => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+  const font = async ([k, u]) => { const r = await fetch(PDF_CDN + u); if (!r.ok) throw new Error("rete"); return [k, b64(await r.arrayBuffer())]; };
+  pdfPronto = Promise.all([script(), ...Object.entries(PDF_FILE).map(font)]).then(([, ...f]) => Object.fromEntries(f))
+    .catch(() => { pdfPronto = null; throw new Error("Per il primo PDF serve la connessione: controllala e riprova."); });
+  return pdfPronto;
+}
+async function creaPdf(doc) {
+  const vfs = await caricaPdf();
+  await new Promise((r) => setTimeout(r, 60)); // lascia comparire il messaggio di attesa prima del calcolo
+  return new Promise((ok, ko) => {
+    const chiudi = () => { window.removeEventListener("unhandledrejection", rotto); window.removeEventListener("error", rotto); clearTimeout(z); };
+    const rotto = () => { chiudi(); ko(new Error("Non sono riuscito a creare il PDF. Riprova con meno lezioni.")); };
+    const z = setTimeout(rotto, 180000);
+    window.addEventListener("unhandledrejection", rotto); window.addEventListener("error", rotto);
+    try { window.pdfMake.createPdf(doc, null, PDF_FONT, vfs).getBlob((b) => { chiudi(); ok(b); }); } catch (e) { rotto(); }
+  });
+}
+
+/* --- dal testo della lezione ai blocchi del PDF --- */
+const P_INK = "#1B1D3A", P_GRIGIO = "#696E8E", P_LINEA = "#DDE1EE", P_BLU = "#2B45E0", P_FONDO = "#F1F3FA", P_LARGO = 487;
+// i caratteri che il font del testo non ha (frecce, lettere greche, spunte) passano a quello di riserva
+const pRun = (s, st) => String(s ?? "").replace(/[\u{1F000}-\u{1FFFF}\uFE0E\uFE0F\u200B-\u200D]/gu, "").split(/([^\u0009-\u00FF\u2013\u2014\u2018-\u201E\u2022\u2026\u20AC\u2212]+)/)
+  .map((t, i) => (i % 2 ? { text: t, ...st, font: "Mono" } : { text: t, ...st })).filter((x) => x.text);
+function pInline(s, st) {
+  const out = [], re = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\n]+)\*/g; let i = 0, m; s = String(s ?? "");
+  while ((m = re.exec(s))) {
+    if (m.index > i) out.push(...pRun(s.slice(i, m.index), st));
+    if (m[1]) out.push({ text: m[1], ...st, font: "Mono", fontSize: 8.6, color: P_BLU });
+    else if (m[2]) out.push(...pInline(m[2], { ...st, bold: true }));
+    else out.push(...pInline(m[3], { ...st, italics: true }));
+    i = re.lastIndex;
+  }
+  if (i < s.length) out.push(...pRun(s.slice(i), st));
+  return out;
+}
+const pBox = (contenuto, { fondo = P_FONDO, barra, margin = [0, 4, 0, 10] } = {}) => ({
+  table: { widths: ["*"], body: [[{ stack: [].concat(contenuto), fillColor: fondo }]] }, margin, ...(barra ? { unbreakable: true } : {}),
+  layout: { hLineWidth: () => 0, vLineWidth: (i) => (barra && i === 0 ? 3 : 0), vLineColor: () => barra, paddingLeft: () => 12, paddingRight: () => 12, paddingTop: () => 9, paddingBottom: () => 5 },
+});
+const pTabella = (righe, { widths, allinea = [], testa = true, margin = [0, 4, 0, 12] } = {}) => ({
+  table: { headerRows: testa ? 1 : 0, dontBreakRows: true, widths: widths || righe[0].map(() => "auto"), body: righe.map((r, k) => r.map((c, j) => ({ ...(c && c.runs ? { text: c.runs } : { text: pRun(c) }), alignment: allinea[j] || "left", fontSize: 9.5, bold: testa && k === 0 }))) }, margin,
+  layout: { hLineWidth: (i, n) => (i === 0 || i === n.table.body.length ? 0 : i === 1 && testa ? 1.2 : 0.6), hLineColor: (i) => (i === 1 && testa ? P_INK : P_LINEA), vLineWidth: () => 0, paddingLeft: (i) => (i ? 8 : 0), paddingRight: () => 8, paddingTop: () => 5, paddingBottom: () => 5 },
+});
+const pH = (t, liv, extra) => ({ text: pRun(t), headlineLevel: 1, style: "h" + liv, ...extra });
+
+function pScacchiera(fen, lato = 190) {
+  const b = parseFenBoard(fen); if (!b) return { text: "Posizione: " + fen, color: P_GRIGIO };
+  const flip = /\sb(\s|$)/.test(fen), S = 45; let s = "";
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const f = flip ? 7 - x : x, r = flip ? y : 7 - y, scura = (f + r) % 2 === 0, p = b[7 - r][f];
+    s += `<rect x="${x * S}" y="${y * S}" width="${S}" height="${S}" fill="${scura ? "#C9D1F2" : "#F6F7FC"}"/>`;
+    if (x === 0) s += `<text x="${x * S + 3}" y="${y * S + 11}" font-size="10" fill="#696E8E" font-family="Testo">${r + 1}</text>`;
+    if (y === 7) s += `<text x="${x * S + S - 9}" y="${y * S + S - 4}" font-size="10" fill="#696E8E" font-family="Testo">${"abcdefgh"[f]}</text>`;
+    if (p) { const g = p.toLowerCase(), bianco = p !== g; s += `<text x="${x * S + S / 2}" y="${y * S + 35}" font-size="40" text-anchor="middle" font-family="Mono" fill="${P_INK}">${bianco ? { k: "\u2654", q: "\u2655", r: "\u2656", b: "\u2657", n: "\u2658", p: "\u2659" }[g] : GLIFI[g]}</text>`; }
+  }
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 362 362">${s}<rect x="0" y="0" width="360" height="360" fill="none" stroke="#1B1D3A" stroke-width="1.5"/></svg>`, width: lato, margin: [0, 4, 0, 6] };
+}
+// nel PDF il simulatore diventa il grafico dell'esempio di partenza
+function pBreakEven() {
+  const X = (q) => 10 + q / 50000 * 440, Y = (e) => 190 - e / 1250000 * 175, t = (x, y, s, c, a = "start") => `<text x="${x}" y="${y}" font-size="11" fill="${c}" text-anchor="${a}" font-family="Testo">${s}</text>`;
+  const l = (x1, y1, x2, y2, c, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" ${extra}/>`;
+  return [{ svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 212">
+    <path d="M${X(0)} ${Y(0)}L${X(0)} ${Y(200000)}L${X(20000)} ${Y(500000)}Z" fill="#FBE3E5"/><path d="M${X(20000)} ${Y(500000)}L${X(50000)} ${Y(1250000)}L${X(50000)} ${Y(950000)}Z" fill="#DDF3EA"/>
+    ${l(X(0), Y(0), X(50000), Y(0), "#1B1D3A", 'stroke-opacity="0.4"')}${l(X(0), Y(200000), X(50000), Y(200000), "#696E8E", 'stroke-dasharray="5 4"')}${l(X(0), Y(200000), X(50000), Y(950000), "#D22F3D")}${l(X(0), Y(0), X(50000), Y(1250000), "#2B45E0")}
+    <circle cx="${X(20000)}" cy="${Y(500000)}" r="5" fill="#1B1D3A"/>
+    ${t(456, 20, "Ricavi", "#2B45E0")}${t(456, Y(950000) + 4, "Costi totali", "#D22F3D")}${t(456, Y(200000) + 4, "Costi fissi", "#696E8E")}${t(X(20000) - 8, Y(500000) - 10, "Pareggio", "#1B1D3A", "end")}${t(X(20000), 206, "20.000 mq", "#1B1D3A", "middle")}${t(X(50000), 206, "50.000 mq", "#696E8E", "end")}</svg>`, width: 440, margin: [0, 6, 0, 4] },
+  { text: pRun("Esempio: prezzo 25 €/mq, costo variabile 15 €/mq, costi fissi 200.000 €. Nell'app puoi cambiare i numeri."), style: "nota", margin: [0, 0, 0, 10] }];
+}
+
+function pTeoria(md) {
+  const L = String(md || "").split("\n"), out = []; let i = 0;
+  const isUl = (l) => /^\s*[-•]\s+/.test(l), isOl = (l) => /^\s*\d+[.)]\s+/.test(l);
+  while (i < L.length) {
+    const r = L[i];
+    if (r.trim().startsWith("```")) { const c = []; i++; while (i < L.length && !L[i].trim().startsWith("```")) c.push(L[i++]); i++; out.push(pBox({ text: c.join("\n"), font: "Mono", fontSize: 8.2, lineHeight: 1.3, preserveLeadingSpaces: true })); continue; }
+    const fen = r.match(/^\s*FEN:\s*([^|]+?)\s*(?:\|\s*(.*))?$/i), sim = r.match(/^\s*SIMULA:\s*(\w+)/i);
+    if (fen) { out.push({ stack: [pScacchiera(fen[1]), ...(fen[2] ? [{ text: pRun(fen[2]), style: "nota" }] : [])], unbreakable: true, margin: [0, 2, 0, 10] }); i++; continue; }
+    if (sim) { if (sim[1].toLowerCase() === "breakeven") out.push({ stack: pBreakEven(), unbreakable: true }); i++; continue; }
+    if (!r.trim()) { i++; continue; }
+    if (r.startsWith("### ")) { out.push(pH(r.slice(4), 4)); i++; continue; }
+    if (r.startsWith("## ")) { out.push(pH(r.slice(3), 3)); i++; continue; }
+    if (isUl(r)) { const v = []; while (i < L.length && isUl(L[i])) v.push({ text: pInline(L[i++].replace(/^\s*[-•]\s+/, "")), margin: [0, 0, 0, 3] }); out.push({ ul: v, markerColor: P_BLU, margin: [0, 2, 0, 8] }); continue; }
+    if (isOl(r)) { const v = [], start = parseInt(r, 10) || 1; while (i < L.length && isOl(L[i])) v.push({ text: pInline(L[i++].replace(/^\s*\d+[.)]\s+/, "")), margin: [0, 0, 0, 3] }); out.push({ ol: v, start, markerColor: P_BLU, margin: [0, 2, 0, 8] }); continue; }
+    if (r.startsWith(">")) { const q = []; while (i < L.length && L[i].startsWith(">")) q.push(L[i++].replace(/^>\s?/, "")); out.push(pBox({ text: pInline(q.join(" ")) }, { fondo: "#FFF8DC", barra: "#FFD23F" })); continue; }
+    if (r.trim().startsWith("|")) {
+      const righe = []; while (i < L.length && L[i].trim().startsWith("|")) righe.push(L[i++].trim());
+      const celle = righe.filter((x) => !/^\|?\s*:?-{2,}/.test(x)).map((x) => x.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim()));
+      if (!celle.length) continue;
+      const n = Math.max(...celle.map((c) => c.length)); celle.forEach((c) => { while (c.length < n) c.push(""); });
+      const allinea = celle[0].map((_, j) => (j && celle.length > 1 && celle.slice(1).every((c) => /^[*`(]*[−+\-–]?\s?[\d.,]+\s?(€|%|mq|punti|unità)?(\/\w+)?[)*`]*$|^[–−-]?$/.test(c[j])) ? "right" : "left"));
+      out.push(pTabella(celle.map((c, k) => c.map((x) => ({ runs: pInline(x, k ? {} : { bold: true }) }))), { allinea })); continue;
+    }
+    if (/^\s*`[^`]+`\s*$/.test(r)) { out.push(pBox({ text: pRun(r.trim().slice(1, -1), { bold: true, color: P_BLU }) }, { fondo: "#E6EBFF", margin: [0, 2, 0, 8] })); i++; continue; }
+    out.push({ text: pInline(r), margin: [0, 0, 0, 7] }); i++;
+  }
+  return out;
+}
+
+const pRighe = (n) => ({ canvas: Array.from({ length: n }, (_, k) => ({ type: "line", x1: 0, x2: P_LARGO - 24, y1: 22 * (k + 1), y2: 22 * (k + 1), lineWidth: 0.6, lineColor: "#B9BFD6" })) });
+// ordine fisso ma mescolato: nell'archivio la risposta giusta sta spesso nella stessa posizione
+const pOrdine = (ex, seme) => {
+  const peso = (k) => { let h = 7; for (const c of seme + "/" + k) h = (h * 31 + c.charCodeAt(0)) >>> 0; h ^= h >>> 15; return Math.imul(h, 2654435761) >>> 0; };
+  const ult = (k) => /^(tutt[aei]\b|nessun|entramb|sono equivalenti|solo la prima)/i.test(ex.opzioni[k]) ? 1 : 0;
+  return (ex.opzioni || []).map((_, k) => k).sort((a, b) => ult(a) - ult(b) || (ult(a) ? a - b : peso(a) - peso(b)));
+};
+const LETTERE = "ABCDEFGHIJ";
+function pEsercizio(ex, i, id) {
+  const q = String(ex.domanda || "").replace(/_{3,}/g, "______________"), corpo = [];
+  if (ex.tipo === "multipla") pOrdine(ex, id + i).forEach((k, n) => corpo.push({ columns: [{ width: 16, text: LETTERE[n], bold: true, color: P_BLU }, { width: "*", text: pRun(ex.opzioni[k]) }], margin: [0, 1, 0, 3] }));
+  else if (ex.tipo === "vf") corpo.push({ text: [...pRun("\u2610"), "  Vero          ", ...pRun("\u2610"), "  Falso"] });
+  else if (ex.tipo === "numerico") corpo.push({ text: pRun("Risposta: ______________ " + (ex.unita || "")), color: P_GRIGIO, margin: [0, 4, 0, 0] });
+  else if (ex.tipo === "completa") { if (!/_{3,}/.test(ex.domanda)) corpo.push({ text: "Risposta: ______________________________", color: P_GRIGIO, margin: [0, 4, 0, 0] }); }
+  else if (ex.tipo === "mossa") corpo.push(pScacchiera(ex.fen, 170), { text: "Mossa: ______________", color: P_GRIGIO });
+  else if (ex.tipo === "aperta") corpo.push(pRighe(5));
+  return { columns: [{ width: 24, text: String(i + 1), font: "Titolo", fontSize: 13, color: P_BLU }, { width: "*", stack: [{ text: pRun(q), bold: true, margin: [0, 1, 0, 5] }, ...corpo] }], unbreakable: true, margin: [0, 0, 0, 14] };
+}
+function pSoluzione(ex, i, id) {
+  let g = fmtCorrect(ex); if (ex.tipo === "multipla") g = LETTERE[pOrdine(ex, id + i).indexOf(Number(ex.risposta))] + ". " + g;
+  return { columns: [{ width: 24, text: String(i + 1), font: "Titolo", fontSize: 12, color: P_BLU }, { width: "*", stack: [{ text: pRun(ex.tipo === "aperta" ? "Traccia della risposta" : g), bold: true }, ...(ex.spiegazione ? [{ text: pRun(ex.spiegazione), color: "#4A4E70", margin: [0, 2, 0, 0] }] : [])] }], unbreakable: true, margin: [0, 0, 0, 9] };
+}
+const pDataLunga = () => new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+const pGradini = (colore) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 487 120">${Array.from({ length: 7 }, (_, k) => `<rect x="${k * 69.6}" y="${102 - k * 17}" width="69.7" height="${18 + k * 17}" fill="${k === 6 ? "#FFD23F" : colore}" fill-opacity="${k === 6 ? 1 : 0.22 + k * 0.13}"/>`).join("")}</svg>`;
+
+// titolo e prima voce restano insieme; un blocco indivisibile dentro un altro farebbe sparire il testo
+const pInsieme = (titoli, voci) => [{ stack: [...titoli.map((t) => ({ ...t, headlineLevel: undefined })), { ...voci[0], unbreakable: false }], unbreakable: true }, ...voci.slice(1)];
+function pDocumento(titolo, content) {
+  return {
+    pageSize: "A4", pageMargins: [54, 54, 54, 58], content, info: { title: titolo, creator: "Gradus" },
+    defaultStyle: { font: "Testo", fontSize: 10.5, lineHeight: 1.28, color: P_INK },
+    styles: { h1: { font: "Titolo", fontSize: 27, lineHeight: 1.05 }, h2: { font: "Titolo", fontSize: 19, lineHeight: 1.1, margin: [0, 14, 0, 8] }, h3: { font: "Titolo", fontSize: 14, margin: [0, 10, 0, 4] }, h4: { fontSize: 11.5, bold: true, margin: [0, 6, 0, 3] }, nota: { fontSize: 9.5, color: P_GRIGIO } },
+    footer: (p, n) => ({ columns: [{ text: pRun(titolo) }, { text: `${p} di ${n}`, alignment: "right", width: 60 }], fontSize: 8.5, color: P_GRIGIO, margin: [54, 22, 54, 0] }),
+    // un titolo non resta mai da solo in fondo alla pagina
+    pageBreakBefore: (n, dopo) => !!n.headlineLevel && !n.pageBreak && n.startPosition.verticalRatio > 0.88 || !!n.headlineLevel && dopo.length === 0 && n.startPosition.verticalRatio > 0.6,
+  };
+}
+
+function docDispensa(d, lezioni, o) {
+  const una = lezioni.length === 1, aree = areaList(d).filter((a) => lezioni.some((l) => l.area === a.id));
+  const titolo = una ? lezioni[0].titolo : aree.length === 1 ? aree[0].nome : "Dispensa di studio";
+  const cosa = [o.teoria && "teoria", o.lessico && lezioni.some((l) => (l.vocaboli || []).length) && "lessico", o.appunti && lezioni.some((l) => d.note[l.id]) && "appunti", o.esercizi && "esercizi", o.esercizi && o.soluzioni && "soluzioni"].filter(Boolean).join(", ");
+  const c = [], sol = [];
+  if (!una) {
+    c.push({ svg: pGradini(aree.length === 1 ? aree[0].colore : P_BLU), width: P_LARGO, margin: [0, 40, 0, 34] },
+      { text: pRun(titolo), style: "h1", fontSize: 36 },
+      { text: pRun(`${lezioni.length} lezioni con ${cosa}. ${pDataLunga()}.`), color: P_GRIGIO, fontSize: 12, margin: [0, 10, 0, 0] },
+      { toc: { title: { text: "Indice", style: "h2", pageBreak: "before", margin: [0, 0, 0, 10] } } });
+  }
+  aree.forEach((a) => {
+    let primaArea = !una && aree.length > 1;
+    lezioni.filter((l) => l.area === a.id).forEach((l) => {
+      const es = Array.isArray(l.esercizi) ? l.esercizi : [], voc = Array.isArray(l.vocaboli) ? l.vocaboli : [];
+      if (primaArea) c.push({ text: pRun(a.nome), color: a.colore, bold: true, pageBreak: "before", tocItem: true, tocStyle: { bold: true }, tocMargin: [0, 10, 0, 2] });
+      else c.push({ text: pRun(a.nome), color: a.colore, bold: true, ...(una ? {} : { pageBreak: "before" }) });
+      primaArea = false;
+      c.push({ text: pRun(l.titolo), style: "h1", margin: [0, 2, 0, 5], ...(una ? {} : { tocItem: true, tocMargin: [aree.length > 1 ? 12 : 0, 2, 0, 2] }) },
+        { text: pRun([l.livello, l.argomento, una && pDataLunga()].filter(Boolean).join(", ")), color: P_GRIGIO },
+        { canvas: [{ type: "rect", x: 0, y: 0, w: 46, h: 4, color: a.colore }], margin: [0, 8, 0, 12] });
+      if (o.teoria) c.push(...pTeoria(l.teoria));
+      if (o.appunti && d.note[l.id]) c.push(pBox([{ text: "I miei appunti", bold: true, margin: [0, 0, 0, 3] }, { text: pRun(d.note[l.id]) }], { fondo: "#FFF8DC", margin: [0, 10, 0, 10] }));
+      if (o.lessico && voc.length) c.push(pH("Lessico", 2), pTabella(voc.map((v) => [{ runs: pRun(v.de, { bold: true }) }, v.it, { runs: pRun(v.esempio || "", { italics: true, color: P_GRIGIO }) }]), { testa: false, widths: ["auto", "auto", "*"] }));
+      if (o.esercizi && es.length) {
+        const voci = es.map((ex, i) => pEsercizio(ex, i, l.id));
+        c.push(...pInsieme([pH("Esercizi", 2)], voci));
+        if (o.soluzioni) { const ris = es.map((ex, i) => pSoluzione(ex, i, l.id)); sol.push(...pInsieme(una ? [] : [pH(l.titolo, 3)], ris)); }
+      }
+      // senza margine in coda: se la pagina è piena, il salto successivo lascerebbe un foglio bianco
+      const fine = c[c.length - 1]; if (Array.isArray(fine.margin)) fine.margin = [fine.margin[0], fine.margin[1], fine.margin[2], 0];
+    });
+  });
+  if (sol.length) c.push({ text: "Soluzioni", style: "h1", pageBreak: "before", margin: [0, 0, 0, 14], ...(una ? {} : { tocItem: true, tocStyle: { bold: true }, tocMargin: [0, 10, 0, 2] }) }, ...sol);
+  return { titolo: una || aree.length > 1 ? titolo : titolo + ", dispensa", doc: pDocumento(titolo, c) };
+}
+
+function docReport(d) {
+  const oggi = today(), val = quesitiValidi(d), pc = (a, b) => (b ? Math.round(a / b * 100) + "%" : "–");
+  const mese = Object.entries(d.diario).filter(([k]) => k >= addDays(oggi, -29)).map(([, v]) => v), som = (k) => mese.reduce((s, x) => s + (x[k] || 0), 0);
+  const giorni = Object.keys(d.attivita).filter((k) => k >= addDays(oggi, -29)).length, forte = (x) => (x.q.box || 1) >= 4;
+  const gg = (k) => (k ? k.split("-").reverse().join("/") : "–");
+  const cifre = [[streak(d.attivita), "giorni di fila"], [giorni, "giorni di studio su 30"], [pc(som("g"), som("e")), "risposte giuste in 30 giorni"], [`${val.filter(forte).length} su ${val.length}`, "domande consolidate"]];
+  const sett = Array.from({ length: 12 }, (_, i) => { const k = addDays(lunedi(oggi), -7 * (11 - i)); return { k, n: totSettimana(d, k) }; }), max = Math.max(1, ...sett.map((x) => x.n));
+  const c = [{ text: "Report dei progressi", style: "h1" }, { text: pDataLunga(), color: P_GRIGIO, margin: [0, 4, 0, 16] },
+    { columns: cifre.map(([n, t]) => ({ stack: [{ text: String(n), font: "Titolo", fontSize: 24, color: P_BLU }, { text: t, fontSize: 9.5, color: P_GRIGIO }] })), columnGap: 12, margin: [0, 0, 0, 10] },
+    pH("Per area", 2),
+    pTabella([["Area", "Lezioni svolte", "Media", "Domande consolidate", "Risposte giuste"], ...areaList(d).map((a) => {
+      const ls = lessonsOf(d, a.id), f = ls.filter((l) => d.progress[l.id]), q = val.filter((x) => x.a.id === a.id), ok = q.reduce((s, x) => s + (x.q.ok || 0), 0), ko = q.reduce((s, x) => s + (x.q.ko || 0), 0);
+      return [{ runs: pRun(a.nome, { bold: true }) }, `${f.length} su ${ls.length}`, f.length ? Math.round(f.reduce((s, l) => s + (d.progress[l.id].best || 0), 0) / f.length) + "%" : "–", q.length ? `${q.filter(forte).length} su ${q.length}` : "–", pc(ok, ok + ko)];
+    })], { widths: ["*", "auto", "auto", "auto", "auto"], allinea: ["left", "right", "right", "right", "right"] }),
+    { unbreakable: true, stack: [pH("Risposte per settimana", 2),
+      { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 487 120"><line x1="0" x2="487" y1="100" y2="100" stroke="${P_LINEA}"/>${sett.map((x, i) => { const h = x.n / max * 80, X = i * 40.6 + 4; return (x.n ? `<rect x="${X}" y="${100 - h}" width="32" height="${h}" rx="3" fill="${i === 11 ? "#FFD23F" : P_BLU}"/><text x="${X + 16}" y="${95 - h}" font-size="9" text-anchor="middle" fill="${P_INK}" font-family="Testo">${x.n}</text>` : "") + `<text x="${X + 16}" y="113" font-size="8.5" text-anchor="middle" fill="${P_GRIGIO}" font-family="Testo">${gg(x.k).slice(0, 5)}</text>`; }).join("")}</svg>`, width: P_LARGO },
+      { text: `Dal lunedì indicato; in giallo la settimana in corso. Obiettivo: ${obiettivo(d)} a settimana.`, style: "nota", margin: [0, 2, 0, 6] }] }];
+  const fatte = areaList(d).flatMap((a) => lessonsOf(d, a.id).filter((l) => d.progress[l.id]).map((l) => ({ a, l, p: d.progress[l.id] })));
+  c.push(pH("Lezioni svolte", 2));
+  if (!fatte.length) c.push({ text: "Nessuna lezione svolta finora.", color: P_GRIGIO });
+  else c.push(pTabella([["Lezione", "Area", "Tentativi", "Ultima volta", "Ultimo", "Migliore"], ...fatte.map(({ a, l, p }) => [{ runs: pRun(l.titolo, { bold: true }) }, a.nome, String((p.storico || [1]).length), gg(p.ultimo), (p.last ?? p.best ?? 0) + "%", (p.best || 0) + "%"])], { widths: ["*", "auto", "auto", "auto", "auto", "auto"], allinea: ["left", "left", "right", "right", "right", "right"] }));
+  const prove = Object.values(d.prove).filter((p) => p && d.areas[p.a]).sort((x, y) => String(y.d).localeCompare(String(x.d)));
+  if (prove.length) c.push(pH("Prove di livello", 2), pTabella([["Prova", "Data", "Risultato", "Esito"], ...prove.map((p) => [{ runs: pRun(`${d.areas[p.a].nome}, ${p.liv}`, { bold: true }) }, gg(p.d), p.p + "%", p.ok ? "Superata" : "Non superata"])], { widths: ["*", "auto", "auto", "auto"], allinea: ["left", "right", "right", "left"] }));
+  const err = val.filter((x) => (x.q.ko || 0) > 0 && (x.q.box || 1) <= 2).sort((x, y) => y.q.ko - x.q.ko);
+  c.push(pH("Errori da rivedere", 2));
+  if (!err.length) c.push({ text: "Nessun errore in sospeso.", color: P_GRIGIO });
+  else c.push(...(err.length > 30 ? [{ text: `Le 30 domande più sbagliate, su ${err.length}.`, style: "nota", margin: [0, 0, 0, 8] }] : []), ...err.slice(0, 30).map((x) => {
+    const ct = contestoDi(x.l, x.q.i);
+    return { unbreakable: true, margin: [0, 0, 0, 12], stack: [{ text: pRun(`${x.a.nome}, ${x.l.titolo}. ${x.q.ko} ${x.q.ko === 1 ? "errore" : "errori"}`), style: "nota" }, ...(ct ? [{ text: pRun(ct), color: "#4A4E70" }] : []), { text: pRun(String(x.ex.domanda).replace(/_{3,}/g, "________")), bold: true, margin: [0, 1, 0, 2] }, ...(x.ex.fen ? [pScacchiera(x.ex.fen, 130)] : []),
+      { text: [{ text: "Risposta: ", bold: true, color: "#0B8457" }, ...pRun(fmtCorrect(x.ex))] }, ...(x.ex.spiegazione ? [{ text: pRun(x.ex.spiegazione), color: "#4A4E70" }] : [])] };
+  }));
+  return { titolo: "Report dei progressi", doc: pDocumento("Report dei progressi", c) };
+}
+
+/* --- la pagina --- */
+const inOrdine = (d, a) => { const lv = livelliOf(a), p = (l) => { const k = lv.indexOf(l.livello); return k < 0 ? 99 : k; }; return lessonsOf(d, a.id).map((l, i) => [l, i]).sort((x, y) => p(x[0]) - p(y[0]) || x[1] - y[1]).map((x) => x[0]); };
+function CreaPdf({ data, param }) {
+  const [tipo, idGrezzo] = param.split("/"), id = decodeURIComponent(idGrezzo || "");
+  const [modo, setModo] = useState(tipo === "report" ? "report" : "dispensa");
+  const [sel, setSel] = useState(() => new Set(tipo === "lezione" && data.lessons[id] ? [id] : tipo === "area" ? lessonsOf(data, id).map((l) => l.id) : []));
+  const [aperta, setAperta] = useState(tipo === "lezione" && data.lessons[id] ? "" : tipo === "area" ? id : "");
+  const [o, setO] = useState({ teoria: true, lessico: true, appunti: true, esercizi: true, soluzioni: true });
+  const [st, setSt] = useState({ fase: "" });
+  const giro = useRef(0);
+  const url = st.url; useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const azzera = () => { giro.current++; setSt({ fase: "" }); };
+  const cambia = (ids, dentro) => { const n = new Set(sel); ids.forEach((k) => (dentro ? n.add(k) : n.delete(k))); setSel(n); azzera(); };
+  const opz = (k) => (e) => { setO({ ...o, [k]: e.target.checked }); azzera(); };
+  const scelte = areaList(data).flatMap((a) => inOrdine(data, a)).filter((l) => sel.has(l.id));
+  const vuoto = modo === "dispensa" && (!scelte.length || !(o.teoria || o.esercizi || (o.lessico && scelte.some((l) => (l.vocaboli || []).length)) || (o.appunti && scelte.some((l) => data.note[l.id]))));
+  const crea = async () => {
+    const mio = ++giro.current; setSt({ fase: "attesa" });
+    try {
+      const { titolo, doc } = modo === "report" ? docReport(data) : docDispensa(data, scelte, o);
+      const blob = await creaPdf(doc); if (mio !== giro.current) return;
+      const nome = ("Gradus - " + titolo).normalize("NFC").replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 90) + (modo === "report" ? " " + today() : "") + ".pdf";
+      const file = new File([blob], nome, { type: "application/pdf" });
+      setSt({ fase: "pronto", nome, file, url: URL.createObjectURL(blob), kb: Math.max(1, Math.round(blob.size / 1024)) });
+    } catch (e) { if (mio === giro.current) setSt({ fase: "errore", msg: e.message }); }
+  };
+  const condivide = st.file && matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [st.file] });
+  const condividi = () => navigator.share({ files: [st.file] }).catch(() => {});
+  const indietro = tipo === "lezione" ? ["lezione/" + idGrezzo, "Lezione"] : tipo === "area" ? ["area/" + idGrezzo, "Area"] : tipo === "report" ? ["progressi", "Progressi"] : ["aree", "Aree"];
+  return (
+    <div className="creapdf">
+      <a className="back" href={"#/" + indietro[0]}><Icon n="back" />{indietro[1]}</a>
+      <h1 className="page">Crea un PDF</h1>
+      <div className="seg" role="group" aria-label="Tipo di PDF">
+        {[["dispensa", "Lezioni"], ["report", "Report dei progressi"]].map(([k, t]) => <button key={k} aria-pressed={modo === k} onClick={() => { setModo(k); azzera(); }}>{t}</button>)}
+      </div>
+      {modo === "report" ? <p className="lede">Risultati per area, risposte per settimana, lezioni svolte, prove di livello e gli errori da rivedere con la spiegazione.</p> : <>
+        <h2 className="sec">Quali lezioni</h2>
+        {areaList(data).map((a) => {
+          const ls = inOrdine(data, a); if (!ls.length) return null;
+          const n = ls.filter((l) => sel.has(l.id)).length;
+          return (
+            <div key={a.id} className="pdf-area">
+              <div className="pdf-riga">
+                <label className="check"><input type="checkbox" checked={n === ls.length} ref={(e) => { if (e) e.indeterminate = n > 0 && n < ls.length; }} onChange={() => cambia(ls.map((l) => l.id), n < ls.length)} /><span><b>{a.nome}</b><small>{n ? `${n} di ${ls.length} scelte` : `${ls.length} lezioni`}</small></span></label>
+                <button className="btn small ghost" aria-expanded={aperta === a.id} aria-label={(aperta === a.id ? "Chiudi " : "Scegli le lezioni di ") + a.nome} onClick={() => setAperta(aperta === a.id ? "" : a.id)}>{aperta === a.id ? "Chiudi" : "Scegli"}</button>
+              </div>
+              {aperta === a.id && <div className="pdf-lez">{ls.map((l) => <label key={l.id} className="check"><input type="checkbox" checked={sel.has(l.id)} onChange={(e) => cambia([l.id], e.target.checked)} /><span>{l.titolo}<small>{l.livello}</small></span></label>)}</div>}
+            </div>
+          );
+        })}
+        <h2 className="sec">Che cosa metterci</h2>
+        <div className="pdf-opz">
+          {[["teoria", "Teoria"], ["appunti", "I tuoi appunti"], ["lessico", "Lessico"], ["esercizi", "Esercizi"]].map(([k, t]) => <label key={k} className="check"><input type="checkbox" checked={o[k]} onChange={opz(k)} />{t}</label>)}
+          <label className="check"><input type="checkbox" checked={o.esercizi && o.soluzioni} disabled={!o.esercizi} onChange={opz("soluzioni")} />Soluzioni, in fondo</label>
+        </div>
+      </>}
+      <div className="pdf-fine" aria-live="polite">
+        {st.fase === "pronto" ? <>
+          <p><b>Il PDF è pronto.</b><span className="muted small">{st.nome}, {fmtNum(st.kb)} KB</span></p>
+          <div className="row">
+            {condivide && <button className="btn" onClick={condividi}>Salva o condividi</button>}
+            <a className={"btn" + (condivide ? " ghost" : "")} href={st.url} download={st.nome}>Scarica</a>
+          </div></> : <>
+          {st.fase === "errore" && <p className="err">{st.msg}</p>}
+          <button className="btn" disabled={vuoto || st.fase === "attesa"} onClick={crea}>{st.fase === "attesa" ? "Preparo il PDF…" : modo === "report" ? "Crea il report" : scelte.length > 1 ? `Crea il PDF con ${scelte.length} lezioni` : "Crea il PDF"}</button>
+          {st.fase === "attesa" && modo === "dispensa" && scelte.length > 15 && <p className="muted small">Sono tante lezioni: può volerci mezzo minuto.</p>}
+          {vuoto && <p className="muted small">{scelte.length ? "Scegli almeno un contenuto." : "Scegli almeno una lezione."}</p>}
+        </>}
+      </div>
+    </div>
+  );
+}
+
 function useRoute() {
   const parse = () => { const h = location.hash.replace(/^#\/?/, ""); const [name, ...rest] = h.split("/"); return { name: name || "oggi", param: rest.join("/") }; };
   const [r, setR] = useState(parse);
@@ -5266,7 +5581,7 @@ function App() {
   if (mode === "cloud" && !user) return <Login auth={fb.current.auth} />;
   if (!data) return <div className="center"><div className="brand" style={{ fontSize: 36 }}><Logo />Gradus</div><p className="muted">Caricamento…</p></div>;
 
-  const tab = ["area", "lezione", "tattica", "prova"].includes(route.name) ? "aree" : route.name === "allena" ? "ripasso" : route.name;
+  const tab = route.name === "pdf" ? (route.param === "report" ? "progressi" : "aree") : ["area", "lezione", "tattica", "prova"].includes(route.name) ? "aree" : route.name === "allena" ? "ripasso" : route.name;
   let page;
   switch (route.name) {
     case "aree": page = <Aree data={data} />; break;
@@ -5277,6 +5592,7 @@ function App() {
     case "allena": page = <Allena key={route.param} data={data} areaId={decodeURIComponent(route.param)} apply={apply} notify={notify} />; break;
     case "prova": page = <Prova key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
     case "risposte": page = <Risposte data={data} apply={apply} notify={notify} />; break;
+    case "pdf": page = <CreaPdf key={route.param} data={data} param={route.param} />; break;
     case "progressi": page = <Progressi data={data} />; break;
     case "contenuti": page = <Contenuti key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
     case "opzioni": page = <Opzioni data={data} apply={apply} notify={notify} mode={mode} user={user} auth={fb.current && fb.current.auth} controlla={controllaOra} />; break;
