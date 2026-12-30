@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.7 (30 dic 2026): tutor collegato su tutti i dispositivi";</script>
+<script>window.APP_VER = "2.8 (30 dic 2026): Opzioni più semplici";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3684,9 +3684,9 @@ function Risposte({ data, apply, notify }) {
     </>
   );
 }
-function OpzioniAgenti({ data, notify }) {
+function OpzioniAgenti({ data, notify, onAccesso }) {
   const [t, setT] = useState(""); const [ok, setOk] = useState(!!agToken()); const [cond, setCond] = useState("");
-  const controlla = async (nuovo) => { if (!AG.condividi) return ""; const x = await AG.condividi(nuovo); setCond(x); setOk(!!agToken()); return x; };
+  const controlla = async (nuovo) => { if (!AG.condividi) return ""; const x = await AG.condividi(nuovo); setCond(x); onAccesso(x); setOk(!!agToken()); return x; };
   useEffect(() => { controlla(); }, []);
   const scollega = async () => {
     if (!confirm(cond === "ok" ? "Scollegare gli agenti da tutti i tuoi dispositivi?" : "Scollegare gli agenti da questo dispositivo?")) return;
@@ -5051,6 +5051,7 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
   const o = opts(data);
   const [cfgTxt, setCfgTxt] = useState("");
   const [cfgErr, setCfgErr] = useState("");
+  const [accesso, setAccesso] = useState(""); // "aperto" se le regole del database non proteggono ancora i dati
   const [restore, setRestore] = useState("");
   const [profilo, setProfilo] = useState(o.profilo);
   const localData = mode === "cloud" ? lsGet("gradus_data") : null;
@@ -5073,11 +5074,15 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
     if (!upd.meta) upd.meta = { seedVersion: SEED_VERSION };
     apply(upd); setRestore(""); notify("Backup ripristinato.");
   };
-  const unisciLocali = () => {
-    const d = normalize(localData); const upd = {};
+  const daUnire = () => {
+    const upd = {}; if (!localData) return upd;
+    const d = normalize(localData);
     ["areas", "lessons", "progress", "vocab", "attivita", "sblocchi", "quesiti", "diario", "note", "prove", "tattica"].forEach((k) => Object.keys(d[k]).forEach((id) => { if (!data[k][id]) upd[k + "/" + id] = d[k][id]; }));
-    if (!Object.keys(upd).length) { notify("Non c'è niente di nuovo da trasferire."); return; }
-    apply(upd); notify("Dati del dispositivo trasferiti nel cloud.");
+    return upd;
+  };
+  const nuoviLocali = useMemo(() => Object.keys(daUnire()).length > 0, [data]);
+  const unisciLocali = () => {
+    apply(daUnire()); notify("Dati del dispositivo trasferiti nel cloud.");
   };
   const eliminaArea = (a) => {
     if (!confirm(`Eliminare l'area «${a.nome}», tutte le sue lezioni e i risultati?`)) return;
@@ -5102,18 +5107,18 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
       <h2 className="sec">Sincronizzazione</h2>
       {mode === "cloud" ? (
         <div className="panel">
-          <p style={{ marginTop: 0 }}>I dati sono salvati su Firebase e sincronizzati tra i dispositivi{user && user.email ? `, con l'account ${user.email}` : ""}.</p>
+          <p style={{ marginTop: 0 }}>I dati sono sincronizzati tra i tuoi dispositivi{user && user.email ? <>, con l'account <b>{user.email}</b></> : null}.</p>
           <div className="row">
             <button className="btn ghost small" onClick={() => { if (!auth) return; const uid = user && user.uid; if (uid && leggiCoda(uid).length && !confirm("Ci sono modifiche non ancora sincronizzate. Restano su questo dispositivo e partiranno al prossimo accesso. Uscire?")) return; auth.signOut().then(() => { if (uid) lsSet(cacheKey(uid), null); location.reload(); }); }}>Esci</button>
             {!FIREBASE_CONFIG && <button className="btn ghost small" onClick={() => { if (confirm("Rimuovere la configurazione Firebase da questo dispositivo?")) { lsSet("gradus_fbconfig", null); location.reload(); } }}>Rimuovi la configurazione</button>}
-            {localData && <button className="btn ghost small" onClick={unisciLocali}>Trasferisci i dati di questo dispositivo</button>}
+            {nuoviLocali && <button className="btn ghost small" onClick={unisciLocali}>Trasferisci i dati di questo dispositivo</button>}
           </div>
-          <details style={{ marginTop: 14 }}>
+          {accesso === "aperto" && <details style={{ marginTop: 14 }}>
             <summary>Fai entrare solo questo account</summary>
             <p className="small">Con le regole iniziali del database può leggere e scrivere chiunque si registri. Queste fanno entrare solo te. Copiale in Firebase, progetto gradus, Realtime Database, scheda Regole, e pubblicale.</p>
             <pre className="code">{mieRegole}</pre>
             <div className="row"><button className="btn small" onClick={async () => notify((await copyText(mieRegole)) ? "Regole copiate." : "Copia non riuscita.")}>Copia le regole</button><a className="btn small ghost" href="https://console.firebase.google.com/project/gradus-2bbbe/database/gradus-2bbbe-default-rtdb/rules" target="_blank" rel="noopener">Apri Firebase</a></div>
-          </details>
+          </details>}
         </div>
       ) : (
         <div className="panel">
@@ -5136,7 +5141,7 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
       )}
 
       <h2 className="sec">Tutor e correttore</h2>
-      <OpzioniAgenti data={data} notify={notify} />
+      <OpzioniAgenti data={data} notify={notify} onAccesso={setAccesso} />
 
       <h2 className="sec">Blocco dell'app</h2>
       <p className="muted small" style={{ marginTop: 0 }}>Vale solo su questo dispositivo: attivalo su ognuno.</p>
@@ -5203,7 +5208,7 @@ function Login({ auth }) {
         {err && <p className="err">{err}</p>}
         <div className="row" style={{ marginTop: 12 }}>
           <button className="btn" disabled={busy || !email || !pw} onClick={() => run(false)}>Accedi</button>
-          <button className="btn ghost" disabled={busy || !email || !pw} onClick={() => run(true)}>Crea l'account</button>
+          {!FIREBASE_CONFIG && <button className="btn ghost" disabled={busy || !email || !pw} onClick={() => run(true)}>Crea l'account</button>}
         </div>
         {!FIREBASE_CONFIG && <p style={{ marginTop: 26 }}><button className="linkbtn" onClick={() => { if (confirm("Rimuovere la configurazione Firebase e usare Gradus solo su questo dispositivo?")) { lsSet("gradus_fbconfig", null); location.reload(); } }}>Usa Gradus senza sincronizzazione</button></p>}
       </div>
