@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.6 (29 dic 2026): dispense e report in PDF";</script>
+<script>window.APP_VER = "2.7 (30 dic 2026): tutor collegato su tutti i dispositivi";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3545,9 +3545,25 @@ function promptSpiega(d, l, area, dubbio) {
 /* ================= Agenti: tutor e correttore =================
    La domanda va in agenti/<id>; GitHub avvia il workflow agenti.yml di questa repo, che scrive la risposta nello stesso punto.
    agenti/<id> = { tipo, ctx, lezione, titolo, domanda, prompt, stato: attesa|fatta|errore, risposta, voto, ts, letta } */
-const AG_CASA = "gradus/actions/workflows/agenti.yml", AG_ARGO = "argo/actions/workflows/gradus.yml"; // la seconda serve solo a chi non ha ancora cambiato token
-const agUrl = (casa) => "https://api.github.com/repos/davidelodi18/" + (casa || (lsGet("gradus_agenti_casa") ? AG_CASA : AG_ARGO));
-const AG_TOKEN = "gradus_agenti_token"; // resta su questo dispositivo, mai nel database
+const agUrl = "https://api.github.com/repos/davidelodi18/gradus/actions/workflows/agenti.yml";
+const AG_TOKEN = "gradus_agenti_token";
+// Il token viaggia tra i dispositivi solo in riservato/<uid>, fuori dai dati e dai backup, e solo se le regole lo proteggono davvero.
+// Restituisce "ok" se è condiviso, "aperto" se le regole vanno ancora pubblicate, "rete" se non si è potuto controllare.
+async function agSincronizza(db, uid, nuovo) {
+  const negato = (e) => /permission/i.test((e && (e.code || "") + " " + e.message) || "");
+  const entro = (p) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error("tempo")), 12000))]);
+  try {
+    // con le regole giuste il posto di un altro utente è vietato: se si legge, il database è aperto
+    try { await entro(db.ref("riservato/controllo").once("value")); return "aperto"; } catch (e) { if (!negato(e)) return "rete"; }
+    const mio = db.ref("riservato/" + uid + "/agenti");
+    if (nuovo === undefined) {
+      const v = (await entro(mio.once("value"))).val();
+      if (v && typeof v.t === "string") { lsSet(AG_TOKEN, v.t || null); return "ok"; }
+      nuovo = agToken(); if (!nuovo) return "ok";
+    }
+    await entro(mio.set({ t: nuovo, ts: Date.now() })); return "ok";
+  } catch (e) { return negato(e) ? "aperto" : "rete"; }
+}
 const agToken = () => lsGet(AG_TOKEN) || "";
 const agTesta = (t) => ({ Authorization: "Bearer " + t, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" });
 const AG = { scrivi: null }; // l'app collega qui la scrittura sul database
@@ -3555,7 +3571,7 @@ const agPronto = () => !!(AG.scrivi && agToken());
 const agLista = (d, f) => Object.entries(d.agenti).filter(([, v]) => v && v.ts && f(v)).map(([k, v]) => ({ ...v, k })).sort((a, b) => a.ts - b.ts);
 async function agAvvia(id) {
   let r;
-  try { r = await fetch(agUrl() + "/dispatches", { method: "POST", headers: { ...agTesta(agToken()), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { id } }) }); }
+  try { r = await fetch(agUrl + "/dispatches", { method: "POST", headers: { ...agTesta(agToken()), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { id } }) }); }
   catch (e) { throw new Error("GitHub non è raggiungibile. Controlla la connessione."); }
   if (!r.ok) throw new Error(r.status === 401 ? "Il token GitHub non è più valido: ricollega gli agenti in Opzioni." : r.status === 403 || r.status === 404 ? "Il token non può avviare gli agenti: ricollegali in Opzioni." : "GitHub non ha avviato l'agente (errore " + r.status + ").");
 }
@@ -3669,15 +3685,23 @@ function Risposte({ data, apply, notify }) {
   );
 }
 function OpzioniAgenti({ data, notify }) {
-  const [t, setT] = useState(""); const [ok, setOk] = useState(!!agToken()); const [vecchio, setVecchio] = useState(!!agToken() && !lsGet("gradus_agenti_casa")); const [prova, setProva] = useState(false);
+  const [t, setT] = useState(""); const [ok, setOk] = useState(!!agToken()); const [cond, setCond] = useState("");
+  const controlla = async (nuovo) => { if (!AG.condividi) return ""; const x = await AG.condividi(nuovo); setCond(x); setOk(!!agToken()); return x; };
+  useEffect(() => { controlla(); }, []);
+  const scollega = async () => {
+    if (!confirm(cond === "ok" ? "Scollegare gli agenti da tutti i tuoi dispositivi?" : "Scollegare gli agenti da questo dispositivo?")) return;
+    if (cond === "ok" && (await controlla("")) !== "ok") { setCond("ok"); notify("Non riesco a scollegarli: verifica la connessione."); return; }
+    lsSet(AG_TOKEN, null); setOk(false);
+  };
+  const [prova, setProva] = useState(false);
   const collega = async () => {
     const tok = t.trim().replace(/^Bearer\s+/i, "");
     if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) { notify("Questo non sembra un token GitHub: inizia con github_pat_."); return; }
     setProva(true);
     try {
       // la repo è pubblica: la lettura riesce con qualunque token, quindi si prova il permesso di avvio con un id non valido, che non fa nulla
-      const r = await fetch(agUrl(AG_CASA) + "/dispatches", { method: "POST", headers: { ...agTesta(tok), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: {} }) });
-      if (r.ok || r.status === 422) { lsSet(AG_TOKEN, tok); lsSet("gradus_agenti_casa", true); setT(""); setOk(true); setVecchio(false); notify("Tutor e correttore collegati."); }
+      const r = await fetch(agUrl + "/dispatches", { method: "POST", headers: { ...agTesta(tok), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: {} }) });
+      if (r.ok || r.status === 422) { lsSet(AG_TOKEN, tok); setT(""); setOk(true); notify("Tutor e correttore collegati."); controlla(tok); }
       else notify(r.status === 401 ? "Token scaduto o non valido." : "Questo token non può avviare gli agenti: serve la repo gradus con il permesso Actions in lettura e scrittura.");
     } catch (e) { notify("Non riesco a controllare: verifica la connessione."); }
     setProva(false);
@@ -3697,14 +3721,14 @@ function OpzioniAgenti({ data, notify }) {
   );
   if (ok) return (
     <>
-      <p style={{ marginTop: 0 }}>Collegati su questo dispositivo. Il tutor risponde sotto le lezioni e sugli errori, il correttore dà il voto alle risposte aperte.</p>
-      <div className="row"><a className="btn ghost" href="#/risposte">Vedi le risposte</a><button className="btn ghost" onClick={() => { if (confirm("Scollegare gli agenti da questo dispositivo?")) { lsSet(AG_TOKEN, null); lsSet("gradus_agenti_casa", null); setOk(false); setVecchio(false); } }}>Scollega</button></div>
-      {vecchio && <details style={{ marginTop: 14 }} open><summary>Passa al token dedicato</summary><p className="small">Qui c'è ancora il token di Argo. Con quello nuovo Gradus può avviare solo i propri agenti.</p>{modulo}</details>}
+      <p style={{ marginTop: 0 }}>{cond === "ok" ? "Collegati su tutti i dispositivi in cui entri con questo account." : "Collegati su questo dispositivo."} Il tutor risponde sotto le lezioni e sugli errori, il correttore dà il voto alle risposte aperte.</p>
+      {cond === "aperto" && <p className="note">Per averli anche sugli altri dispositivi pubblica prima le regole: sono qui sopra, in «Fai entrare solo questo account».</p>}
+      <div className="row"><a className="btn ghost" href="#/risposte">Vedi le risposte</a><button className="btn ghost" onClick={scollega}>Scollega</button></div>
     </>
   );
   return (
     <>
-      <p className="muted small" style={{ marginTop: 0 }}>Rispondono dentro l'app con il tuo abbonamento Claude. Il token apre solo gli agenti di Gradus e resta su questo dispositivo.</p>
+      <p className="muted small" style={{ marginTop: 0 }}>Rispondono dentro l'app con il tuo abbonamento Claude. Il token apre solo gli agenti di Gradus. Basta inserirlo una volta: gli altri dispositivi lo ricevono dal tuo account.</p>
       {modulo}
     </>
   );
@@ -5065,7 +5089,7 @@ function Opzioni({ data, apply, notify, mode, user, auth, controlla }) {
   // l'agente può usare un altro account: se è così deve restare tra quelli ammessi
   const ammessi = user ? [...new Set([user.uid, ...Object.values(data.agenti).map((v) => v && v.da).filter(Boolean)])] : [];
   const chi = "auth != null && (" + ammessi.map((u) => `auth.uid === '${u}'`).join(" || ") + ")";
-  const mieRegole = user ? JSON.stringify({ rules: { ".read": false, ".write": false, gradus: { ".read": chi, ".write": chi } } }, null, 2) : "";
+  const mieRegole = user ? JSON.stringify({ rules: { ".read": false, ".write": false, gradus: { ".read": chi, ".write": chi }, riservato: { $uid: { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } } } }, null, 2) : "";
   const regole = '{\n  "rules": {\n    "gradus": {\n      ".read": "auth != null",\n      ".write": "auth != null"\n    }\n  }\n}';
 
   return (
@@ -5511,6 +5535,9 @@ function App() {
   const controllaOra = useCallback(async () => { setDopo(null); return controlla(); }, [controlla]);
 
   AG.scrivi = mode === "cloud" && user && fb.current ? (upd) => fb.current.db.ref(ROOT).update(clean(upd)) : null;
+  AG.condividi = AG.scrivi ? (nuovo) => agSincronizza(fb.current.db, user.uid, nuovo) : null;
+  const [, setAgenti] = useState("");
+  useEffect(() => { if (online && user && AG.condividi) AG.condividi().then((x) => setAgenti(x + agToken().length)); }, [online, user]);
   useEffect(() => { if (data && online) { const u = votiDaRegistrare(data); if (u) apply(u); } }, [data && data.agenti, online]);
   const notify = useCallback((m) => { setToast(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), 2800); }, []);
 
