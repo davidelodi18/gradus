@@ -192,6 +192,9 @@ def main():
             db("PATCH", f"agenti/{k}", tok, {"stato": "pubblicazione"}); assert esegui("pubblica", k, tok, uid)
             r = db("GET", f"agenti/{k}", tok); print("OK collaudo", r["versione"], "online", r["online"])
         finally: db("DELETE", f"agenti/{k}", tok)
+        from agente import scrivi_lezioni
+        t = time.time(); x = scrivi_lezioni(open(os.path.join(QUI, "collaudo.txt"), encoding="utf-8").read())
+        print("OK autore", round(time.time() - t), "s"); print("LEZIONE " + x)
         return
     k = "prova-modifica"; su = lambda x: db("PATCH", f"agenti/{k}", tok, x)
     try:
