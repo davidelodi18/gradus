@@ -184,18 +184,6 @@ def main():
     if len(sys.argv) != 3 or sys.argv[1] not in ("prepara", "pubblica", "scarta") or not re.fullmatch(r"[A-Za-z0-9_-]{4,40}", sys.argv[2]): sys.exit("Argomenti non validi")
     azione, rid = sys.argv[1:]; tok, uid = accedi()
     if rid != "prova": sys.exit(0 if esegui(azione, rid, tok, uid) else 1)
-    if azione == "pubblica":  # COLLAUDO
-        k = "prova-collaudo"
-        try:
-            db("PUT", f"agenti/{k}", tok, {"tipo": "modifica", "stato": "attesa", "ts": 1, "prompt": "Nel componente LezioniPronte l'anteprima scrive «1 esercizi» quando c'è un solo esercizio: deve scrivere «1 esercizio»."})
-            assert esegui("prepara", k, tok, uid); assert db("GET", f"agenti/{k}", tok)["stato"] == "proposta"
-            db("PATCH", f"agenti/{k}", tok, {"stato": "pubblicazione"}); assert esegui("pubblica", k, tok, uid)
-            r = db("GET", f"agenti/{k}", tok); print("OK collaudo", r["versione"], "online", r["online"])
-        finally: db("DELETE", f"agenti/{k}", tok)
-        from agente import scrivi_lezioni
-        t = time.time(); x = scrivi_lezioni(open(os.path.join(QUI, "collaudo.txt"), encoding="utf-8").read())
-        print("OK autore", round(time.time() - t), "s"); print("LEZIONE " + x)
-        return
     k = "prova-modifica"; su = lambda x: db("PATCH", f"agenti/{k}", tok, x)
     try:
         db("PUT", f"agenti/{k}", tok, {"tipo": "modifica", "stato": "attesa", "ts": 1, "prompt": "Pagina: lezione fin-int-obbligazioni.\nAggiungi in fondo agli esercizi un nuovo vero/falso sulla duration, con spiegazione."})
