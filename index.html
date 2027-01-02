@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.10 (2 gen 2027): lezioni su richiesta e modifiche all'app";</script>
+<script>window.APP_VER = "2.11 (2 gen 2027): Anteprima lezioni: «1 esercizio» al singolare";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5745,7 +5745,7 @@ function LezioniPronte({ v, data, apply, notify, onEsito }) {
       {v.stato === "attesa" && <Attesa v={v} notify={notify} />}
       {v.stato === "errore" && <><p className="err">{v.errore || "Qualcosa non ha funzionato."}</p><div className="row"><button className="btn small" onClick={() => agRiprova(v).catch(() => notify("Non riesco a riprovare: controlla la connessione."))}>Riprova</button><button className="btn small ghost" onClick={via}>Elimina</button></div></>}
       {r && <>
-        {lez.map((l) => <details key={l.id || l.titolo} className="anteprima"><summary><b>{l.titolo}</b><small>{[l.livello, (l.esercizi || []).length + " esercizi", l.minuti && l.minuti + " min"].filter(Boolean).join(", ")}</small></summary><Teoria md={l.teoria} /></details>)}
+        {lez.map((l) => <details key={l.id || l.titolo} className="anteprima"><summary><b>{l.titolo}</b><small>{[l.livello, (l.esercizi || []).length + ((l.esercizi || []).length === 1 ? " esercizio" : " esercizi"), l.minuti && l.minuti + " min"].filter(Boolean).join(", ")}</small></summary><Teoria md={l.teoria} /></details>)}
         {r.errors.map((e, i) => <p key={i} className="err">{e}</p>)}
         <div className="row">
           {lez.length > 0 && <button className="btn" onClick={() => { apply({ ...r.upd, ["agenti/" + v.k]: null }); onEsito(r); }}>{lez.length === 1 ? "Aggiungi la lezione" : `Aggiungi le ${lez.length} lezioni`}</button>}
