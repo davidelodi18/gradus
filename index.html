@@ -15,7 +15,7 @@ window.applicaTema = function () {
 applicaTema(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema);
 </script>
 <title>Gradus</title>
-<script>window.APP_VER = "2.9 (2 gen 2027): nuova area Investimenti";</script>
+<script>window.APP_VER = "2.10 (2 gen 2027): lezioni su richiesta e modifiche all'app";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -359,6 +359,11 @@ h3.mod{border-left:0; padding-left:0; font-family:var(--display); font-size:17px
 .stairs.big .stairs-labels{gap:6px} .stairs.big .stairs-labels b{hyphens:auto}
 @media (max-width:560px){.scala-area{padding:16px} .stairs.quattro .stairs-labels{gap:4px} .stairs.quattro .stairs-labels b{font-size:11.5px; letter-spacing:-.02em}}
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+.anteprima{border-top:1px solid var(--line); padding:10px 0} .anteprima summary small{display:block; font-weight:400; color:var(--muted); margin-left:18px}
+/* modifiche all'app */
+.mod{border-bottom:1px solid var(--line); padding-bottom:22px; margin-bottom:22px} .mod .row{margin-top:14px; align-items:center}
+.mod-foto{display:flex; gap:12px; overflow-x:auto; margin:14px 0} .mod-foto img{width:min(270px,76%); flex:none; border-radius:18px; border:1px solid var(--line)}
+.mod-ancora{margin-top:14px} .mod-ancora .btn{margin-top:8px} .mod-ok{font-weight:600; margin:10px 0 0}
 /* pagina dei PDF */
 .pdf-area{border-bottom:1px solid var(--line)}
 .pdf-riga{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0}
@@ -3736,6 +3741,7 @@ function seedUpdates(d) {
   Object.values(SEED_AREAS).forEach((a) => {
     const cur = d.areas[a.id];
     if (!cur) upd["areas/" + a.id] = a;
+    else if ((a.rev || 1) > (cur.rev || 1)) upd["areas/" + a.id] = { ...cur, nome: a.nome, descrizione: a.descrizione, livelli: a.livelli, ...(a.moduli ? { moduli: a.moduli } : {}), rev: a.rev };
     else if (ver < 2 && a.id === "controllo") upd["areas/controllo"] = { ...cur, nome: a.nome, descrizione: a.descrizione, livelli: a.livelli, moduli: a.moduli };
   });
   SEED_LESSONS.forEach((l) => {
@@ -3745,9 +3751,9 @@ function seedUpdates(d) {
       if (l.modulo && cur.modulo !== l.modulo) upd["lessons/" + l.id + "/modulo"] = l.modulo;
       if ((l.rev || 1) > (cur.rev || 1)) { upd["lessons/" + l.id + "/teoria"] = l.teoria; upd["lessons/" + l.id + "/rev"] = l.rev;
         upd["lessons/" + l.id + "/minuti"] = l.minuti;
-        // gli esercizi nuovi si accodano: quelli già svolti mantengono posizione e storico
+        // esercizi corretti o aggiunti in coda: posizione e tipo non cambiano, quindi lo storico resta valido
         const es = Array.isArray(cur.esercizi) ? cur.esercizi : [];
-        if (l.esercizi.length > es.length && es.every((x, i) => x && x.domanda === l.esercizi[i].domanda)) upd["lessons/" + l.id + "/esercizi"] = l.esercizi;
+        if (l.esercizi.length >= es.length && es.every((x, i) => x && x.tipo === l.esercizi[i].tipo)) upd["lessons/" + l.id + "/esercizi"] = l.esercizi;
       }
     }
   });
@@ -4258,7 +4264,7 @@ function promptSpiega(d, l, area, dubbio) {
 /* ================= Agenti: tutor e correttore =================
    La domanda va in agenti/<id>; GitHub avvia il workflow agenti.yml di questa repo, che scrive la risposta nello stesso punto.
    agenti/<id> = { tipo, ctx, lezione, titolo, domanda, prompt, stato: attesa|fatta|errore, risposta, voto, ts, letta } */
-const agUrl = "https://api.github.com/repos/davidelodi18/gradus/actions/workflows/agenti.yml";
+const agUrl = "https://api.github.com/repos/davidelodi18/gradus/actions/workflows/agenti.yml", agUrlMod = agUrl.replace("agenti.yml", "sviluppatore.yml");
 const AG_TOKEN = "gradus_agenti_token";
 // Il token viaggia tra i dispositivi solo in riservato/<uid>, fuori dai dati e dai backup, e solo se le regole lo proteggono davvero.
 // Restituisce "ok" se è condiviso, "aperto" se le regole vanno ancora pubblicate, "rete" se non si è potuto controllare.
@@ -4279,27 +4285,28 @@ async function agSincronizza(db, uid, nuovo) {
 }
 const agToken = () => lsGet(AG_TOKEN) || "";
 const agTesta = (t) => ({ Authorization: "Bearer " + t, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" });
+const MOD_APERTI = ["proposta", "pubblicazione", "scarto"];
 const AG = { scrivi: null }; // l'app collega qui la scrittura sul database
 const agPronto = () => !!(AG.scrivi && agToken());
 const agLista = (d, f) => Object.entries(d.agenti).filter(([, v]) => v && v.ts && f(v)).map(([k, v]) => ({ ...v, k })).sort((a, b) => a.ts - b.ts);
-async function agAvvia(id) {
+async function agAvvia(id, azione) { // azione: solo per lo Sviluppatore (prepara | pubblica | scarta)
   let r;
-  try { r = await fetch(agUrl + "/dispatches", { method: "POST", headers: { ...agTesta(agToken()), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { id } }) }); }
+  try { r = await fetch((azione ? agUrlMod : agUrl) + "/dispatches", { method: "POST", headers: { ...agTesta(agToken()), "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: azione ? { id, azione } : { id } }) }); }
   catch (e) { throw new Error("GitHub non è raggiungibile. Controlla la connessione."); }
   if (!r.ok) throw new Error(r.status === 401 ? "Il token GitHub non è più valido: ricollega gli agenti in Opzioni." : r.status === 403 || r.status === 404 ? "Il token non può avviare gli agenti: ricollegali in Opzioni." : "GitHub non ha avviato l'agente (errore " + r.status + ").");
 }
 async function agChiedi(d, voce) {
   if (!navigator.onLine) throw new Error("Sei senza rete: riprova quando torna la connessione.");
   const id = rid(), upd = { ["agenti/" + id]: { ...voce, stato: "attesa", ts: Date.now() } };
-  const vecchie = agLista(d, (v) => v.stato !== "attesa"); // se ne tengono 80
+  const vecchie = agLista(d, (v) => v.stato !== "attesa" && !MOD_APERTI.includes(v.stato)); // se ne tengono 80
   vecchie.slice(0, Math.max(0, vecchie.length - 79)).forEach((v) => { upd["agenti/" + v.k] = null; });
   await AG.scrivi(upd);
-  try { await agAvvia(id); } catch (e) { await AG.scrivi({ ["agenti/" + id + "/stato"]: "errore", ["agenti/" + id + "/errore"]: e.message }); throw e; }
+  try { await agAvvia(id, voce.tipo === "modifica" ? "prepara" : undefined); } catch (e) { await AG.scrivi({ ["agenti/" + id + "/stato"]: "errore", ["agenti/" + id + "/errore"]: e.message }); throw e; }
   return id;
 }
 async function agRiprova(v) {
   await AG.scrivi({ ["agenti/" + v.k + "/stato"]: "attesa", ["agenti/" + v.k + "/errore"]: null, ["agenti/" + v.k + "/ts"]: Date.now() });
-  try { await agAvvia(v.k); } catch (e) { await AG.scrivi({ ["agenti/" + v.k + "/stato"]: "errore", ["agenti/" + v.k + "/errore"]: e.message }); }
+  try { await agAvvia(v.k, v.tipo === "modifica" ? "prepara" : undefined); } catch (e) { await AG.scrivi({ ["agenti/" + v.k + "/stato"]: "errore", ["agenti/" + v.k + "/errore"]: e.message }); }
 }
 /* Voti arrivati dal correttore: entrano nel risultato della lezione anche se nel frattempo sei altrove */
 function votiDaRegistrare(d) {
@@ -4317,8 +4324,8 @@ function Attesa({ v, notify }) {
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(t); }, []);
   const s = Math.max(0, Math.round((Date.now() - v.ts) / 1000));
-  if (s > 240) return <div className="ag-stato"><p>La risposta non è arrivata.</p><button className="btn small ghost" onClick={() => agRiprova(v).catch(() => notify("Non riesco a riprovare: controlla la connessione."))}>Riprova</button></div>;
-  return <p className="ag-stato" role="status"><i className="ag-punti" aria-hidden="true"><b /><b /><b /></i>{v.tipo === "correttore" ? "Il correttore sta leggendo" : "Il tutor sta scrivendo"}. Di solito meno di un minuto: puoi andare avanti. <span className="muted">{s} s</span></p>;
+  if (s > (v.tipo === "autore" ? 1800 : 240)) return <div className="ag-stato"><p>La risposta non è arrivata.</p><button className="btn small ghost" onClick={() => agRiprova(v).catch(() => notify("Non riesco a riprovare: controlla la connessione."))}>Riprova</button></div>;
+  return <p className="ag-stato" role="status"><i className="ag-punti" aria-hidden="true"><b /><b /><b /></i>{v.tipo === "autore" ? "L'autore scrive e poi ricontrolla. Di solito 3-10 minuti: puoi chiudere l'app." : (v.tipo === "correttore" ? "Il correttore sta leggendo" : "Il tutor sta scrivendo") + ". Di solito meno di un minuto: puoi andare avanti."} <span className="muted">{s < 120 ? s + " s" : Math.floor(s / 60) + " min"}</span></p>;
 }
 function Risposta({ v, apply, notify }) {
   useEffect(() => { if (v.stato === "fatta" && !v.letta) apply({ ["agenti/" + v.k + "/letta"]: true }); }, [v.stato]);
@@ -4397,6 +4404,82 @@ function Risposte({ data, apply, notify }) {
     </>
   );
 }
+/* Modifiche all'app: le prepara lo Sviluppatore (agenti/sviluppatore.py), le decide Davide */
+const nuoveModifiche = (d) => agLista(d, (v) => v.tipo === "modifica" && !v.letta && ["proposta", "chiarimento", "errore", "pubblicata"].includes(v.stato));
+function Modifica({ v, apply, notify, chiedi, occupato }) {
+  const [t, setT] = useState(""); const [, tick] = useState(0);
+  const corre = ["attesa", "pubblicazione", "scarto"].includes(v.stato), da = Math.max(0, Math.round((Date.now() - (v.mossa || v.ts)) / 60000)), ferma = corre && da > 50;
+  useEffect(() => { if (!corre) return; const i = setInterval(() => tick((x) => x + 1), 15000); return () => clearInterval(i); }, [corre]);
+  useEffect(() => { if (!corre && !v.letta) apply({ ["agenti/" + v.k + "/letta"]: true }); }, [v.stato, v.letta]);
+  const azione = async (nome, stato) => {
+    const k = "agenti/" + v.k + "/";
+    try {
+      await AG.scrivi({ [k + "stato"]: stato, [k + "mossa"]: Date.now(), [k + "errore"]: null });
+      try { await agAvvia(v.k, nome); } catch (e) { await AG.scrivi({ [k + "stato"]: "proposta", [k + "errore"]: e.message }); }
+    } catch (e) { notify("Non riesco a inviare: controlla la connessione."); }
+  };
+  const gira = (testo) => <p className="ag-stato" role="status"><i className="ag-punti" aria-hidden="true"><b /><b /><b /></i>{testo} <span className="muted">{da < 1 ? "appena partito" : da + " min"}</span></p>;
+  const continua = async () => { if (await chiedi(t, v)) setT(""); };
+  return (
+    <article className="ag-voce mod">
+      <p className="ag-domanda">{v.domanda}</p>
+      {v.titolo && v.lezione && <p className="muted small">Dalla lezione «{v.titoloLezione}»</p>}
+      {ferma ? <div className="ag-stato"><p>Non è arrivata risposta.</p><button className="btn small ghost" onClick={() => v.stato === "attesa" ? agRiprova(v) : AG.scrivi({ ["agenti/" + v.k + "/stato"]: "proposta" })}>{v.stato === "attesa" ? "Riprova" : "Torna alla proposta"}</button></div>
+        : v.stato === "attesa" ? gira("Lo Sviluppatore prepara la modifica e la controlla. Di solito 5-15 minuti: puoi chiudere l'app.")
+        : v.stato === "pubblicazione" ? gira("Ultimi controlli e pubblicazione. Qualche minuto.")
+        : v.stato === "scarto" ? gira("Scarto la proposta.") : null}
+      {v.riassunto && !["scartata", "sostituita"].includes(v.stato) && <Teoria md={v.riassunto} />}
+      {v.stato === "proposta" && (v.foto || []).length > 0 && <div className="mod-foto">{v.foto.map((f, i) => <img key={i} src={/^data:image\/jpeg;base64,/.test(f) ? f : ""} alt={"Anteprima della modifica, schermata " + (i + 1)} />)}</div>}
+      {v.stato === "proposta" && (v.avvisi || []).map((a, i) => <p key={i} className="note">{a}</p>)}
+      {v.errore && <p className="err">{v.stato === "proposta" ? "Non pubblicata: " : ""}{v.errore}</p>}
+      {v.stato === "proposta" && <div className="row">
+        <button className="btn" disabled={occupato} onClick={() => azione("pubblica", "pubblicazione")}>Pubblica</button>
+        <button className="btn ghost" disabled={occupato} onClick={() => { if (confirm("Scartare questa proposta?")) azione("scarta", "scarto"); }}>Scarta</button>
+        {v.errore ? <button className="linkbtn" disabled={occupato} onClick={() => chiedi(v.domanda, null, v.lezione)}>Rifai</button>
+          : <a className="linkbtn" href={"https://github.com/davidelodi18/gradus/compare/main...proposta/" + v.k} target="_blank" rel="noopener">Codice{v.righe ? ` (+${v.righe.piu} −${v.righe.meno})` : ""}</a>}
+      </div>}
+      {v.stato === "errore" && v.prompt && <button className="btn small ghost" disabled={occupato} onClick={() => agRiprova(v)}>Riprova</button>}
+      {v.stato === "pubblicata" && <p className="mod-ok">{v.online ? `Pubblicata: è la versione ${v.versione}. Aggiorna l'app per vederla.` : `Pubblicata come versione ${v.versione}. Il sito si aggiorna tra poco.`}</p>}
+      {v.stato === "scartata" && <p className="muted small">Scartata.</p>}
+      {v.stato === "sostituita" && <p className="muted small">Sostituita dalla versione ritoccata.</p>}
+      {(v.stato === "proposta" || v.stato === "chiarimento") && <div className="mod-ancora">
+        <textarea rows={2} value={t} aria-label="Risposta allo Sviluppatore" placeholder={v.stato === "proposta" ? "Quasi giusto? Scrivi che cosa ritoccare" : "Rispondi allo Sviluppatore"} onChange={(e) => setT(e.target.value)} />
+        {t.trim() && <button className="btn small" disabled={occupato} onClick={continua}>{v.stato === "proposta" ? "Chiedi il ritocco" : "Rispondi"}</button>}
+      </div>}
+    </article>
+  );
+}
+function Modifiche({ data, param, apply, notify }) {
+  const lez = data.lessons[decodeURIComponent(param || "")];
+  const [t, setT] = useState(""); const [invio, setInvio] = useState(false);
+  const voci = agLista(data, (v) => v.tipo === "modifica").reverse();
+  const occupato = invio || voci.some((v) => ["attesa", "pubblicazione", "scarto"].includes(v.stato) && Date.now() - (v.mossa || v.ts) < 50 * 60000);
+  const chiedi = async (testo, prima, lezId) => {
+    const domanda = String(testo || "").trim(); if (!domanda) return false;
+    const l = lezId ? data.lessons[lezId] : prima ? data.lessons[prima.lezione] : lez;
+    const prompt = T(l ? `Pagina da cui scrive: lezione «${l.titolo}», id ${l.id}, area ${l.area}.` : "Pagina da cui scrive: richiesta generale sull'app.",
+      prima ? T("", "RICHIESTA PRECEDENTE", prima.domanda, "COME HAI RISPOSTO", prima.riassunto || "", prima.stato === "proposta" ? "La modifica che avevi preparato è già nel file: parti da lì." : "Non avevi modificato nulla.") : "", "", prima ? "ORA CHIEDE" : "CHE COSA CHIEDE", domanda);
+    setInvio(true);
+    try {
+      await agChiedi(data, { tipo: "modifica", ctx: "app", lezione: l ? l.id : null, titoloLezione: l ? l.titolo : null, domanda, prompt, ...(prima && prima.stato === "proposta" ? { base: prima.k } : {}) });
+      return true;
+    } catch (e) { notify(e.message); return false; } finally { setInvio(false); }
+  };
+  return (
+    <>
+      <a className="back" href={lez ? "#/lezione/" + param : "#/opzioni"}><Icon n="back" />{lez ? "Lezione" : "Opzioni"}</a>
+      <h1 className="page">Modifica l'app</h1>
+      <p className="lede">Scrivi che cosa cambieresti. Lo Sviluppatore prepara la modifica, tu la guardi e decidi se pubblicarla.</p>
+      {!agPronto() ? <a className="btn" href="#/opzioni">Collega gli agenti</a> : <>
+        {lez && <p className="muted small">Stai scrivendo dalla lezione «{lez.titolo}».</p>}
+        <textarea rows={3} value={t} aria-label="Che cosa cambieresti" placeholder={lez ? "Per esempio: aggiungi un esempio con i numeri di un'azienda ceramica" : "Per esempio: nelle Aree mostra prima quelle che sto studiando"} onChange={(e) => setT(e.target.value)} />
+        <div className="row" style={{ marginTop: 10, marginBottom: 26 }}><button className="btn" disabled={!t.trim() || occupato} onClick={async () => { if (await chiedi(t, null)) setT(""); }}>{invio ? "Invio…" : "Prepara la modifica"}</button></div>
+        {occupato && !invio && <p className="muted small">Una modifica alla volta: la prossima quando questa è pronta.</p>}
+      </>}
+      {voci.map((v) => <Modifica key={v.k} v={v} apply={apply} notify={notify} chiedi={chiedi} occupato={occupato} />)}
+    </>
+  );
+}
 function OpzioniAgenti({ data, notify, onAccesso }) {
   const [t, setT] = useState(""); const [ok, setOk] = useState(!!agToken()); const [cond, setCond] = useState("");
   const controlla = async (nuovo) => { if (!AG.condividi) return ""; const x = await AG.condividi(nuovo); setCond(x); onAccesso(x); setOk(!!agToken()); return x; };
@@ -4436,7 +4519,7 @@ function OpzioniAgenti({ data, notify, onAccesso }) {
     <>
       <p style={{ marginTop: 0 }}>{cond === "ok" ? "Collegati su tutti i dispositivi in cui entri con questo account." : "Collegati su questo dispositivo."} Il tutor risponde sotto le lezioni e sugli errori, il correttore dà il voto alle risposte aperte.</p>
       {cond === "aperto" && <p className="note">Per averli anche sugli altri dispositivi pubblica prima le regole: sono qui sopra, in «Fai entrare solo questo account».</p>}
-      <div className="row"><a className="btn ghost" href="#/risposte">Vedi le risposte</a><button className="btn ghost" onClick={scollega}>Scollega</button></div>
+      <div className="row"><a className="btn ghost" href="#/risposte">Vedi le risposte</a><a className="btn ghost" href="#/modifiche">Modifica l'app</a><button className="btn ghost" onClick={scollega}>Scollega</button></div>
     </>
   );
   return (
@@ -5101,6 +5184,8 @@ function Oggi({ data }) {
       <p className="date">{oggiStr.charAt(0).toUpperCase() + oggiStr.slice(1)}</p>
       <h1 className="page">Un gradino alla volta.</h1>
       <p className="lede">{frase}</p>
+      {agLista(data, (v) => v.tipo === "autore" && v.stato === "fatta").length > 0 && <a className="avviso-r" href="#/contenuti"><span>Le lezioni che hai chiesto sono pronte</span><span>Leggi</span></a>}
+      {nuoveModifiche(data).slice(-1).map((v) => <a key={v.k} className="avviso-r" href="#/modifiche"><span>{v.stato === "proposta" ? "C'è una modifica da approvare" : v.stato === "pubblicata" ? "La tua modifica è online" : v.stato === "errore" ? "Una modifica non è riuscita" : "Lo Sviluppatore ti ha risposto"}</span><span>Apri</span></a>)}
       {nuoveRisposte.length > 0 && <a className="avviso-r" href="#/risposte"><span>{nuoveRisposte.length === 1 ? "Il tutor ti ha risposto" : `${nuoveRisposte.length} risposte del tutor`}</span><span>Leggi</span></a>}
       {(domande > 0 || due > 0 || done.length > 0) && (
         <section className="sessione">
@@ -5427,7 +5512,7 @@ function Lezione({ data, id, apply, notify }) {
       <Teoria md={l.teoria} />
       <NonChiaro data={data} l={l} id={id} area={area} apply={apply} notify={notify} />
       <Appunti data={data} id={id} apply={apply} />
-      <div className="row" style={{ marginTop: 14 }}><a className="btn small ghost" href={"#/pdf/lezione/" + encodeURIComponent(id)}>PDF di questa lezione</a></div>
+      <div className="row" style={{ marginTop: 14 }}><a className="btn small ghost" href={"#/pdf/lezione/" + encodeURIComponent(id)}>PDF di questa lezione</a>{AG.scrivi && <a className="btn small ghost" href={"#/modifiche/" + encodeURIComponent(id)}>Suggerisci una modifica</a>}</div>
 
       {vocaboli.length > 0 && (
         <>
@@ -5649,6 +5734,39 @@ function Ripasso({ data, apply, notify }) {
   );
 }
 
+/* Lezioni scritte dall'Autore: si leggono qui e si aggiungono con un tocco */
+function LezioniPronte({ v, data, apply, notify, onEsito }) {
+  const r = useMemo(() => { if (v.stato !== "fatta") return null; try { return parseImport(v.risposta, data); } catch (e) { return { errors: [e.message], upd: {}, nLez: 0, nAree: 0, nVoc: 0, dove: [] }; } }, [v.stato, v.risposta]);
+  const lez = r ? Object.entries(r.upd).filter(([k]) => /^lessons\/[^/]+$/.test(k)).map(([, l]) => l) : [];
+  const via = () => apply({ ["agenti/" + v.k]: null });
+  return (
+    <article className="ag-voce mod">
+      <p className="ag-domanda">{v.domanda}</p>
+      {v.stato === "attesa" && <Attesa v={v} notify={notify} />}
+      {v.stato === "errore" && <><p className="err">{v.errore || "Qualcosa non ha funzionato."}</p><div className="row"><button className="btn small" onClick={() => agRiprova(v).catch(() => notify("Non riesco a riprovare: controlla la connessione."))}>Riprova</button><button className="btn small ghost" onClick={via}>Elimina</button></div></>}
+      {r && <>
+        {lez.map((l) => <details key={l.id || l.titolo} className="anteprima"><summary><b>{l.titolo}</b><small>{[l.livello, (l.esercizi || []).length + " esercizi", l.minuti && l.minuti + " min"].filter(Boolean).join(", ")}</small></summary><Teoria md={l.teoria} /></details>)}
+        {r.errors.map((e, i) => <p key={i} className="err">{e}</p>)}
+        <div className="row">
+          {lez.length > 0 && <button className="btn" onClick={() => { apply({ ...r.upd, ["agenti/" + v.k]: null }); onEsito(r); }}>{lez.length === 1 ? "Aggiungi la lezione" : `Aggiungi le ${lez.length} lezioni`}</button>}
+          <button className="btn ghost" onClick={() => { if (confirm("Scartare quello che ha scritto l'autore?")) via(); }}>Scarta</button>
+        </div></>}
+    </article>
+  );
+}
+function EsitoImport({ esito }) {
+  return (
+    <div style={{ marginTop: 12 }}>
+      {(esito.nLez > 0 || esito.nAree > 0 || esito.nVoc > 0) && (
+        <p className="okmsg">
+          {[esito.nAree ? `${esito.nAree === 1 ? "Creata 1 area" : `Create ${esito.nAree} aree`}` : "", esito.nLez ? `${esito.nLez === 1 ? "aggiunta 1 lezione" : `aggiunte ${esito.nLez} lezioni`}` : "", esito.nVoc ? `${esito.nVoc} parole nel ripasso` : ""].filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase())}.
+        </p>
+      )}
+      {esito.dove.map((w) => <a key={w.area + w.liv} className="btn small ghost" style={{ marginRight: 8 }} href={"#/area/" + w.area}>Vai a {w.nome}, {w.liv}</a>)}
+      {esito.errors.map((e, k) => <p key={k} className="err">{e}</p>)}
+    </div>
+  );
+}
 function Contenuti({ data, param, apply, notify }) {
   const aree = areaList(data);
   const [pa, pl, pm] = String(param || "").split("/").map((x) => decodeURIComponent(x || ""));
@@ -5674,6 +5792,16 @@ function Contenuti({ data, param, apply, notify }) {
     ? (nome.trim() ? promptArea(data, nome.trim(), obiettivo) : "")
     : area ? promptLezioni(data, area, livello || livelliOf(area)[0], argomento, n, deboli, moduliOf(area).some((m) => m.id === modulo) ? modulo : "") : "";
 
+  const pronto = agPronto(), richieste = agLista(data, (v) => v.tipo === "autore").reverse();
+  const [invio, setInvio] = useState(false); const [aggiunte, setAggiunte] = useState(null);
+  const occupato = invio || richieste.some((v) => v.stato === "attesa" && Date.now() - v.ts < 1800000);
+  const chiediAutore = async () => {
+    const mod = area && moduliOf(area).find((m) => m.id === modulo);
+    const domanda = areaId === "nuova" ? `Nuova area: ${nome.trim()}${obiettivo.trim() ? ". " + obiettivo.trim() : ""}` : `${n === 1 ? "1 lezione" : n + " lezioni"} di ${area.nome}, ${livello}${mod ? ", " + mod.nome : ""}${argomento.trim() ? ": " + argomento.trim() : ""}`;
+    setInvio(true); setAggiunte(null);
+    try { await agChiedi(data, { tipo: "autore", ctx: "contenuti", titolo: "Lezioni nuove", domanda, prompt }); setArgomento(""); window.scrollTo(0, 0); } catch (e) { notify(e.message); }
+    setInvio(false);
+  };
   const copia = async () => { const ok = await copyText(prompt); notify(ok ? "Richiesta copiata. Incollala in una chat con Claude." : "Copia non riuscita: seleziona il testo qui sotto e copialo a mano."); };
   const importa = () => {
     try {
@@ -5684,13 +5812,32 @@ function Contenuti({ data, param, apply, notify }) {
     } catch (e) { setEsito({ errors: [e.message], nLez: 0, nAree: 0, nVoc: 0, dove: [] }); }
   };
 
+  const passiManuali = (
+      <>
+        <div className="step">
+          <h3>Incollala in una chat con Claude</h3>
+          <p className="muted small" style={{ margin: "0 0 10px" }}>Claude risponde con un blocco di testo che comincia con una parentesi graffa. Copialo tutto.</p>
+          <a className="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Apri Claude</a>
+        </div>
+        <div className="step">
+          <h3>Importa la risposta</h3>
+          <textarea rows={7} value={txt} placeholder='{"lezioni": [ ... ]}' onChange={(e) => setTxt(e.target.value)} style={{ fontFamily: "var(--mono)", fontSize: 13 }} />
+          <div className="row" style={{ marginTop: 10 }}><button className="btn" disabled={!txt.trim()} onClick={importa}>Importa</button></div>
+          {esito && (
+            <EsitoImport esito={esito} />
+          )}
+        </div>
+      </>
+  );
   return (
     <>
       <h1 className="page">Nuovi contenuti</h1>
-      <p className="lede">Le lezioni nuove le scrive Claude. Qui prepari la richiesta, la incolli in una chat e poi importi la risposta.</p>
+      <p className="lede">{pronto ? "Scegli che cosa vuoi studiare: l'autore scrive le lezioni, tu le leggi e decidi se aggiungerle." : "Le lezioni nuove le scrive Claude. Qui prepari la richiesta, la incolli in una chat e poi importi la risposta."}</p>
+      {aggiunte && <EsitoImport esito={aggiunte} />}
+      {richieste.map((v) => <LezioniPronte key={v.k} v={v} data={data} apply={apply} notify={notify} onEsito={setAggiunte} />)}
       <div className="steps">
         <div className="step">
-          <h3>Prepara la richiesta</h3>
+          <h3>{pronto ? "Che cosa vuoi studiare" : "Prepara la richiesta"}</h3>
           <label className="f"><span>Area</span>
             <select value={areaId} onChange={(e) => setAreaId(e.target.value)}>
               {aree.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
@@ -5725,32 +5872,14 @@ function Contenuti({ data, param, apply, notify }) {
             </>
           )}
           <div className="row" style={{ marginTop: 6 }}>
-            <button className="btn" disabled={!prompt} onClick={copia}>Copia la richiesta</button>
+            {pronto ? <button className="btn" disabled={!prompt || occupato} onClick={chiediAutore}>{invio ? "Invio…" : "Fai scrivere all'autore"}</button> : <button className="btn" disabled={!prompt} onClick={copia}>Copia la richiesta</button>}
           </div>
-          {prompt && <details><summary>Vedi il testo della richiesta</summary><textarea readOnly rows={10} value={prompt} style={{ fontSize: 13 }} /></details>}
+          {pronto && occupato && !invio && <p className="muted small">L'autore sta già lavorando: potrai chiedere altro quando ha finito.</p>}
+          {!pronto && prompt && <details><summary>Vedi il testo della richiesta</summary><textarea readOnly rows={10} value={prompt} style={{ fontSize: 13 }} /></details>}
         </div>
-        <div className="step">
-          <h3>Incollala in una chat con Claude</h3>
-          <p className="muted small" style={{ margin: "0 0 10px" }}>Claude risponde con un blocco di testo che comincia con una parentesi graffa. Copialo tutto.</p>
-          <a className="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Apri Claude</a>
-        </div>
-        <div className="step">
-          <h3>Importa la risposta</h3>
-          <textarea rows={7} value={txt} placeholder='{"lezioni": [ ... ]}' onChange={(e) => setTxt(e.target.value)} style={{ fontFamily: "var(--mono)", fontSize: 13 }} />
-          <div className="row" style={{ marginTop: 10 }}><button className="btn" disabled={!txt.trim()} onClick={importa}>Importa</button></div>
-          {esito && (
-            <div style={{ marginTop: 12 }}>
-              {(esito.nLez > 0 || esito.nAree > 0 || esito.nVoc > 0) && (
-                <p className="okmsg">
-                  {[esito.nAree ? `${esito.nAree === 1 ? "Creata 1 area" : `Create ${esito.nAree} aree`}` : "", esito.nLez ? `${esito.nLez === 1 ? "aggiunta 1 lezione" : `aggiunte ${esito.nLez} lezioni`}` : "", esito.nVoc ? `${esito.nVoc} parole nel ripasso` : ""].filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase())}.
-                </p>
-              )}
-              {esito.dove.map((w) => <a key={w.area + w.liv} className="btn small ghost" style={{ marginRight: 8 }} href={"#/area/" + w.area}>Vai a {w.nome}, {w.liv}</a>)}
-              {esito.errors.map((e, k) => <p key={k} className="err">{e}</p>)}
-            </div>
-          )}
-        </div>
+        {!pronto && passiManuali}
       </div>
+      {pronto && <details style={{ marginTop: 20 }}><summary>Fallo a mano, con una chat di Claude</summary><div className="row" style={{ margin: "12px 0" }}><button className="btn small ghost" disabled={!prompt} onClick={copia}>Copia la richiesta</button></div><div className="steps">{passiManuali}</div></details>}
     </>
   );
 }
@@ -6326,7 +6455,7 @@ function App() {
   if (mode === "cloud" && !user) return <Login auth={fb.current.auth} />;
   if (!data) return <div className="center"><div className="brand" style={{ fontSize: 36 }}><Logo />Gradus</div><p className="muted">Caricamento…</p></div>;
 
-  const tab = route.name === "pdf" ? (route.param === "report" ? "progressi" : "aree") : ["area", "lezione", "tattica", "prova"].includes(route.name) ? "aree" : route.name === "allena" ? "ripasso" : route.name;
+  const tab = route.name === "modifiche" ? (route.param ? "aree" : "") : route.name === "pdf" ? (route.param === "report" ? "progressi" : "aree") : ["area", "lezione", "tattica", "prova"].includes(route.name) ? "aree" : route.name === "allena" ? "ripasso" : route.name;
   let page;
   switch (route.name) {
     case "aree": page = <Aree data={data} />; break;
@@ -6337,6 +6466,7 @@ function App() {
     case "allena": page = <Allena key={route.param} data={data} areaId={decodeURIComponent(route.param)} apply={apply} notify={notify} />; break;
     case "prova": page = <Prova key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
     case "risposte": page = <Risposte data={data} apply={apply} notify={notify} />; break;
+    case "modifiche": page = <Modifiche key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;
     case "pdf": page = <CreaPdf key={route.param} data={data} param={route.param} />; break;
     case "progressi": page = <Progressi data={data} />; break;
     case "contenuti": page = <Contenuti key={route.param} data={data} param={route.param} apply={apply} notify={notify} />; break;

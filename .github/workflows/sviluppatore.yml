@@ -1,0 +1,47 @@
+name: Sviluppatore
+
+# Prepara, pubblica o scarta una modifica chiesta da Davide dentro Gradus. Niente va su main senza il suo «Pubblica» nell'app.
+# La richiesta sta nel database; qui arriva solo l'id (vedi agenti/sviluppatore.py).
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "ID della richiesta, oppure «prova»"
+        required: true
+      azione:
+        description: "Che cosa fare"
+        type: choice
+        options: [prepara, pubblica, scarta]
+        default: prepara
+
+permissions:
+  contents: write   # rami proposta/* e, dopo il sì, main
+  pages: write      # aggiornare il sito dopo la pubblicazione
+
+concurrency:
+  group: sviluppatore
+  cancel-in-progress: false
+
+jobs:
+  lavora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Strumenti
+        run: |
+          npm install -g --silent --no-fund --no-audit @anthropic-ai/claude-code@2.1.358
+          pip install --quiet --break-system-packages playwright
+      - name: Lavoro
+        env:
+          ID: ${{ inputs.id }}
+          AZIONE: ${{ inputs.azione }}
+          GH_TOKEN: ${{ github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GRADUS_EMAIL: ${{ secrets.GRADUS_EMAIL }}
+          GRADUS_PASSWORD: ${{ secrets.GRADUS_PASSWORD }}
+        run: python3 agenti/sviluppatore.py "$AZIONE" "$ID"

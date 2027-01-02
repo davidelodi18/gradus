@@ -1,6 +1,6 @@
 name: Agenti
 
-# Tutor e correttore di Gradus. Lo avvia l'app con il solo id della richiesta: domande e risposte stanno nel database,
+# Tutor, correttore e autore di Gradus. Lo avvia l'app con il solo id della richiesta: domande e risposte stanno nel database,
 # mai nei registri (la repo è pubblica). A Claude non arrivano strumenti né altri dati (vedi agenti/agente.py).
 
 on:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   rispondi:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
